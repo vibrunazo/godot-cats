@@ -57,6 +57,7 @@ Tests should focus on generalized mechanics and not hardcoded values. Consider t
 - **Lean Visual Context**: Large ultra-wide or high-resolution images can stress connection limits and streaming buffers. Cropping screenshots to the specific region of interest before inspection helps maintain fast, uninterrupted turns.
 - **Process Wait Timeouts**: Setting excessively long synchronous process wait times can leave streaming connections idle for extended intervals. Moderate synchronous wait times (e.g. 3–5 seconds), or transitioning long runs to background tasks, help prevent gateway connection timeouts.
 - **Scoped Command Outputs**: Restricting command output volume using line limits, head/tail filters, or targeted diff flags (`-U1`, line ranges) helps avoid flooding communication channels with unbounded logs or thousands of lines of scene definitions.
+- **Level Balance**: `tools/level_table.py` prints every level's cats and waves, and `tools/capture/balance_levels.py` plays levels with automatic builders. Levels inherit values they do not set, such as starting coins, from `Map.tscn`. `docs/roster_plan.md` lists which cat unlocks where and why.
 
 
 ## 4. Building & Publishing (Google Play)

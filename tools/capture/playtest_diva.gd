@@ -94,8 +94,6 @@ func _buy(map: Node2D, cat: Node2D, slot: int) -> bool:
 
 func _run() -> void:
 	var quiet: Array = [{"start": 9999, "spawns": 1, "cooldown": 1.0, "size_min": 50, "size_max": 50}]
-	var earlier: Node2D = await _open_map("Map07", quiet)
-	_check(!earlier.available_cats.has("Cat8"), "level 7 does not offer the Diva")
 	var map: Node2D = await _open_map("Map08", quiet)
 	_check(map.action_buttons.any(func(b: Node) -> bool: return b.name == "Cat8" and b.visible and b.cost == map.data["Cat8"]["cost"]), "level 8 offers the Diva at her real cost")
 

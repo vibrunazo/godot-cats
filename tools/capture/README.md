@@ -60,8 +60,19 @@ while quitting, after their checks have passed; the runner says so instead of fa
 `simulate_level.gd` plays a level headless and faster than real time from a fixed shopping list,
 then prints whether it was won, the life left and which mice got through. The example command is
 at the top of the file. Runs vary a little, since mouse health and speed are random.
+With `plan=` instead of `build=` it picks the cells itself.
 Adding `coins=9999 life=9999` and building a single cat measures that cat alone: the health and
 scales it takes off a level's mice, which makes prices easy to compare.
+
+`balance_levels.py` does this for whole levels at once: base cats only, base cats plus the level's newest one, and
+every cat on offer. It prints the life left and when each kind of mouse got through.
+```sh
+python tools/level_table.py                                     # cats, waves, health and coins of every level
+python tools/capture/balance_levels.py Map04 Map05 --seeds 2    # play two levels with every plan
+python tools/capture/balance_levels.py Map04 --only all --health 1,1.25,1.5  # how much slack does it have?
+```
+Identical runs can differ by ten life, so it helps to compare several seeds. The builder places cats plainly and a
+person does better. A few levels at a time finish in about a minute.
 
 # Files
 - `run_godot.py` — shared runner (hard timeout, `shell=False`, `shutil.which`).

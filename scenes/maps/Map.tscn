@@ -994,51 +994,7 @@ libraries/ = SubResource("AnimationLibrary_g01a7")
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Cat5" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5" groups=["action_button"] instance=ExtResource("1")]
-custom_minimum_size = Vector2(124, 124)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 0
-pivot_offset = Vector2(62, 62)
-cost = 14
-action_mode = 0
-confirm = false
-
-[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat5/CenterContainer" index="0"]
-custom_minimum_size = Vector2(74, 74)
-layout_mode = 2
-texture = ExtResource("27")
-
-[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat5" index="1"]
-text = "$14"
-
-[node name="M7" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Cat7" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7" groups=["action_button"] instance=ExtResource("1")]
-custom_minimum_size = Vector2(124, 124)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 0
-pivot_offset = Vector2(62, 62)
-cost = 18
-action_mode = 0
-confirm = false
-
-[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat7/CenterContainer" index="0"]
-custom_minimum_size = Vector2(74, 74)
-layout_mode = 2
-texture = ExtResource("29")
-
-[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat7" index="1"]
-text = "$18"
-
-[node name="M9" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Cat9" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9" groups=["action_button"] instance=ExtResource("1")]
+[node name="Cat9" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5" groups=["action_button"] instance=ExtResource("1")]
 custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -1048,13 +1004,57 @@ cost = 16
 action_mode = 0
 confirm = false
 
-[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat9/CenterContainer" index="0"]
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat9/CenterContainer" index="0"]
 custom_minimum_size = Vector2(74, 74)
 layout_mode = 2
 texture = ExtResource("31")
 
-[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat9" index="1"]
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat9" index="1"]
 text = "$16"
+
+[node name="M7" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat4" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 16
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat4/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("26")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat4" index="1"]
+text = "$16"
+
+[node name="M9" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat6" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 22
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat6/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("28")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat6" index="1"]
+text = "$22"
 
 [node name="ColRight" type="VBoxContainer" parent="UI/HUD/ActionBar/CatColumns"]
 custom_minimum_size = Vector2(124, 0)
@@ -1090,45 +1090,45 @@ libraries/ = SubResource("AnimationLibrary_itnue")
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Cat4" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4" groups=["action_button"] instance=ExtResource("1")]
+[node name="Cat7" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4" groups=["action_button"] instance=ExtResource("1")]
 custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
 pivot_offset = Vector2(62, 62)
-cost = 16
+cost = 18
 action_mode = 0
 confirm = false
 
-[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat4/CenterContainer" index="0"]
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat7/CenterContainer" index="0"]
 custom_minimum_size = Vector2(74, 74)
 layout_mode = 2
-texture = ExtResource("26")
+texture = ExtResource("29")
 
-[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat4" index="1"]
-text = "$16"
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat7" index="1"]
+text = "$18"
 
 [node name="M6" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Cat6" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6" groups=["action_button"] instance=ExtResource("1")]
+[node name="Cat5" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6" groups=["action_button"] instance=ExtResource("1")]
 custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
 pivot_offset = Vector2(62, 62)
-cost = 22
+cost = 14
 action_mode = 0
 confirm = false
 
-[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat6/CenterContainer" index="0"]
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat5/CenterContainer" index="0"]
 custom_minimum_size = Vector2(74, 74)
 layout_mode = 2
-texture = ExtResource("28")
+texture = ExtResource("27")
 
-[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat6" index="1"]
-text = "$22"
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat5" index="1"]
+text = "$14"
 
 [node name="M8" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
 layout_mode = 2
@@ -1296,12 +1296,12 @@ script = ExtResource("21")
 
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M1/Cat1"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M3/Cat3"]
-[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat5"]
-[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat7"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat5"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat7"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M2/Cat2"]
-[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat4"]
-[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat6"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat4"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat6"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8"]
-[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat9"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat9"]
 [editable path="UI/Menus/WinMenu"]
 

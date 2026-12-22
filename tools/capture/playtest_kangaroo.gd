@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Gameplay test harness (not shipped): verifies Hopping Kangaroo Mouse (`MouseKangaroo`)
 ## speed advantage, rhythmic hop arc + shadow lift, alternating lateral weave, combat/kill/grab,
-## Map01-06 kangaroo waves, and saves a visual comparison screenshot.
+## and saves a visual comparison screenshot.
 ## Uses native base types (`Node2D`, `PathFollow2D`) in `-s` signatures so autoloads load first.
 
 var _failures: int = 0
@@ -80,29 +80,7 @@ func _run() -> void:
 		if tr_res != null:
 			TranslationServer.add_translation(tr_res)
 
-	# 1. Verify all 6 maps load cleanly and contain kangaroo mouse waves.
-	for map_path: String in [
-		"res://scenes/maps/Map01.tscn",
-		"res://scenes/maps/Map02.tscn",
-		"res://scenes/maps/Map03.tscn",
-		"res://scenes/maps/Map04.tscn",
-		"res://scenes/maps/Map05.tscn",
-		"res://scenes/maps/Map06.tscn",
-	]:
-		var m_packed: PackedScene = load(map_path) as PackedScene
-		var m_inst: Node2D = m_packed.instantiate() as Node2D
-		root.add_child(m_inst)
-		await _step_frames(3)
-		var has_kangaroo: bool = false
-		for w: Dictionary in m_inst.wave_list:
-			if str(w.get("type", "regular")) == "kangaroo":
-				has_kangaroo = true
-				break
-		_check(has_kangaroo and m_inst.spawn_max > 0 and m_inst.total_worth > 0.0, "%s has valid kangaroo waves" % map_path)
-		m_inst.queue_free()
-		await _step_frames(2)
-
-	# 2. Deterministic mechanics tests on Map01.
+	# 1. Deterministic mechanics tests on Map01.
 	var packed: PackedScene = load("res://scenes/maps/Map01.tscn") as PackedScene
 	var map: Node2D = packed.instantiate() as Node2D
 	root.add_child(map)
@@ -195,7 +173,7 @@ func _run() -> void:
 	roo_grab.end()
 	await _step_frames(4)
 
-	# 3. Visual showcase screenshot: 3 kangaroo mice (crouch, push-off tuck, full backward-stretch apex) + 1 regular mouse.
+	# 2. Visual showcase screenshot: 3 kangaroo mice (crouch, push-off tuck, full backward-stretch apex) + 1 regular mouse.
 	var show_reg: PathFollow2D = _spawn_test_mouse(map, "regular", 60.0, 0.0, 340.0)
 	var show_roo_ground: PathFollow2D = _spawn_test_mouse(map, "kangaroo", 50.0, 0.0, 480.0)
 	var show_roo_tuck: PathFollow2D = _spawn_test_mouse(map, "kangaroo", 50.0, 0.0, 620.0)

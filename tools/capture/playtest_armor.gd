@@ -5,7 +5,6 @@ extends SceneTree
 ## - Any positive damage removes 1 scale before mouse health takes damage (no overflow)
 ## - Fat Cat (`Cat3`) melee bite eats 1 single scale (and sleeps) instead of eating the rat
 ## - Once scales are stripped, Fat Cat eats the unarmored rat whole as usual
-## - All 6 maps load cleanly with armored waves
 ## - Captures a visual showcase screenshot at `captures/new/pangolin_armor.png`
 
 var _failures: int = 0
@@ -96,25 +95,7 @@ func _make_dummy_hit(dmg: float) -> Node2D:
 
 
 func _run() -> void:
-	# 1. Verify Map01-Map06 load cleanly and include armored waves.
-	for map_path: String in [
-		"res://scenes/maps/Map01.tscn",
-		"res://scenes/maps/Map02.tscn",
-		"res://scenes/maps/Map03.tscn",
-		"res://scenes/maps/Map04.tscn",
-		"res://scenes/maps/Map05.tscn",
-		"res://scenes/maps/Map06.tscn",
-	]:
-		var ps: PackedScene = load(map_path) as PackedScene
-		var inst: Node2D = ps.instantiate() as Node2D
-		var armored_waves: int = 0
-		for w: Dictionary in inst.wave_list:
-			if int(w.get("armor", 0)) > 0:
-				armored_waves += 1
-		_check(armored_waves >= 1, "%s has %d armored wave(s)" % [map_path.get_file(), armored_waves])
-		inst.free()
-
-	# 2. Load Map04 with a far-future dummy wave for deterministic testing.
+	# 1. Load Map04 with a far-future dummy wave for deterministic testing.
 	var packed: PackedScene = load("res://scenes/maps/Map04.tscn") as PackedScene
 	var map: Node2D = packed.instantiate() as Node2D
 	map.wave_list = [{"start": 9999, "spawns": 5, "cooldown": 10.0, "size_min": 50, "size_max": 50}]
@@ -123,7 +104,7 @@ func _run() -> void:
 	await _step_frames(6)
 	map.add_coins(500)
 
-	# 3. Core 5-scale + 100-HP rule: ANY positive damage (tiny or huge) removes 1 scale, 0 HP damage until 0 scales.
+	# 2. Core 5-scale + 100-HP rule: ANY positive damage (tiny or huge) removes 1 scale, 0 HP damage until 0 scales.
 	var init_scales: int = 5
 	var init_hp: float = 100.0
 	var rat: PathFollow2D = _spawn_test_mouse(map, "regular", init_hp, 45.0, 1200.0, init_scales)
@@ -158,7 +139,7 @@ func _run() -> void:
 
 	await _clear_mice()
 
-	# 4. Direct counter to Fat Cat (`Cat3`): each Fat Cat bite eats ONE single scale, NOT the rat!
+	# 3. Direct counter to Fat Cat (`Cat3`): each Fat Cat bite eats ONE single scale, NOT the rat!
 	var fat_cat: Node2D = await _build_cat_at(map, "Cat3", Vector2(704, 320))
 	_check(fat_cat != null, "Fat Cat (Cat3) placed cleanly")
 	var armored_big: PathFollow2D = _spawn_test_mouse(map, "regular", 200.0, 35.0, 1560.0, 3)
@@ -196,7 +177,7 @@ func _run() -> void:
 	fat_cat_end.on_delete_confirm()
 	await _clear_mice()
 
-	# 5. Reusability across MouseKangaroo + Furry Cat, and MouseBurrow + Detective Cat!
+	# 4. Reusability across MouseKangaroo + Furry Cat, and MouseBurrow + Detective Cat!
 	var arm_kang: PathFollow2D = _spawn_test_mouse(map, "kangaroo", 120.0, 55.0, 1550.0, 3)
 	var furry_cat: Node2D = await _build_cat_at(map, "Cat5", Vector2(704, 320))
 	var fk_f: int = 0
@@ -221,7 +202,7 @@ func _run() -> void:
 	det_cat.on_delete_confirm()
 	await _clear_mice()
 
-	# 6. Visual Showcase Capture: armored regular (8, 5, 2 scales), armored kangaroo (3), armored burrower (4),
+	# 5. Visual Showcase Capture: armored regular (8, 5, 2 scales), armored kangaroo (3), armored burrower (4),
 	# plus Fat Cat eating a scale in its paw & Cat1 stripping scales!
 	var show_cat1: Node2D = await _build_cat_at(map, "Cat1", Vector2(960, 320))
 	var show_cat3: Node2D = await _build_cat_at(map, "Cat3", Vector2(576, 320))

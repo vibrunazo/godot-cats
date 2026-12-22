@@ -45,8 +45,9 @@ var cat_selected: Cat = null
 @export var max_cell_x: int = 10
 @export var max_cell_y: int = 5
 @export var size_curve: Curve
-## Cats offered on this level, by `GameData.cat_data` key. New cats join on the level that introduces them.
-@export var available_cats: Array[String] = ["Cat1", "Cat2", "Cat3", "Cat4", "Cat5", "Cat6"]
+## Cats offered on this level, by `GameData.cat_data` key. Level 1 has the two base cats and each level adds one,
+## in the order of the buttons in the build bar.
+@export var available_cats: Array[String] = ["Cat1", "Cat2"]
 #export var final_time := 500.0
 #export var final_size := 1600.0
 @export var wave_list := [

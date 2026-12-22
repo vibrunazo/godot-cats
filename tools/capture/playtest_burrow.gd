@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Gameplay test harness (not shipped): verifies Burrowing Rodent (`MouseBurrow`)
-## and Detective Cat (`Cat4`) mechanics, upgrades, Map04-06 burrowing waves,
+## and Detective Cat (`Cat4`) mechanics, upgrades,
 ## localization keys, and saves a mid-combat visual screenshot.
 ## Note: Uses native base types (`Node2D`, `PathFollow2D`) in `-s` script signatures
 ## so `Cat.gd`/`Mouse.gd` are loaded after autoloads (`Global`, `GameData`).
@@ -90,29 +90,7 @@ func _run() -> void:
 	_check(TranslationServer.translate("cat4") != "cat4", "pt_BR translation loaded for cat4")
 	TranslationServer.set_locale("en")
 
-	# 2. Verify Map01 through Map06 instantiate cleanly and contain burrowing waves.
-	for map_path: String in [
-		"res://scenes/maps/Map01.tscn",
-		"res://scenes/maps/Map02.tscn",
-		"res://scenes/maps/Map03.tscn",
-		"res://scenes/maps/Map04.tscn",
-		"res://scenes/maps/Map05.tscn",
-		"res://scenes/maps/Map06.tscn",
-	]:
-		var m_packed: PackedScene = load(map_path) as PackedScene
-		var m_inst: Node2D = m_packed.instantiate() as Node2D
-		root.add_child(m_inst)
-		await _step_frames(3)
-		var has_burrow: bool = false
-		for w: Dictionary in m_inst.wave_list:
-			if str(w.get("type", "regular")) == "burrow":
-				has_burrow = true
-				break
-		_check(has_burrow and m_inst.spawn_max > 0 and m_inst.total_worth > 0.0, "%s has valid burrow waves" % map_path)
-		m_inst.queue_free()
-		await _step_frames(2)
-
-	# 3. Deterministic mechanics tests on Map01.
+	# 2. Deterministic mechanics tests on Map01.
 	var packed: PackedScene = load("res://scenes/maps/Map01.tscn") as PackedScene
 	var map: Node2D = packed.instantiate() as Node2D
 	root.add_child(map)
@@ -294,7 +272,7 @@ func _run() -> void:
 	detective_blast.on_delete_confirm()
 	await _step_frames(10)
 
-	# 4. Visual showcase screenshot: Detective Cat beside road, one burrowed mound, one flushed mole + "!" mark + point-sparkle impact.
+	# 3. Visual showcase screenshot: Detective Cat beside road, one burrowed mound, one flushed mole + "!" mark + point-sparkle impact.
 	var showcase_cat: Node2D = await _build_cat_at(map, "Cat4", Vector2(576, 320))
 	var showcase_burrowed: PathFollow2D = _spawn_test_mouse(map, "burrow", 140.0, 0.0, 720.0)
 	var showcase_exposed: PathFollow2D = _spawn_test_mouse(map, "burrow", 140.0, 0.0, 520.0)

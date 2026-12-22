@@ -136,7 +136,7 @@ func _run() -> void:
 	_check(col_right.get_child_count() == 5, "ColRight has 5 cat slots")
 	var action_btns: Array[Node] = get_nodes_in_group("action_button")
 	_check(action_btns.size() >= 5, "at least 5 cat action buttons registered (got %d)" % action_btns.size())
-	var cat5_btn: Control = map.get_node("UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat5") as Control
+	var cat5_btn: Control = map.get_node("UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat5") as Control
 	var cat5_rect: Rect2 = cat5_btn.get_global_rect()
 	_check(cat5_rect.end.y <= vp_size.y + 1.0 and cat5_rect.end.x <= vp_size.x + 1.0,
 		"Cat5 button fits fully inside viewport (end=%.1f,%.1f <= %.1f,%.1f)" % [cat5_rect.end.x, cat5_rect.end.y, vp_size.x, vp_size.y])

@@ -111,8 +111,6 @@ func _finish() -> void:
 
 func _run() -> void:
 	var quiet: Array = [{"start": 9999, "spawns": 1, "cooldown": 1.0, "size_min": 50, "size_max": 50}]
-	var earlier: Node2D = await _open_map("Map08", quiet)
-	_check(!earlier.available_cats.has("Cat9") and earlier.next_map == "Map09", "level 8 does not offer her and leads to level 9")
 	var map: Node2D = await _open_map("Map09", quiet)
 	_check(map.action_buttons.any(func(b: Node) -> bool: return b.name == "Cat9" and b.visible and b.cost == map.data["Cat9"]["cost"]), "level 9 offers her at her real cost")
 

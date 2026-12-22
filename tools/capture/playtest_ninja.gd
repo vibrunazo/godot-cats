@@ -1,7 +1,7 @@
 extends SceneTree
 
-## Gameplay test harness (not shipped): Ninja Cat (`Cat7`) volleys, armor stripping, upgrades,
-## and which levels offer it. Expected values come from the cat's own stats, not fixed numbers.
+## Gameplay test harness (not shipped): Ninja Cat (`Cat7`) volleys, armor stripping, upgrades
+## and its build button. Expected values come from the cat's own stats, not fixed numbers.
 
 var _failures: int = 0
 
@@ -90,10 +90,6 @@ func _volley(cat: Node2D) -> void:
 
 func _run() -> void:
 	var quiet: Array = [{"start": 9999, "spawns": 1, "cooldown": 1.0, "size_min": 50, "size_max": 50}]
-	var earlier: Node2D = await _open_map("Map06", quiet)
-	_check(!earlier.action_buttons.any(func(b: Node) -> bool: return b.name == "Cat7"), "level 6 does not offer the Ninja Cat")
-	_check(earlier.action_buttons.size() == earlier.available_cats.size(), "level 6 shows exactly the cats it lists")
-
 	var map: Node2D = await _open_map("Map07", quiet)
 	var offered: Array = map.action_buttons.filter(func(b: Node) -> bool: return b.name == "Cat7")
 	_check(offered.size() == 1 and offered[0].visible, "level 7 offers the Ninja Cat")

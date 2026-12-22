@@ -5,7 +5,25 @@ built (2026-12-22) and wait for a play session. The Diva and Prankster were move
 has no round. Numbers are starting points for playtesting, not targets to test against.
 Figures about the current game were read from the scenes and scripts on 2026-12-22.
 
-## What the current roster is missing
+## Who unlocks where
+
+Level 1 starts with the two base cats and every level adds one (user's request, 2026-12-22), so new cats show up
+early. Each unlock comes with the mouse it answers, and no level sends a mouse before its answer is on offer.
+`playtest_unlocks.gd` checks both, and the build bar lists the cats in this order.
+
+| Level | New cat | New in the waves |
+|---|---|---|
+| 1 | Frisky and Witch | Regular mice and tiny swarms |
+| 2 | Fat | Big single mice |
+| 3 | Ninja | Armored packs, then giants without armor for the Fat cat |
+| 4 | Handy | Mother rats |
+| 5 | Furry | Kangaroo mice, which hop over traps |
+| 6 | Detective | Burrowing mice, which pass under traps |
+| 7 | Diva | Pranksters |
+| 8 | Sniper | Few mice with a lot of health, seen from afar, and an armored giant finale |
+| 9 | None yet, free for the Lucky cat | Everything, in dense rushes |
+
+## What the roster was missing before round 1
 
 | Unit | Job today |
 |---|---|
@@ -37,6 +55,8 @@ The build bar had exactly four empty slots (`Slot7` to `Slot10` in `Map.tscn`), 
 cats, three new mice and one new level per round (7 to 10).
 
 ## The set
+
+The level ideas are the original ones. The cats have since moved to the levels above.
 
 | Round | Cat | Mouse | Level idea |
 |---|---|---|---|
@@ -131,8 +151,8 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
 
 ## Shared work, in the round that first needs it
 
-1. **Done: choose which cats a level offers.** `available_cats` on `Map.gd` defaults to the first six, which keeps
-   levels 1 to 6 balanced as they are. Each new level lists its new cat as well.
+1. **Done: choose which cats a level offers.** `available_cats` on `Map.gd` lists them, and each level adds one to the list of
+   the level before it.
 2. **Done: mice that spawn mice.** A wave can set `young`, and `GameData.mouse_young` holds the default per type.
    `ini_waves` fixes `spawn_max` and `total_worth` up front, and the win check
    compares against them, so pups and escorts need counting there. Suggested rule for young that have not appeared
@@ -186,9 +206,12 @@ would shoot her patients instead.
 
 - The Witch's Fireball says it burns mice, but no burn exists. It is a 26-damage hit with half the splash radius
   of her normal shot.
-- Difficulty drops after level 4. Total mouse HP is roughly 118,000 on level 4, 6,000 on level 5 and 12,000 on
-  level 6. Level 7 continues from level 6, at about 12,000 HP plus 269 armor
-  scales, mostly on weak mice so that hit count matters more than damage. Level 8 has about 17,000 HP and 306 scales, level 9 about
-  30,000 HP and 184 scales in eight dense rushes with quiet gaps.
+- Difficulty used to drop after level 4 and was evened out with the new unlock order. Total health says little about
+  it, since kills pay for more cats: level 3 has more health than level 8 and is easier. What
+  `tools/capture/balance_levels.py --health` measures works better: how much healthier the mice can get before an automatic
+  builder loses. On levels 1 to 9 that was about 2.5, 1.8, 2.5, 1.4, 1.45, 1.5, 1.35, 1.2 and 1.2 times (2026-12-22, one
+  or two runs each, and some levels were adjusted a little afterwards). Base cats alone lose levels 6 and 9, to burrowers.
+- More mice also means more coins, so adding mice to a wave can make a level easier. Health, armor and the pace of
+  the first two minutes do more. A mouse just below 124, 243 or 392 HP pays least for its health.
 - Cats 4 to 6, the burrowing and kangaroo mice, levels 6 to 8 and rounds 1 and 2 were committed together
   on 2026-12-22, because they share files.
