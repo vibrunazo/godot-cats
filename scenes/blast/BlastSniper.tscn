@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/blast/Blast.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/shockwave.png" id="2"]
+
+[sub_resource type="Animation" id="Animation_sniper_pop"]
+resource_name = "sniper_pop"
+length = 0.22
+step = 0.02
+tracks/0/type = "value"
+tracks/0/path = NodePath("SpriteRoot/Sprite2D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.22),
+"transitions": PackedFloat32Array(0.4, 1.4, 1),
+"update": 0,
+"values": [Vector2(0.18, 0.18), Vector2(0.75, 0.75), Vector2(1.05, 1.05)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("SpriteRoot/Sprite2D:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.12, 0.22),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 0.96, 0.72, 1), Color(1, 0.65, 0.2, 0.95), Color(1, 0.26, 0.14, 0.55), Color(1, 0.18, 0.1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_sniper"]
+_data = {
+&"sniper_pop": SubResource("Animation_sniper_pop")
+}
+
+[node name="BlastSniper" instance=ExtResource("1")]
+start_size = 0.0
+anim = "sniper/sniper_pop"
+rand_rot = true
+
+[node name="Sprite2D" parent="SpriteRoot" index="0"]
+texture = ExtResource("2")
+
+[node name="AnimationPlayer" parent="." index="1"]
+libraries/sniper = SubResource("AnimationLibrary_sniper")

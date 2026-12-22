@@ -5,6 +5,61 @@ cat2,Witch cat,Gata bruxa
 cat2_description,Witch cat is a very witchy cat that loves the dark arts of dark magic and uses it to damage many mice at once in an area.,Usa magia pra acertar muitos ratos por vez.
 cat3,Fat cat,Gato gordo
 cat3_description,Eats and sleeps. That's pretty much all he does.,Só come e dorme. Isso é tudo o que ele faz.
+cat4,Detective cat,Gato detetive
+cat4_description,Spots burrowing rodents through his monocle and flushes them to the surface.,Enxerga roedores escavadores com seu monóculo e os tira da toca.
+cat5,Furry cat,Gata peluda
+cat5_description,"Throws short-range furballs that entangle mice's legs, slowing them to 70% speed and grounding hopping kangaroo mice.","Joga bolas de pelo de curto alcance que enroscam nas patas dos ratos, reduzindo a velocidade para 70% e impedindo ratos canguru de pular."
+cat6,Sniper cat,Gata atiradora
+cat6_description,"Long-range sharpshooter that locks onto the strongest mouse and fires high-damage sniper rounds.","Atiradora de longo alcance que mira no rato mais forte e dispara tiros de alto dano."
+cat7,Ninja cat,Gato ninja
+cat7_description,"Throws a volley of stars, one per mouse in range. Many small hits break armor fast.","Joga várias estrelas de uma vez, uma por rato no alcance. Muitos golpes pequenos quebram armaduras rapidinho."
+action_star,Extra Star,Estrela Extra
+action_star_desc,"Throws {0} more star per attack","Joga mais {0} estrela por ataque"
+action_storm,Star Storm,Tempestade de Estrelas
+action_storm_desc,"Throws {0} more stars per attack","Joga mais {0} estrelas por ataque"
+action_edge,Sharp Edge,Lâmina Afiada
+action_edge_desc,"Increases the damage of each star by {0}","Aumenta o dano de cada estrela em {0}"
+action_shadow,Shadow Step,Passo das Sombras
+action_shadow_desc,"Reduces cooldown by {0}%","Reduz o tempo de espera em {0}%"
+cat8,Diva cat,Gata diva
+cat8_description,"Does not attack. Cats inside her circle attack faster and get over frights sooner.","Não ataca. Gatos dentro do círculo dela atacam mais rápido e se recuperam mais cedo dos sustos."
+cat_stats_cheer,"[color=#ee1]Neighbors' cooldown[/color] -%s%%
+[color=#ee1]Neighbors' damage[/color] +%s%%
+[color=#ee1]Range[/color] %sm","[color=#ee1]Espera dos vizinhos[/color] -%s%%
+[color=#ee1]Dano dos vizinhos[/color] +%s%%
+[color=#ee1]Alcance[/color] %sm"
+action_encore,Encore,Bis
+action_encore_desc,"Her voice carries {0}cm further","A voz dela alcança mais {0}cm"
+action_ovation,Standing Ovation,Aplausos de Pé
+action_ovation_desc,"Cheered cats also deal {0}% more damage","Gatos animados também causam {0}% mais dano"
+action_note,High Note,Nota Aguda
+action_note_desc,"Every {0}s she freezes all mice in range for {1}s","A cada {0}s ela paralisa todos os ratos no alcance por {1}s"
+action_shatter,Shattering Note,Nota Estilhaçante
+action_shatter_desc,"The High Note also breaks {0} armor scale on each mouse","A Nota Aguda também quebra {0} escama da armadura de cada rato"
+action_caliber,Heavy Caliber,Calibre Pesado
+action_caliber_desc,"Increases damage by {0} and range by {1}cm","Aumenta o dano em {0} e o alcance em {1}cm"
+action_magnum,Magnum Round,Munição Magnum
+action_magnum_desc,"Increases damage by {0}, fires faster rounds, and stuns targets on impact","Aumenta o dano em {0}, dispara projéteis mais rápidos e atordoa alvos no impacto"
+action_scope,Tactical Scope,Mira Tática
+action_scope_desc,"Increases range by {0}cm and reduces cooldown by {1}%","Aumenta o alcance em {0}cm e reduz o tempo de espera em {1}%"
+action_bolt,Rapid Bolt,Ferrolho Rápido
+action_bolt_desc,"Reduces cooldown by {0}% and increases damage by {1}","Reduz o tempo de espera em {0}% e aumenta o dano em {1}"
+action_shed,Shedding Season,Época de Soltar Pelo
+action_shed_desc,"Furballs splash to entangle nearby mice and increase range by {0}cm","Bolas de pelo enroscam ratos próximos em área e aumentam o alcance em {0}cm"
+action_hairball,Mega Hairball,Mega Bola de Pelo
+action_hairball_desc,"Wider fur splash, stronger slow (55% speed) and +{0} damage","Área maior de pelo, lentidão mais forte (55% velocidade) e +{0} de dano"
+action_fluff,Extra Fluff,Pelagem Extra
+action_fluff_desc,"Increases range by {0}cm and speeds up furball throws","Aumenta o alcance em {0}cm e reduz o tempo de espera"
+action_groom,Furious Grooming,Banho Furioso
+action_groom_desc,"Throws furballs much faster and increases damage by {0}","Joga bolas de pelo muito mais rápido e aumenta o dano em {0}"
+action_lens,Magnifier,Lupa
+action_lens_desc,"Flushes nearby burrowers and increases range by {0}cm","Revela escavadores próximos e aumenta o alcance em {0}cm"
+action_monocle,Golden Monocle,Monóculo Dourado
+action_monocle_desc,"Keeps burrowers in range exposed and taking +{0}% damage","Mantém escavadores no alcance expostos e sofrendo +{0}% de dano"
+action_deduce,Deduction,Dedução
+action_deduce_desc,"Increases damage by {0} and speeds up attacks","Aumenta dano em {0} e reduz o tempo de espera"
+action_elementary,Elementary!,Elementar!
+action_elementary_desc,"Increases damage by {0} and deals 1.5x damage to exposed rodents","Aumenta dano em {0} e causa 1,5x de dano a roedores expostos"
 action_delete,Delete,Remover
 action_delete_desc,Delete cat,Remover gato
 action_yarn,Yarn ball,Bola de lã

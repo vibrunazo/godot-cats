@@ -1,22 +1,22 @@
-[gd_scene load_steps=11 format=2]
+[gd_scene load_steps=11 format=3]
 
-[ext_resource path="res://resources/cats_theme.tres" type="Theme" id=1]
-[ext_resource path="res://scenes/UI/PauseMenu.gd" type="Script" id=2]
-[ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id=3]
-[ext_resource path="res://scenes/UI/MenuToolButton.tscn" type="PackedScene" id=5]
+[ext_resource path="res://resources/cats_theme.tres" type="Theme" id="1"]
+[ext_resource path="res://scenes/UI/PauseMenu.gd" type="Script" id="2"]
+[ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="3"]
+[ext_resource path="res://scenes/UI/MenuToolButton.tscn" type="PackedScene" id="5"]
 
-[sub_resource type="Gradient" id=1]
+[sub_resource type="Gradient" id="1"]
 interpolation_mode = 2
 colors = PackedColorArray( 0, 0, 0, 0.784314, 0, 0, 0, 0.313726 )
 
-[sub_resource type="GradientTexture2D" id=2]
-gradient = SubResource( 1 )
+[sub_resource type="GradientTexture2D" id="2"]
+gradient = SubResource("1")
 fill_to = Vector2( -0.5, 0 )
 repeat = 2
 
-[sub_resource type="FontVariation" id=3]
-base_font = ExtResource( 3 )
-[sub_resource type="Animation" id=4]
+[sub_resource type="FontVariation" id="3"]
+base_font = ExtResource("3")
+[sub_resource type="Animation" id="4"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/path = NodePath("TextureRect:modulate")
@@ -55,7 +55,7 @@ tracks/2/keys = {
 "values": [ false ]
 }
 
-[sub_resource type="Animation" id=5]
+[sub_resource type="Animation" id="5"]
 resource_name = "start"
 length = 0.5
 step = 0.05
@@ -96,7 +96,7 @@ tracks/2/keys = {
 "values": [ true ]
 }
 
-[sub_resource type="Animation" id=6]
+[sub_resource type="Animation" id="6"]
 resource_name = "stop"
 length = 0.5
 tracks/0/type = "value"
@@ -139,20 +139,26 @@ tracks/2/keys = {
 [node name="PauseMenu" type="Control"]
 process_mode = 3
 visible = false
+layout_mode = 3
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-theme = ExtResource( 1 )
-script = ExtResource( 2 )
+theme = ExtResource("1")
+script = ExtResource("2")
 
 [node name="TextureRect" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = SubResource( 2 )
+texture = SubResource("2")
 expand_mode = 1
 
 [node name="HBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -165,43 +171,48 @@ custom_minimum_size = Vector2( 300, 0 )
 mouse_filter = 2
 
 [node name="Paused" type="Label" parent="HBoxContainer"]
+layout_mode = 2
 offset_right = 402.0
 offset_bottom = 88.0
-theme_override_fonts/font = SubResource( 3 )
+theme_override_fonts/font = SubResource("3")
 theme_override_font_sizes/font_size = 60
 theme_override_constants/outline_size = 2
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 text = "menu_paused"
-align = 1
+horizontal_alignment = 1
 
 [node name="Separator" type="Control" parent="HBoxContainer"]
+layout_mode = 2
 offset_top = 92.0
 offset_right = 402.0
 offset_bottom = 152.0
 custom_minimum_size = Vector2( 0, 60 )
 
-[node name="ResumeButton" parent="HBoxContainer" groups=["button"] instance=ExtResource( 5 )]
+[node name="ResumeButton" parent="HBoxContainer" groups=["button"] instance=ExtResource("5")]
+layout_mode = 2
 offset_top = 156.0
 offset_right = 402.0
 offset_bottom = 223.0
 text = "menu_resume"
 
-[node name="RestartButton" parent="HBoxContainer" groups=["button"] instance=ExtResource( 5 )]
+[node name="RestartButton" parent="HBoxContainer" groups=["button"] instance=ExtResource("5")]
+layout_mode = 2
 offset_top = 227.0
 offset_right = 402.0
 offset_bottom = 294.0
 text = "menu_restart"
 
-[node name="ExitButton" parent="HBoxContainer" groups=["button"] instance=ExtResource( 5 )]
+[node name="ExitButton" parent="HBoxContainer" groups=["button"] instance=ExtResource("5")]
+layout_mode = 2
 offset_top = 298.0
 offset_right = 402.0
 offset_bottom = 365.0
 text = "menu_exit"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-anims/RESET = SubResource( 4 )
-anims/start = SubResource( 5 )
-anims/stop = SubResource( 6 )
+anims/RESET = SubResource("4")
+anims/start = SubResource("5")
+anims/stop = SubResource("6")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 bus = "ui"

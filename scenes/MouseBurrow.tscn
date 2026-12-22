@@ -1,0 +1,87 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Mouse.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/MouseBurrow.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/mouse02_body.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/mouse02_tail.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/mouse02_mound.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/dirt_clod.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/reveal_mark.png" id="7"]
+
+[sub_resource type="Curve" id="1"]
+_data = [Vector2(0, 0.45), 0.0, 0.0, 0, 0, Vector2(0.45, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0.1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="2"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[node name="MouseBurrow" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="SpriteTail" parent="Sprite2D" index="0"]
+visible = false
+texture = ExtResource("4")
+offset = Vector2(-11, 0)
+
+[node name="SpriteBody" parent="Sprite2D" index="1"]
+visible = false
+texture = ExtResource("3")
+
+[node name="SpriteMound" type="Sprite2D" parent="Sprite2D"]
+position = Vector2(-17, 0)
+z_index = 11
+texture = ExtResource("5")
+offset = Vector2(32, 0)
+
+[node name="DirtParticles" type="CPUParticles2D" parent="."]
+position = Vector2(8, 0)
+z_index = 12
+amount = 12
+lifetime = 0.65
+randomness = 0.5
+texture = ExtResource("6")
+emission_shape = 1
+emission_sphere_radius = 16.0
+direction = Vector2(-1, 0)
+spread = 75.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 28.0
+initial_velocity_max = 55.0
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+scale_amount_min = 0.45
+scale_amount_max = 0.85
+scale_amount_curve = SubResource("1")
+color_ramp = SubResource("2")
+
+[node name="DirtBurst" type="CPUParticles2D" parent="."]
+position = Vector2(16, 0)
+z_index = 12
+emitting = false
+amount = 14
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+randomness = 0.4
+texture = ExtResource("6")
+emission_shape = 1
+emission_sphere_radius = 10.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 120)
+initial_velocity_min = 50.0
+initial_velocity_max = 110.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+scale_amount_min = 0.55
+scale_amount_max = 1.0
+scale_amount_curve = SubResource("1")
+color_ramp = SubResource("2")
+
+[node name="RevealIcon" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(18, -34)
+z_index = 25
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("7")

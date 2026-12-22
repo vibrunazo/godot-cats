@@ -1,0 +1,49 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Bullet.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/BulletSniper.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sniper_bullet.png" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/blast/BlastSniper.tscn" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/qubodupPunch05.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/Kick.wav" id="6"]
+
+[sub_resource type="Curve" id="Curve_tracer_width"]
+_data = [Vector2(0, 0.15), 0.0, 0.85, 0, 0, Vector2(1, 1), 0.85, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_tracer"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.2, 0.1, 0, 1, 0.52, 0.16, 0.72, 1, 0.96, 0.76, 0.98)
+
+[node name="BulletSniper" instance=ExtResource("1")]
+script = ExtResource("2")
+speed = 1500
+damage = 85.0
+turn_rate_min = 0.0
+turn_rate_max = 0.0
+sounds = Array[AudioStream]([ExtResource("5"), ExtResource("6")])
+blast_scene = ExtResource("4")
+
+[node name="TracerLine" type="Line2D" parent="."]
+z_index = 19
+points = PackedVector2Array(-40, 0, 0, 0)
+width = 5.5
+width_curve = SubResource("Curve_tracer_width")
+gradient = SubResource("Gradient_tracer")
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="Sprite2D" parent="." index="0"]
+modulate = Color(1, 1, 1, 1)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3")
+
+[node name="ShadowSprite" parent="Sprite2D" index="0"]
+modulate = Color(1, 0.65, 0.2, 0.45)
+scale = Vector2(0.75, 0.45)
+
+[node name="AudioHit" parent="." index="2"]
+stream = ExtResource("5")
+volume_db = -5.0
+pitch_scale = 1.45

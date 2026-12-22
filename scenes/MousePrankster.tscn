@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Mouse.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/MousePrankster.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/mouse05_body.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/cucumber.png" id="4"]
+
+[node name="MousePrankster" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="SpriteTail" parent="Sprite2D" index="0"]
+modulate = Color(0.95, 0.84, 0.74, 1)
+
+[node name="SpriteBody" parent="Sprite2D" index="1"]
+texture = ExtResource("3")
+
+[node name="Carried" type="Sprite2D" parent="Sprite2D/SpriteBody" index="0"]
+visible = false
+z_index = 2
+position = Vector2(16, 0)
+rotation = 1.5708
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("4")

@@ -1,0 +1,31 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Bullet.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/BulletGlint.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/clue_glint.png" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/blast/BlastGlint.tscn" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/detective_impact_02.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/detective_impact_03.wav" id="6"]
+
+[node name="BulletGlint" instance=ExtResource("1")]
+script = ExtResource("2")
+speed = 700
+damage = 15.0
+turn_rate_min = 240.0
+turn_rate_max = 360.0
+sounds = Array[AudioStream]([ExtResource("5"), ExtResource("6")])
+blast_scene = ExtResource("4")
+
+[node name="Sprite2D" parent="." index="0"]
+modulate = Color(1, 0.92, 0.45, 1)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("3")
+
+[node name="ShadowSprite" parent="Sprite2D" index="0"]
+modulate = Color(1, 0.85, 0.25, 0.55)
+scale = Vector2(0.65, 0.65)
+
+[node name="AudioHit" parent="." index="2"]
+stream = ExtResource("5")
+volume_db = -6.0
+pitch_scale = 1.0

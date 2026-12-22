@@ -21,13 +21,59 @@ var cat_data: Dictionary = {
 		'full_name': 'cat3',
 		'description': 'cat3_description',
 		'cost': 20
+	},
+	"Cat4": {
+		'id': 3,
+		'full_name': 'cat4',
+		'description': 'cat4_description',
+		'cost': 16
+	},
+	"Cat5": {
+		'id': 4,
+		'full_name': 'cat5',
+		'description': 'cat5_description',
+		'cost': 14
+	},
+	"Cat6": {
+		'id': 5,
+		'full_name': 'cat6',
+		'description': 'cat6_description',
+		'cost': 22
+	},
+	"Cat7": {
+		'id': 6,
+		'full_name': 'cat7',
+		'description': 'cat7_description',
+		'cost': 18
+	},
+	"Cat8": {
+		'id': 7,
+		'full_name': 'cat8',
+		'description': 'cat8_description',
+		'cost': 20
 	}
 }
 var cat_scenes: Array[PackedScene] = [
 	preload("res://scenes/cats/Cat01.tscn"),
 	preload("res://scenes/cats/Cat02.tscn"),
-	preload("res://scenes/cats/Cat03.tscn")
+	preload("res://scenes/cats/Cat03.tscn"),
+	preload("res://scenes/cats/Cat04.tscn"),
+	preload("res://scenes/cats/Cat05.tscn"),
+	preload("res://scenes/cats/Cat06.tscn"),
+	preload("res://scenes/cats/Cat07.tscn"),
+	preload("res://scenes/cats/Cat08.tscn")
 	]
+var mouse_scenes: Dictionary = {
+	"regular": preload("res://scenes/Mouse.tscn"),
+	"burrow": preload("res://scenes/MouseBurrow.tscn"),
+	"kangaroo": preload("res://scenes/MouseKangaroo.tscn"),
+	"mother": preload("res://scenes/MouseMother.tscn"),
+	"prankster": preload("res://scenes/MousePrankster.tscn")
+}
+## How many young each mouse type carries, unless a wave sets its own `young` value.
+var mouse_young: Dictionary = {
+	"mother": 5
+}
 
 
 # Declare member variables here. Examples:
@@ -45,6 +91,18 @@ func get_cat_data(cat_key: String) -> Dictionary:
 
 func get_cat_scene(cat_key: String) -> PackedScene:
 	return cat_scenes[cat_data[cat_key]['id']]
+
+
+## Returns the mouse PackedScene corresponding to `mouse_type`, defaulting to `"regular"`.
+func get_mouse_scene(mouse_type: String = "regular") -> PackedScene:
+	if mouse_scenes.has(mouse_type):
+		return mouse_scenes[mouse_type] as PackedScene
+	return mouse_scenes["regular"] as PackedScene
+
+
+## Returns how many young a mouse of `mouse_type` carries by default.
+func get_mouse_young(mouse_type: String) -> int:
+	return int(mouse_young.get(mouse_type, 0))
 	
 
 

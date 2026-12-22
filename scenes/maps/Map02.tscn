@@ -1,22 +1,22 @@
-[gd_scene load_steps=8 format=2]
+[gd_scene load_steps=8 format=3]
 
-[ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id=1]
-[ext_resource path="res://scenes/maps/Map.tscn" type="PackedScene" id=2]
-[ext_resource path="res://assets/audio/music/Distance - Anno Domini Beats [vbr].mp3" type="AudioStream" id=3]
+[ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="1"]
+[ext_resource path="res://scenes/maps/Map.tscn" type="PackedScene" id="2"]
+[ext_resource path="res://assets/audio/music/Distance - Anno Domini Beats [vbr].mp3" type="AudioStream" id="3"]
 
-[sub_resource type="Curve2D" id=2]
+[sub_resource type="Curve2D" id="2"]
 resource_local_to_scene = true
 _data = {
 "points": PackedVector2Array( 0, 0, 0, 0, 64, 512, 0, 0, 0, 0, 64, 128, 0, 0, 0, 0, 448, 128, 0, 0, 0, 0, 448, 256, 0, 0, 0, 0, 704, 256, 0, 0, 0, 0, 704, 128, 0, 0, 0, 0, 1056, 128, 0, 0, 0, 0, 1088, 160, 0, 0, 0, 0, 1088, 480, 0, 0, 0, 0, 1120, 512, 0, 0, 0, 0, 1312, 512 )
 }
 
-[sub_resource type="FontVariation" id=1]
-base_font = ExtResource( 1 )
-[sub_resource type="FontVariation" id=4]
-base_font = ExtResource( 1 )
-[sub_resource type="FontVariation" id=3]
-base_font = ExtResource( 1 )
-[node name="Map" instance=ExtResource( 2 )]
+[sub_resource type="FontVariation" id="1"]
+base_font = ExtResource("1")
+[sub_resource type="FontVariation" id="4"]
+base_font = ExtResource("1")
+[sub_resource type="FontVariation" id="3"]
+base_font = ExtResource("1")
+[node name="Map" instance=ExtResource("2")]
 next_map = "Map03"
 life = 40
 wave_list = [ {
@@ -38,6 +38,13 @@ wave_list = [ {
 "spawns": 16,
 "start": 29
 }, {
+"cooldown": 1.2,
+"size_max": 40,
+"size_min": 25,
+"spawns": 4,
+"start": 34,
+"type": "kangaroo"
+}, {
 "cooldown": 0.05,
 "size_max": 8,
 "size_min": 1,
@@ -50,6 +57,14 @@ wave_list = [ {
 "spawns": 16,
 "start": 40
 }, {
+"cooldown": 3.2,
+"size_max": 75,
+"size_min": 50,
+"spawns": 3,
+"start": 44,
+"type": "burrow"
+}, {
+"armor": 4,
 "cooldown": 5.0,
 "size_max": 240,
 "size_min": 180,
@@ -67,6 +82,20 @@ wave_list = [ {
 "size_min": 40,
 "spawns": 8,
 "start": 72
+}, {
+"cooldown": 1.0,
+"size_max": 60,
+"size_min": 40,
+"spawns": 5,
+"start": 78,
+"type": "kangaroo"
+}, {
+"cooldown": 2.5,
+"size_max": 115,
+"size_min": 80,
+"spawns": 4,
+"start": 88,
+"type": "burrow"
 }, {
 "cooldown": 1.8,
 "size_max": 80,
@@ -86,6 +115,7 @@ wave_list = [ {
 "spawns": 16,
 "start": 102
 }, {
+"armor": 5,
 "cooldown": 3.0,
 "size_max": 340,
 "size_min": 280,
@@ -97,31 +127,27 @@ wave_list = [ {
 layer_0/tile_data = PackedInt32Array(65537, 65536, 2, 65538, 0, 2, 65539, 0, 2, 65540, 131072, 2, 65542, 65536, 2, 65543, 0, 2, 65544, 0, 2, 65545, 131072, 2, 131073, 0, 3, 131076, 65536, 3, 131077, 0, 2, 131078, 131072, 3, 131081, 0, 3, 196609, 0, 3, 196617, 0, 3, 262145, 131072, 5, 262153, 65536, 3, 262154, 0, 2, 262155, 65536, 4)
 
 [node name="Path2D" parent="." index="3"]
-curve = SubResource( 2 )
+curve = SubResource("2")
 
 [node name="TimeLabel" parent="UI/HUD/TopBar" index="2"]
-theme_override_fonts/font = SubResource( 1 )
+theme_override_fonts/font = SubResource("1")
 theme_override_font_sizes/font_size = 40
 theme_override_constants/outline_size = 2
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 
 [node name="Paused" parent="UI/Menus/PauseMenu/HBoxContainer" index="0"]
-theme_override_fonts/font = SubResource( 4 )
+theme_override_fonts/font = SubResource("4")
 theme_override_font_sizes/font_size = 60
 theme_override_constants/outline_size = 2
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 
 [node name="Paused" parent="UI/Menus/WinMenu/HBoxContainer" index="0"]
-theme_override_fonts/font = SubResource( 3 )
+theme_override_fonts/font = SubResource("3")
 theme_override_font_sizes/font_size = 60
 theme_override_constants/outline_size = 2
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
 
 [node name="AudioMusic" parent="." index="9"]
-stream = ExtResource( 3 )
-
-[editable path="UI/HUD/ActionBar/Cat1"]
-[editable path="UI/HUD/ActionBar/Cat2"]
-[editable path="UI/HUD/ActionBar/Cat3"]
+stream = ExtResource("3")
 [editable path="UI/Menus/PauseMenu"]
 [editable path="UI/Menus/WinMenu"]

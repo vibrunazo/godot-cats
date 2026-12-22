@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Bullet.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ninja_star.png" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/blast/BlastSniper.tscn" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/detective_impact_03.wav" id="5"]
+
+[node name="BulletStar" instance=ExtResource("1")]
+speed = 620
+damage = 8.0
+turn_rate_min = 1100.0
+turn_rate_max = 1500.0
+sounds = Array[AudioStream]([ExtResource("5")])
+blast_scene = ExtResource("4")
+
+[node name="Sprite2D" parent="." index="0"]
+modulate = Color(1, 1, 1, 1)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3")
+
+[node name="ShadowSprite" parent="Sprite2D" index="0"]
+modulate = Color(0.15, 0.16, 0.2, 0.45)
+scale = Vector2(0.68, 0.68)
+
+[node name="AudioHit" parent="." index="2"]
+stream = ExtResource("5")
+volume_db = -8.0
+pitch_scale = 1.9

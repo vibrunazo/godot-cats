@@ -1,0 +1,136 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://bbsagqwxhh84p" path="res://scenes/maps/Map.tscn" id="1_map"]
+
+[sub_resource type="Curve2D" id="Curve2D_map07"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 64, 128, 0, 0, 0, 0, 416, 128, 0, 0, 0, 0, 448, 160, 0, 0, 0, 0, 448, 352, 0, 0, 0, 0, 416, 384, 0, 0, 0, 0, 96, 384, 0, 0, 0, 0, 64, 416, 0, 0, 0, 0, 64, 608, 0, 0, 0, 0, 96, 640, 0, 0, 0, 0, 672, 640, 0, 0, 0, 0, 704, 608, 0, 0, 0, 0, 704, 160, 0, 0, 0, 0, 736, 128, 0, 0, 0, 0, 1056, 128, 0, 0, 0, 0, 1088, 160, 0, 0, 0, 0, 1088, 480, 0, 0, 0, 0, 1120, 512, 0, 0, 0, 0, 1216, 512)
+}
+point_count = 18
+
+[node name="Map" instance=ExtResource("1_map")]
+next_map = "Map08"
+coins = 35.0
+life = 30.0
+available_cats = Array[String](["Cat1", "Cat2", "Cat3", "Cat4", "Cat5", "Cat6", "Cat7"])
+wave_list = [{
+"cooldown": 2.6,
+"size_max": 80,
+"size_min": 50,
+"spawns": 10,
+"start": 3
+}, {
+"cooldown": 5.0,
+"size_max": 120,
+"size_min": 90,
+"spawns": 3,
+"start": 22,
+"type": "mother"
+}, {
+"cooldown": 1.6,
+"size_max": 110,
+"size_min": 70,
+"spawns": 12,
+"start": 34
+}, {
+"armor": 4,
+"cooldown": 3.2,
+"size_max": 160,
+"size_min": 120,
+"spawns": 5,
+"start": 40
+}, {
+"cooldown": 0.9,
+"size_max": 70,
+"size_min": 45,
+"spawns": 6,
+"start": 52,
+"type": "kangaroo"
+}, {
+"cooldown": 3.5,
+"size_max": 170,
+"size_min": 130,
+"spawns": 4,
+"start": 58,
+"type": "mother"
+}, {
+"cooldown": 0.07,
+"size_max": 6,
+"size_min": 2,
+"spawns": 20,
+"start": 70
+}, {
+"armor": 5,
+"cooldown": 1.0,
+"size_max": 70,
+"size_min": 45,
+"spawns": 14,
+"start": 74
+}, {
+"cooldown": 2.4,
+"size_max": 130,
+"size_min": 90,
+"spawns": 5,
+"start": 88,
+"type": "burrow"
+}, {
+"cooldown": 1.2,
+"size_max": 150,
+"size_min": 100,
+"spawns": 14,
+"start": 94
+}, {
+"armor": 3,
+"cooldown": 2.8,
+"size_max": 200,
+"size_min": 150,
+"spawns": 5,
+"start": 104,
+"type": "mother"
+}, {
+"armor": 2,
+"cooldown": 0.8,
+"size_max": 110,
+"size_min": 70,
+"spawns": 8,
+"start": 118,
+"type": "kangaroo"
+}, {
+"cooldown": 0.06,
+"size_max": 7,
+"size_min": 2,
+"spawns": 24,
+"start": 124
+}, {
+"armor": 7,
+"cooldown": 0.9,
+"size_max": 95,
+"size_min": 65,
+"spawns": 16,
+"start": 128
+}, {
+"armor": 4,
+"cooldown": 3.0,
+"size_max": 300,
+"size_min": 220,
+"spawns": 4,
+"start": 133
+}, {
+"armor": 5,
+"cooldown": 2.5,
+"size_max": 280,
+"size_min": 220,
+"spawns": 4,
+"start": 140,
+"type": "mother"
+}]
+
+[node name="TileRoad" parent="."]
+layer_0/tile_data = PackedInt32Array(65537, 0, 4, 65538, 0, 2, 65539, 0, 2, 65540, 131072, 2, 131076, 0, 3, 196612, 131072, 3, 196611, 0, 2, 196610, 0, 2, 196609, 65536, 2, 262145, 0, 3, 327681, 65536, 3, 327682, 0, 2, 327683, 0, 2, 327684, 0, 2, 327685, 0, 2, 327686, 131072, 3, 262150, 0, 3, 196614, 0, 3, 131078, 0, 3, 65542, 65536, 2, 65543, 0, 2, 65544, 0, 2, 65545, 131072, 2, 131081, 0, 3, 196617, 0, 3, 262153, 65536, 3, 262154, 65536, 4)
+
+[node name="Path2D" parent="."]
+curve = SubResource("Curve2D_map07")
+
+[node name="Cheese" parent="."]
+position = Vector2(1344, 576)

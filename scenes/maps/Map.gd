@@ -2,6 +2,13 @@ extends Node2D
 
 class_name Map
 
+## Young run a little faster than the mother that carried them.
+const YOUNG_SPEED_MULT: float = 1.25
+## Released young appear up to this many pixels behind their mother along the road.
+const YOUNG_TRAIL: float = 60.0
+## Less than the smallest mouse worth (0.2), so float error cannot hold back a win.
+const WORTH_TOLERANCE: float = 0.1
+
 class WaveData:
 	var start: float
 	var spaws: int
@@ -32,6 +39,8 @@ var cat_selected: Cat = null
 @export var max_cell_x: int = 10
 @export var max_cell_y: int = 5
 @export var size_curve: Curve
+## Cats offered on this level, by `GameData.cat_data` key. New cats join on the level that introduces them.
+@export var available_cats: Array[String] = ["Cat1", "Cat2", "Cat3", "Cat4", "Cat5", "Cat6"]
 #export var final_time := 500.0
 #export var final_size := 1600.0
 @export var wave_list := [
@@ -102,8 +111,10 @@ func _ready() -> void:
 	Engine.time_scale = 1
 	start_time = Time.get_ticks_msec()
 	el_path = $Path2D
+	_hide_unavailable_cats()
 	for b: Node in action_buttons:
 		var button: CircleButton = b as CircleButton
+		button.focus_mode = Control.FOCUS_NONE
 		var cat_data: Dictionary = data[button.name]
 		var cost: int = cat_data.cost
 		var cat_name: String = cat_data.full_name
@@ -112,7 +123,9 @@ func _ready() -> void:
 		b.connect("pressed", Callable(self, "action_pressed").bind(b.get_name(), b))
 		b.connect("button_up", Callable(self, "action_released").bind(b.get_name(), b))
 		button.update_cost(cost)
+		button.el_tooltip.button_height = button.custom_minimum_size.y
 		button.register_tooltip()
+	_setup_camera_and_bounds()
 	ini_waves()
 	update_coins()
 	update_UI_mousebar()
@@ -122,6 +135,17 @@ func _ready() -> void:
 	var next_btn: Button = el_win.get_node_or_null("HBoxContainer/NextButton") as Button
 	if next_btn != null and !next_btn.pressed.is_connected(_on_NextButton_pressed):
 		next_btn.pressed.connect(_on_NextButton_pressed)
+
+
+## Keeps only the build buttons for `available_cats` and hides the rest.
+func _hide_unavailable_cats() -> void:
+	var offered: Array[Node] = []
+	for b: Node in action_buttons:
+		if available_cats.has(String(b.name)):
+			offered.append(b)
+		else:
+			(b as CircleButton).visible = false
+	action_buttons = offered
 
 
 func _physics_process(_delta: float) -> void:
@@ -137,10 +161,15 @@ func ini_waves() -> void:
 	spawn_max = 0
 	var i: int = 0
 	for wave: Dictionary in wave_list:
-		spawn_max += wave.spawns
-		total_worth += wave.spawns * Mouse.calculate_worth(wave.size_max)
+		var young: int = _get_wave_young(wave)
+		spawn_max += wave.spawns * (1 + young)
+		total_worth += wave.spawns * (Mouse.calculate_worth(wave.size_max) + young * Mouse.calculate_worth(Mouse.YOUNG_HEALTH))
 		build_wave(wave, i)
 		i += 1
+
+## Returns how many young each mouse in `wave` carries: the wave's own `young` value, or its type's default.
+func _get_wave_young(wave: Dictionary) -> int:
+	return int(wave.get("young", GameData.get_mouse_young(str(wave.get("type", "regular")))))
 
 func build_wave(wave: Dictionary, i: int) -> void:
 #	print('building wave %s' % wave)
@@ -164,7 +193,9 @@ func build_wave(wave: Dictionary, i: int) -> void:
 func wave_timer_timeout(i: int) -> void:
 	var wave: Dictionary = wave_list[i]
 	var wave_state: Dictionary = wave_state_list[i]
-	spawn_new_mouse(wave.size_min, wave.size_max)
+	var mouse_type: String = str(wave.get("type", "regular"))
+	var armor_scales: int = int(wave.get("armor", 0))
+	spawn_new_mouse(wave.size_min, wave.size_max, mouse_type, armor_scales, _get_wave_young(wave))
 	wave_state.spawned += 1
 	var spawns_left: int = wave.spawns - wave_state.spawned
 	if spawns_left == 0:
@@ -189,10 +220,15 @@ func register_new_button(button: CircleButton) -> void:
 # changes tooltip's parent from the button and places it on the tooltip layer
 func register_new_tooltip(tip: Tooltip) -> void:
 	tooltips.append(tip)
+	var is_hud_tooltip: bool = $UI.is_ancestor_of(tip)
 	var pos: Vector2 = tip.get_global_transform().origin
 	tip.get_parent().remove_child(tip)
 	$UI/Tooltips.add_child(tip)
-	tip.set_global_position(pos)
+	if is_hud_tooltip:
+		tip.set_global_position(pos)
+	else:
+		tip.set_world_anchor(pos)
+		tip.set_global_position(get_viewport().get_canvas_transform() * pos)
 	tip.registered = true
 	tip.adjust_position()
 
@@ -220,7 +256,9 @@ func action_pressed(cat_key: String, _button: CircleButton) -> void:
 		return
 	cat_building = GameData.get_cat_scene(cat_key).instantiate() as Cat
 	cat_building.init(self)
-	$UI.add_child(cat_building)
+	$Actors.add_child(cat_building)
+	cat_building.position = snap_to_grid(get_global_mouse_position())
+	cat_building.z_index = 10
 #	if !DisplayServer.has_feature(DisplayServer.FEATURE_TOUCHSCREEN):
 #		print('no touch')
 #		return
@@ -244,8 +282,7 @@ func build_cat(cat_key: String) -> void:
 	else:
 #		print("building cat at %s" % cell_pos)
 		cats_dict[cell_pos] = cat_building
-	$UI.remove_child(cat_building)
-	$Actors.add_child(cat_building)
+	cat_building.z_index = 0
 	
 	cat_building.connect("cat_select", Callable(self, "select_cat").bind(cat_building))
 	cat_building.connect("cat_deselect", Callable(self, "unselect_cat").bind(cat_building))
@@ -253,6 +290,7 @@ func build_cat(cat_key: String) -> void:
 	cat_building.connect("shot", Callable(self, "_on_cat_shoot"))
 	cat_building.done_building(cell_pos)
 	cat_building = null
+	refresh_cheers()
 	add_coins(-data[cat_key]['cost'])
 	
 func cancel_build() -> void:
@@ -261,6 +299,25 @@ func cancel_build() -> void:
 	
 func remove_cat_at_cell(cell_pos: Vector2i) -> void:
 	cats_dict[cell_pos] = null
+	refresh_cheers()
+
+## Returns every cat standing on the map, without the one still being placed.
+func get_cats() -> Array[Cat]:
+	var cats: Array[Cat] = []
+	for cat: Variant in cats_dict.values():
+		if is_instance_valid(cat):
+			cats.append(cat as Cat)
+	return cats
+
+## Works out again which cats are cheered by a Diva. Called when a cat joins, leaves, or changes its cheer.
+func refresh_cheers() -> void:
+	var cats: Array[Cat] = get_cats()
+	for cat: Cat in cats:
+		cat.clear_cheer()
+	for cat: Cat in cats:
+		cat.cheer_neighbors(cats)
+	for cat: Cat in cats:
+		cat.on_cheer_changed()
 	
 #func is_paused() -> bool:
 #	return get_tree().paused
@@ -295,8 +352,7 @@ func update_UI_mousebar() -> void:
 #		print('cannot lose anymore')
 	var stolen: float = max_life - life
 #	print("kill worth %s + stolen %s >= total worth %s (%s) and life %s, worth left: %s, worth needed: %s, value: %s" % [kill_worth, stolen, total_worth, (kill_worth + stolen >= total_worth),life, worth_left, kills_needed, value])
-	# round() is to workaround float precision
-	if round(kill_worth) + round(stolen) >= round(total_worth) and life > 0:
+	if kill_worth + stolen >= total_worth - WORTH_TOLERANCE and life > 0:
 		win()
 
 func win() -> void:
@@ -339,12 +395,56 @@ func update_coins() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		toggle_pause()
-	if event.is_pressed():
-#		print('new event %s at %s' % [event, get_global_mouse_position()])
-		if get_cat_at(get_global_mouse_position()) == cat_selected:
+		return
+	var is_pointer_release: bool = (
+		(event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not event.is_pressed() and event.device != -1)
+		or (event is InputEventScreenTouch and not event.is_pressed())
+	)
+	if is_pointer_release:
+		var world_pos: Vector2 = get_global_mouse_position()
+		if event is InputEventScreenTouch:
+			world_pos = get_canvas_transform().affine_inverse() * (event as InputEventScreenTouch).position
+		if get_cat_at(world_pos) == cat_selected:
 			return
 		if is_instance_valid(cat_selected):
 			unselect_cat(cat_selected)
+
+
+## Configures camera bounds and radial border sizing to match map grid extents.
+func _setup_camera_and_bounds() -> void:
+	var map_w: float = maxf(1664.0, float(max_cell_x + 3) * 128.0)
+	var map_h: float = maxf(768.0, float(max_cell_y + 1) * 128.0)
+	if $Camera3D.has_method("set_bounds"):
+		$Camera3D.set_bounds(Rect2(0.0, 0.0, map_w, map_h))
+	_update_bg_radial(map_w, map_h)
+
+
+## Resizes `bg-radial` vignette and out-of-bounds margin masks to cover `(map_w, map_h)`.
+func _update_bg_radial(map_w: float, map_h: float) -> void:
+	var bg_root: Node = get_node_or_null("bg-radial")
+	if bg_root == null:
+		return
+	var vignette: Control = bg_root.get_node_or_null("TextureRect") as Control
+	if vignette != null:
+		vignette.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		vignette.position = Vector2.ZERO
+		vignette.size = Vector2(map_w, map_h)
+	var border_right: Control = bg_root.get_node_or_null("TextureRect2") as Control
+	if border_right != null:
+		border_right.position = Vector2(map_w, 0.0)
+		border_right.size = Vector2(448.0, map_h + 1280.0)
+	var border_bottom: Control = bg_root.get_node_or_null("TextureRect3") as Control
+	if border_bottom != null:
+		border_bottom.position = Vector2(0.0, map_h)
+		border_bottom.size = Vector2(map_w, 1280.0)
+	var border_left: Control = bg_root.get_node_or_null("TextureRect4") as Control
+	if border_left != null:
+		border_left.position = Vector2(-448.0, 0.0)
+		border_left.size = Vector2(448.0, map_h + 1280.0)
+	var border_top: Control = bg_root.get_node_or_null("TextureRect5") as Control
+	if border_top != null:
+		border_top.position = Vector2(-448.0, -384.0)
+		border_top.size = Vector2(map_w + 896.0, 384.0)
 
 func snap_to_grid(pos: Vector2) -> Vector2:
 	# NOTE: Godot 4 map_to_local already returns the cell center
@@ -375,13 +475,15 @@ func is_inside_map(cell_pos: Vector2i) -> bool:
 	if cell_pos.y < y1 or cell_pos.y > y2: return false
 	return true
 
-func spawn_new_mouse(s1: float = 30.0, s2: float = 60.0) -> void:
+func spawn_new_mouse(s1: float = 30.0, s2: float = 60.0, mouse_type: String = "regular", armor_scales: int = 0, young: int = 0) -> void:
 	if (spawn_count >= spawn_max): 
 		$SpawnTimer.stop()
 		return
-	spawn_count += 1
-	var mouse: Mouse = mouse_scene.instantiate()
+	var scene: PackedScene = GameData.get_mouse_scene(mouse_type) if mouse_type != "regular" else mouse_scene
+	var mouse: Mouse = scene.instantiate() as Mouse
 	mouse.position = Vector2(0, 0)
+	mouse.starting_armor = maxi(armor_scales, 0)
+	mouse.young_count = maxi(young, 0)
 	
 	var min_size: float = s1
 #	max_size = min_size + pow(ellapsed, 2.0) * 0.0100
@@ -403,11 +505,30 @@ func spawn_new_mouse(s1: float = 30.0, s2: float = 60.0) -> void:
 	s = min_speed + pow(s, 3) * (min_speed + max_speed) / pow(min_speed + max_speed, 3)
 	mouse.speed = s
 	mouse.update_worth(s2)
+	_add_mouse(mouse)
+
+## Puts a mouse on the road and listens for its death or its arrival at the cheese.
+func _add_mouse(mouse: Mouse) -> void:
+	spawn_count += 1
+	mouse.map_ref = self
 	el_path.add_child(mouse)
 # warning-ignore:return_value_discarded
 	mouse.connect("killed", Callable(self, "_on_mouse_killed").bind(mouse))
 # warning-ignore:return_value_discarded
 	mouse.connect("cheese", Callable(self, "_on_mouse_reached_cheese").bind(mouse))
+
+## Lets the young of a killed mother loose where she fell. `ini_waves` already counted them.
+func _release_young(mother: Mouse) -> void:
+	for i: int in range(mother.take_young()):
+		var pup: Mouse = mouse_scene.instantiate() as Mouse
+		pup.max_health = Mouse.YOUNG_HEALTH
+		pup.speed = mother.speed * YOUNG_SPEED_MULT
+		pup.update_worth(Mouse.YOUNG_HEALTH)
+		_add_mouse(pup)
+		pup.place_at(mother.t - randf_range(0.0, YOUNG_TRAIL))
+		# fan out sideways from the mother's back
+		var side: Tween = pup.create_tween()
+		side.tween_property(pup, "v_offset", pup.v_offset, 0.25).from(mother.v_offset).set_ease(Tween.EASE_OUT)
 
 func _on_SpawnTimer_timeout() -> void:
 	spawn_new_mouse()
@@ -426,14 +547,20 @@ func _on_SpawnTimer_timeout() -> void:
 func _on_mouse_killed(mouse: Mouse) -> void:
 	var worth: float = mouse.worth
 	kill_count += 1
-	kill_worth += mouse.worth
+	if mouse.is_grabbed():
+		# swallowed whole, with any young still on its back
+		kill_count += mouse.young_count
+		worth += mouse.get_young_worth()
+	else:
+		_release_young(mouse)
+	kill_worth += worth
 	add_coins(worth)
 	update_UI_mousebar()
 
 func _on_mouse_reached_cheese(mouse: Mouse) -> void:
 #	kill_count += 1
-	stolen_count += 1
-	add_life(-mouse.worth)
+	stolen_count += 1 + mouse.young_count
+	add_life(-(mouse.worth + mouse.get_young_worth()))
 	update_UI_mousebar()
 
 # connected to cat clicked event by the build cat

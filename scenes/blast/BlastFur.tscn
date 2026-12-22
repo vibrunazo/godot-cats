@@ -1,0 +1,61 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/blast/Blast.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/fur_tangle.png" id="2"]
+
+[sub_resource type="Animation" id="Animation_fur_puff"]
+resource_name = "fur_puff"
+length = 0.32
+step = 0.02
+tracks/0/type = "value"
+tracks/0/path = NodePath("SpriteRoot/Sprite2D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.32),
+"transitions": PackedFloat32Array(0.5, 1.5, 1),
+"update": 0,
+"values": [Vector2(0.35, 0.35), Vector2(1.05, 1.05), Vector2(1.35, 1.35)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("SpriteRoot/Sprite2D:rotation_degrees")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.32),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 35.0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("SpriteRoot/Sprite2D:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.32),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.95), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fur"]
+_data = {
+&"fur_puff": SubResource("Animation_fur_puff")
+}
+
+[node name="BlastFur" instance=ExtResource("1")]
+start_size = 0.0
+anim = "fur/fur_puff"
+rand_rot = true
+
+[node name="Sprite2D" parent="SpriteRoot" index="0"]
+texture = ExtResource("2")
+
+[node name="AnimationPlayer" parent="." index="1"]
+libraries/fur = SubResource("AnimationLibrary_fur")

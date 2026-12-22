@@ -1,0 +1,93 @@
+{
+ "files": {
+  "detective_impact_01.wav": {
+   "tool": "sfx.generate.stable-audio",
+   "model": "stabilityai/stable-audio-open-1.0",
+   "license": "stabilityai-community",
+   "created": "2026-11-19T00:09:54",
+   "params": {
+    "negative_prompt": "slow attack, fade in, pad, ambient, drone, long tail, distorted, noisy, speech, music",
+    "duration": 1.5,
+    "steps": 150,
+    "cfg": 7.0,
+    "samples": 4,
+    "trim": true,
+    "prompt": "crisp punchy magic sparkle impact hit, instant sharp transient attack, bright crystalline chime burst, short game sound effect",
+    "seed": 782701638
+   },
+   "seed": 782701638,
+   "duration_seconds": 0.855,
+   "sample_rate": 44100,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -22.31
+  },
+  "detective_impact_02.wav": {
+   "tool": "sfx.generate.stable-audio",
+   "model": "stabilityai/stable-audio-open-1.0",
+   "license": "stabilityai-community",
+   "created": "2026-11-19T00:10:17",
+   "params": {
+    "negative_prompt": "slow attack, fade in, pad, ambient, drone, long tail, distorted, noisy, speech, music",
+    "duration": 1.5,
+    "steps": 150,
+    "cfg": 7.0,
+    "samples": 4,
+    "trim": true,
+    "prompt": "crisp punchy magic sparkle impact hit, instant sharp transient attack, bright crystalline chime burst, short game sound effect",
+    "seed": 782701638
+   },
+   "seed": 782701639,
+   "duration_seconds": 0.441,
+   "sample_rate": 44100,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -20.25
+  },
+  "detective_impact_03.wav": {
+   "tool": "sfx.generate.stable-audio",
+   "model": "stabilityai/stable-audio-open-1.0",
+   "license": "stabilityai-community",
+   "created": "2026-11-19T00:10:40",
+   "params": {
+    "negative_prompt": "slow attack, fade in, pad, ambient, drone, long tail, distorted, noisy, speech, music",
+    "duration": 1.5,
+    "steps": 150,
+    "cfg": 7.0,
+    "samples": 4,
+    "trim": true,
+    "prompt": "crisp punchy magic sparkle impact hit, instant sharp transient attack, bright crystalline chime burst, short game sound effect",
+    "seed": 782701638
+   },
+   "seed": 782701640,
+   "duration_seconds": 0.447,
+   "sample_rate": 44100,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -17.62
+  },
+  "detective_impact_04.wav": {
+   "tool": "sfx.generate.stable-audio",
+   "model": "stabilityai/stable-audio-open-1.0",
+   "license": "stabilityai-community",
+   "created": "2026-11-19T00:11:03",
+   "params": {
+    "negative_prompt": "slow attack, fade in, pad, ambient, drone, long tail, distorted, noisy, speech, music",
+    "duration": 1.5,
+    "steps": 150,
+    "cfg": 7.0,
+    "samples": 4,
+    "trim": true,
+    "prompt": "crisp punchy magic sparkle impact hit, instant sharp transient attack, bright crystalline chime burst, short game sound effect",
+    "seed": 782701638
+   },
+   "seed": 782701641,
+   "duration_seconds": 0.97,
+   "sample_rate": 44100,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -17.35
+  }
+ },
+ "generator": "D:\\docs\\assets\\generator"
+}

@@ -24,6 +24,11 @@
 [ext_resource type="FontVariation" path="res://resources/Merienda_small_font.tres" id="23"]
 [ext_resource type="Texture2D" uid="uid://dgf5kfs5lql8y" path="res://assets/play2.png" id="24"]
 [ext_resource type="Texture2D" uid="uid://cfof8ex1r8y6s" path="res://assets/play4.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/cat04.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/cat05.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/cat06.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/cat07.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/cat08.png" id="30"]
 
 [sub_resource type="Shortcut" id="Shortcut_pause"]
 events = [Object(InputEventAction,"resource_local_to_scene":false,"resource_name":"","device":0,"action":"pause","pressed":false,"pressed_script":false,"script":null)]
@@ -788,50 +793,48 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("6")
 
-[node name="ActionBar" type="VBoxContainer" parent="UI/HUD" unique_id=1281388618]
-custom_minimum_size = Vector2(300, 40)
-layout_mode = 0
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -384.0
-offset_bottom = 232.0
+[node name="TopLeftBar" type="HBoxContainer" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 240.0
+offset_bottom = 112.0
 mouse_filter = 2
-theme_override_constants/separation = -10
+theme_override_constants/separation = 8
 
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/HUD/ActionBar" unique_id=1806170350]
-layout_mode = 2
-
-[node name="MarginSettings" type="MarginContainer" parent="UI/HUD/ActionBar/HBoxContainer" unique_id=1819001653]
+[node name="MarginSettings" type="MarginContainer" parent="UI/HUD/TopLeftBar" unique_id=1819001653]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="SettingsButton" type="Button" parent="UI/HUD/ActionBar/HBoxContainer/MarginSettings" unique_id=1174180986]
+[node name="SettingsButton" type="Button" parent="UI/HUD/TopLeftBar/MarginSettings" unique_id=1174180986]
 unique_name_in_owner = true
 process_mode = 3
+custom_minimum_size = Vector2(104, 104)
 layout_mode = 2
 focus_mode = 0
 theme_override_styles/pressed = SubResource("8")
 icon = ExtResource("13")
 flat = true
+icon_alignment = 1
+expand_icon = true
 shortcut = SubResource("Shortcut_pause")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="UI/HUD/ActionBar/HBoxContainer" unique_id=241514410]
-layout_mode = 2
-alignment = 1
-
-[node name="SpeedBar" type="MarginContainer" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer" unique_id=1457485839]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/SpeedBar" unique_id=369975024]
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/HUD/TopLeftBar" unique_id=241514410]
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
 
-[node name="ButtonSpeed1" type="Button" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/SpeedBar/HBoxContainer" unique_id=1883934784]
+[node name="SpeedBar" type="MarginContainer" parent="UI/HUD/TopLeftBar/VBoxContainer" unique_id=1457485839]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar" unique_id=369975024]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="ButtonSpeed1" type="Button" parent="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer" unique_id=1883934784]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
@@ -845,7 +848,7 @@ text = "1"
 icon = ExtResource("22")
 flat = true
 
-[node name="ButtonSpeed2" type="Button" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/SpeedBar/HBoxContainer" unique_id=1336383345]
+[node name="ButtonSpeed2" type="Button" parent="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer" unique_id=1336383345]
 visible = false
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
@@ -859,7 +862,7 @@ toggle_mode = true
 text = "2"
 icon = ExtResource("24")
 
-[node name="ButtonSpeed4" type="Button" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/SpeedBar/HBoxContainer" unique_id=584499111]
+[node name="ButtonSpeed4" type="Button" parent="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer" unique_id=584499111]
 visible = false
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
@@ -873,105 +876,270 @@ toggle_mode = true
 text = "4"
 icon = ExtResource("25")
 
-[node name="CheeseHBox" type="HBoxContainer" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer" unique_id=833886541]
+[node name="CheeseHBox" type="HBoxContainer" parent="UI/HUD/TopLeftBar/VBoxContainer" unique_id=833886541]
 visible = false
 custom_minimum_size = Vector2(50, 60)
 layout_mode = 2
 
-[node name="CheeseTex" type="TextureRect" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/CheeseHBox" unique_id=74253603]
+[node name="CheeseTex" type="TextureRect" parent="UI/HUD/TopLeftBar/VBoxContainer/CheeseHBox" unique_id=74253603]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("3")
 expand_mode = 1
 
-[node name="CheeseRoot" type="Control" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/CheeseHBox" unique_id=927180618]
+[node name="CheeseRoot" type="Control" parent="UI/HUD/TopLeftBar/VBoxContainer/CheeseHBox" unique_id=927180618]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 
-[node name="CheeseLabel" type="Label" parent="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/CheeseHBox/CheeseRoot" unique_id=2138997441]
+[node name="CheeseLabel" type="Label" parent="UI/HUD/TopLeftBar/VBoxContainer/CheeseHBox/CheeseRoot" unique_id=2138997441]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_colors/font_color = Color(0.917647, 0.905882, 0.196078, 1)
 text = "20"
 horizontal_alignment = 1
 
-[node name="Separator" type="Control" parent="UI/HUD/ActionBar" unique_id=403852528]
-layout_mode = 2
+[node name="ActionBar" type="VBoxContainer" parent="UI/HUD" unique_id=1281388618]
+custom_minimum_size = Vector2(258, 720)
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -276.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="CoinLabel" type="Label" parent="UI/HUD/ActionBar" unique_id=1636504842]
+[node name="CoinRow" type="HBoxContainer" parent="UI/HUD/ActionBar"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="CoinLabel" type="Label" parent="UI/HUD/ActionBar/CoinRow" unique_id=1636504842]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(258, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.28, 0.7, 0.287, 1)
 text = "$100"
 horizontal_alignment = 1
 
-[node name="M1" type="MarginContainer" parent="UI/HUD/ActionBar" unique_id=2145355980]
+[node name="CatColumns" type="HBoxContainer" parent="UI/HUD/ActionBar"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
 
-[node name="Cat1" parent="UI/HUD/ActionBar/M1" unique_id=2145456805 groups=["action_button"] instance=ExtResource("1")]
-custom_minimum_size = Vector2(160, 160)
+[node name="ColLeft" type="VBoxContainer" parent="UI/HUD/ActionBar/CatColumns"]
+custom_minimum_size = Vector2(124, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="M1" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft" unique_id=2145355980]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat1" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M1" unique_id=2145456805 groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
 action_mode = 0
 confirm = false
 
-[node name="TextureRect" parent="UI/HUD/ActionBar/M1/Cat1/CenterContainer" index="0"]
-custom_minimum_size = Vector2(90, 90)
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M1/Cat1/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
 layout_mode = 2
 texture = ExtResource("10")
 
-[node name="AnimationPlayer" parent="UI/HUD/ActionBar/M1/Cat1" index="3"]
+[node name="AnimationPlayer" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M1/Cat1" index="3"]
 libraries/ = SubResource("AnimationLibrary_4ibd5")
 
-[node name="M2" type="MarginContainer" parent="UI/HUD/ActionBar" unique_id=1276688363]
+[node name="M3" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft" unique_id=1209353472]
 layout_mode = 2
+mouse_filter = 2
 
-[node name="Cat2" parent="UI/HUD/ActionBar/M2" unique_id=14252121 groups=["action_button"] instance=ExtResource("1")]
-custom_minimum_size = Vector2(160, 160)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 0
-action_mode = 0
-confirm = false
-
-[node name="TextureRect" parent="UI/HUD/ActionBar/M2/Cat2/CenterContainer" index="0"]
-custom_minimum_size = Vector2(90, 90)
-layout_mode = 2
-texture = ExtResource("2")
-
-[node name="Label" parent="UI/HUD/ActionBar/M2/Cat2" index="1"]
-text = "$15"
-
-[node name="AnimationPlayer" parent="UI/HUD/ActionBar/M2/Cat2" index="3"]
-libraries/ = SubResource("AnimationLibrary_itnue")
-
-[node name="M3" type="MarginContainer" parent="UI/HUD/ActionBar" unique_id=1209353472]
-layout_mode = 2
-
-[node name="Cat3" parent="UI/HUD/ActionBar/M3" unique_id=1032479903 groups=["action_button"] instance=ExtResource("1")]
-custom_minimum_size = Vector2(160, 160)
+[node name="Cat3" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M3" unique_id=1032479903 groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
 action_mode = 0
 confirm = false
 
-[node name="TextureRect" parent="UI/HUD/ActionBar/M3/Cat3/CenterContainer" index="0"]
-custom_minimum_size = Vector2(130, 130)
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M3/Cat3/CenterContainer" index="0"]
+custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
 texture = ExtResource("20")
 
-[node name="Label" parent="UI/HUD/ActionBar/M3/Cat3" index="1"]
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M3/Cat3" index="1"]
 text = "$20"
 
-[node name="AnimationPlayer" parent="UI/HUD/ActionBar/M3/Cat3" index="3"]
+[node name="AnimationPlayer" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M3/Cat3" index="3"]
 libraries/ = SubResource("AnimationLibrary_g01a7")
 
+[node name="M5" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat5" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 14
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat5/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("27")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat5" index="1"]
+text = "$14"
+
+[node name="M7" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat7" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 18
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat7/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("29")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat7" index="1"]
+text = "$18"
+
+[node name="Slot9" type="Control" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ColRight" type="VBoxContainer" parent="UI/HUD/ActionBar/CatColumns"]
+custom_minimum_size = Vector2(124, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="M2" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColRight" unique_id=1276688363]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat2" parent="UI/HUD/ActionBar/CatColumns/ColRight/M2" unique_id=14252121 groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M2/Cat2/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("2")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M2/Cat2" index="1"]
+text = "$15"
+
+[node name="AnimationPlayer" parent="UI/HUD/ActionBar/CatColumns/ColRight/M2/Cat2" index="3"]
+libraries/ = SubResource("AnimationLibrary_itnue")
+
+[node name="M4" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat4" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 16
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat4/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("26")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat4" index="1"]
+text = "$16"
+
+[node name="M6" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat6" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 22
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat6/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("28")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat6" index="1"]
+text = "$22"
+
+[node name="M8" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cat8" parent="UI/HUD/ActionBar/CatColumns/ColRight/M8" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 20
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("30")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8" index="1"]
+text = "$20"
+
+[node name="Slot10" type="Control" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="TopBar" type="HBoxContainer" parent="UI/HUD" unique_id=2074940990]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -390.0
@@ -1076,15 +1244,18 @@ metadata/_edit_lock_ = true
 
 [node name="PauseMenu" parent="UI/Menus" unique_id=1924316777 instance=ExtResource("14")]
 unique_name_in_owner = true
-anchors_preset = 0
+layout_mode = 1
+anchors_preset = 15
 
 [node name="GameOverMenu" parent="UI/Menus" unique_id=945323916 instance=ExtResource("15")]
 unique_name_in_owner = true
-anchors_preset = 0
+layout_mode = 1
+anchors_preset = 15
 
 [node name="WinMenu" parent="UI/Menus" unique_id=1882379353 instance=ExtResource("16")]
 unique_name_in_owner = true
-anchors_preset = 0
+layout_mode = 1
+anchors_preset = 15
 
 [node name="AudioMusic" type="AudioStreamPlayer" parent="." unique_id=1502116189]
 process_mode = 3
@@ -1097,14 +1268,19 @@ script = ExtResource("21")
 
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_SpawnTimer_timeout"]
 [connection signal="timeout" from="EllapsedTimer" to="." method="_on_EllapsedTimer_timeout"]
-[connection signal="pressed" from="UI/HUD/ActionBar/HBoxContainer/MarginSettings/SettingsButton" to="." method="_on_SettingsButton_pressed"]
-[connection signal="pressed" from="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed1" to="." method="_on_ButtonSpeed1_pressed"]
-[connection signal="pressed" from="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed2" to="." method="_on_ButtonSpeed2_pressed"]
-[connection signal="pressed" from="UI/HUD/ActionBar/HBoxContainer/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed4" to="." method="_on_ButtonSpeed4_pressed"]
+[connection signal="pressed" from="UI/HUD/TopLeftBar/MarginSettings/SettingsButton" to="." method="_on_SettingsButton_pressed"]
+[connection signal="pressed" from="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed1" to="." method="_on_ButtonSpeed1_pressed"]
+[connection signal="pressed" from="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed2" to="." method="_on_ButtonSpeed2_pressed"]
+[connection signal="pressed" from="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed4" to="." method="_on_ButtonSpeed4_pressed"]
 [connection signal="pressed" from="UI/Menus/WinMenu/HBoxContainer/NextButton" to="." method="_on_NextButton_pressed"]
 
-[editable path="UI/HUD/ActionBar/M1/Cat1"]
-[editable path="UI/HUD/ActionBar/M2/Cat2"]
-[editable path="UI/HUD/ActionBar/M3/Cat3"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M1/Cat1"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M3/Cat3"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat5"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat7"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M2/Cat2"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat4"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat6"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8"]
 [editable path="UI/Menus/WinMenu"]
 

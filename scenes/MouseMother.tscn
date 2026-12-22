@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Mouse.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/MouseMother.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/mouse04_body.png" id="3"]
+
+[node name="MouseMother" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="SpriteTail" parent="Sprite2D" index="0"]
+modulate = Color(0.86, 0.68, 0.62, 1)
+
+[node name="SpriteBody" parent="Sprite2D" index="1"]
+texture = ExtResource("3")

@@ -6,12 +6,30 @@ class_name Tooltip
 @onready var el_desc: RichTextLabel = $"%DescriptionLabel"
 var registered: bool = false
 var labelled: bool = false
+## Height of the button this tooltip hangs below. When set, a tooltip without room below opens above the button.
+var button_height: float = 0.0
 var _base_pos: Vector2 = Vector2.ZERO
 var _has_base_pos: bool = false
+var _tracks_world_pos: bool = false
+var _world_pos: Vector2 = Vector2.ZERO
+var _last_canvas_xform: Transform2D = Transform2D.IDENTITY
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	visible = false
+
+
+func _process(_delta: float) -> void:
+	if visible and _tracks_world_pos and is_inside_tree():
+		var current_xform: Transform2D = get_viewport().get_canvas_transform()
+		if current_xform != _last_canvas_xform:
+			adjust_position()
+
+
+## Anchors a tooltip belonging to a world-space node so it tracks camera panning.
+func set_world_anchor(world_pos: Vector2) -> void:
+	_tracks_world_pos = true
+	_world_pos = world_pos
 
 # registers this tooltip on the map, so the map can place it in the appropriate layer
 # called by the CircleButton, or the Cat
@@ -31,7 +49,11 @@ func _register_with_map() -> void:
 func adjust_position() -> void:
 #	var tp = $"%Label".text.left(5)
 #	print('tp: %s, gpos: %s, lpos: %s, size: %s, vp: %s' % [tp, get_global_transform().origin, rect_position, rect_size, get_viewport_rect().size])
-	if !_has_base_pos:
+	if _tracks_world_pos and is_inside_tree():
+		_last_canvas_xform = get_viewport().get_canvas_transform()
+		_base_pos = _last_canvas_xform * _world_pos
+		_has_base_pos = true
+	elif !_has_base_pos:
 		_base_pos = position
 		_has_base_pos = true
 	position = _base_pos
@@ -48,11 +70,10 @@ func adjust_position() -> void:
 		)
 	var left: float = pos.x
 	var right: float = pos.x + tooltip_size.x
-#	var top = pos.y
+	var top: float = pos.y
 	var bot: float = pos.y + tooltip_size.y
-#	if top < 0:
-#		var delta = -top
-#		rect_position.y += delta
+	if top < 0.0:
+		position.y -= top
 	if left < 0.0:
 		var delta_left: float = -left
 		position.x += delta_left
@@ -61,7 +82,11 @@ func adjust_position() -> void:
 		position.x -= delta_right
 	if bot > vp.y:
 		var delta_bot: float = bot - vp.y
-		position.y -= delta_bot
+		var delta_above: float = button_height + tooltip_size.y
+		if button_height > 0.0 and top >= delta_above:
+			position.y -= delta_above
+		else:
+			position.y -= delta_bot
 #	print('tooltip moved to g: %s, l: %s' % [pos, rect_position])
 
 ## Shows the tooltip, optionally auto-hiding after `duration` seconds.

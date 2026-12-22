@@ -1,0 +1,251 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/cats/Cat.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/cats/Cat06.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/cat06_head.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/cat06_body.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/cat06_hand.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/cat06_tail.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/sniper_rifle.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/sniper_bullet.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/sniper_crosshair.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/dmg.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/range.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/radial.png" id="12"]
+[ext_resource type="AudioStream" path="res://assets/audio/meow01.wav" id="13"]
+[ext_resource type="AudioStream" path="res://assets/audio/Kick.wav" id="14"]
+[ext_resource type="Script" path="res://scenes/Action.gd" id="15"]
+
+[sub_resource type="CircleShape2D" id="1"]
+resource_local_to_scene = true
+radius = 680.0
+
+[sub_resource type="AudioStreamRandomizer" id="2"]
+resource_local_to_scene = true
+random_pitch = 1.15
+streams_count = 1
+stream_0/stream = ExtResource("13")
+
+[sub_resource type="Animation" id="Animation_sniper_shoot"]
+resource_name = "shoot"
+length = 0.45
+step = 0.05
+tracks/0/type = "method"
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"shoot"
+}]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Turret/SpriteRoot/cat_body:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.25, 0.45),
+"transitions": PackedFloat32Array(0.5, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(-5, 0), Vector2(-1, 0), Vector2(0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Turret/SpriteRoot/cat_body:scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.3, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1.04, 0.94), Vector2(1, 1), Vector2(1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Turret/SpriteRoot/head:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.25, 0.45),
+"transitions": PackedFloat32Array(0.5, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(-4, 0), Vector2(-1, 0), Vector2(0, 0)]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Turret/SpriteRoot/cat_body/hand_l:position")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.25, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(20, 24), Vector2(20, 18), Vector2(20, 24), Vector2(20, 24)]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Turret/SpriteRoot/cat_body/hand_r:position")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.25, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-20, 24), Vector2(-20, 22), Vector2(-20, 24), Vector2(-20, 24)]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("Turret/SpriteRoot/tail:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.45),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [-1.5708, -1.46608, -1.5708]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_sniper"]
+_data = {
+&"shoot": SubResource("Animation_sniper_shoot")
+}
+
+[node name="Cat06" instance=ExtResource("1")]
+script = ExtResource("2")
+cat_name = "Cat6"
+damage = 85.0
+cooldown = 3.8
+aggro_range = 680.0
+shot_speed = 1500
+turn_speed = 7.0
+attack_anim = "sniper/shoot"
+focus = 1
+
+[node name="LaserSight" type="Line2D" parent="."]
+visible = false
+z_index = 9
+width = 2.2
+default_color = Color(1, 0.14, 0.14, 0.72)
+begin_cap_mode = 2
+end_cap_mode = 2
+antialiased = true
+
+[node name="TargetReticle" type="Sprite2D" parent="."]
+visible = false
+modulate = Color(1, 0.92, 0.88, 0.85)
+z_index = 18
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("9")
+
+[node name="AggroShape" parent="AggroRange" index="0"]
+shape = SubResource("1")
+
+[node name="SpawnPosition" parent="Turret/SpriteRoot" index="0"]
+position = Vector2(90.5, -24)
+rotation = 0.0
+scale = Vector2(1, 1)
+
+[node name="BulletSprite" parent="Turret/SpriteRoot/SpawnPosition" index="0"]
+visible = false
+modulate = Color(1, 1, 1, 0)
+texture = null
+
+[node name="MuzzleFlash" type="Sprite2D" parent="Turret/SpriteRoot/SpawnPosition"]
+visible = false
+modulate = Color(1, 0.94, 0.65, 1)
+z_index = 12
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("12")
+
+[node name="SniperRifle" type="Sprite2D" parent="Turret/SpriteRoot"]
+z_index = 11
+position = Vector2(44, -24)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("7")
+
+[node name="tail" parent="Turret/SpriteRoot" index="1"]
+texture = ExtResource("6")
+
+[node name="cat_body" parent="Turret/SpriteRoot" index="2"]
+texture = ExtResource("4")
+
+[node name="hand_l" parent="Turret/SpriteRoot/cat_body" index="0"]
+texture = ExtResource("5")
+
+[node name="hand_r" parent="Turret/SpriteRoot/cat_body" index="1"]
+texture = ExtResource("5")
+
+[node name="head" parent="Turret/SpriteRoot" index="3"]
+texture = ExtResource("3")
+
+[node name="Cooldown" parent="." index="3"]
+wait_time = 3.8
+
+[node name="AnimationPlayer" parent="." index="5"]
+libraries/sniper = SubResource("AnimationLibrary_sniper")
+
+[node name="UpButton" parent="UIroot/UI/CatActions/HBoxContainer" index="0"]
+cost = 18
+
+[node name="Up2Button" parent="UIroot/UI/CatActions/HBoxContainer" index="1"]
+cost = 16
+
+[node name="AudioShoot" parent="." index="8"]
+stream = ExtResource("14")
+volume_db = -4.0
+pitch_scale = 1.65
+
+[node name="AudioSpawn" parent="." index="9"]
+stream = SubResource("2")
+pitch_scale = 1.05
+
+[node name="Up1" parent="Actions" index="1"]
+action_name = "action_caliber"
+description = "action_caliber_desc"
+method = "up_caliber"
+binds = [45.0, 100.0]
+cost = 18
+icon = ExtResource("8")
+
+[node name="UpMagnum" type="Node" parent="Actions/Up1"]
+script = ExtResource("15")
+action_name = "action_magnum"
+description = "action_magnum_desc"
+method = "up_magnum"
+binds = [80.0]
+cost = 28
+icon = ExtResource("10")
+
+[node name="Up2" parent="Actions" index="2"]
+action_name = "action_scope"
+description = "action_scope_desc"
+method = "up_scope"
+binds = [120.0, 20.0]
+cost = 16
+icon = ExtResource("9")
+
+[node name="UpBolt" type="Node" parent="Actions/Up2"]
+script = ExtResource("15")
+action_name = "action_bolt"
+description = "action_bolt_desc"
+method = "up_bolt"
+binds = [25.0, 35.0]
+cost = 24
+icon = ExtResource("11")
+
+[editable path="UIroot/UI/CatActions"]
+[editable path="UIroot/UI/CatActions/HBoxContainer/UpButton"]
+[editable path="UIroot/UI/CatActions/HBoxContainer/Up2Button"]
+[editable path="UIroot/UI/CatActions/MarginContainer/DeleteButton"]

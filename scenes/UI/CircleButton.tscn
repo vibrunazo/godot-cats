@@ -1,12 +1,12 @@
-[gd_scene load_steps=10 format=2]
+[gd_scene load_steps=10 format=3]
 
-[ext_resource path="res://assets/button_circle.png" type="Texture2D" id=1]
-[ext_resource path="res://resources/cats_theme.tres" type="Theme" id=2]
-[ext_resource path="res://scenes/UI/CircleButton.gd" type="Script" id=3]
-[ext_resource path="res://assets/dmg.png" type="Texture2D" id=4]
-[ext_resource path="res://scenes/UI/Tooltip.tscn" type="PackedScene" id=5]
+[ext_resource path="res://assets/button_circle.png" type="Texture2D" id="1"]
+[ext_resource path="res://resources/cats_theme.tres" type="Theme" id="2"]
+[ext_resource path="res://scenes/UI/CircleButton.gd" type="Script" id="3"]
+[ext_resource path="res://assets/dmg.png" type="Texture2D" id="4"]
+[ext_resource path="res://scenes/UI/Tooltip.tscn" type="PackedScene" id="5"]
 
-[sub_resource type="Animation" id=1]
+[sub_resource type="Animation" id="1"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:self_modulate")
@@ -45,7 +45,7 @@ tracks/2/keys = {
 "values": [ Color( 1, 1, 1, 1 ) ]
 }
 
-[sub_resource type="Animation" id=3]
+[sub_resource type="Animation" id="3"]
 resource_name = "disabled"
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:modulate")
@@ -84,7 +84,7 @@ tracks/2/keys = {
 "values": [ Color( 1, 1, 1, 1 ) ]
 }
 
-[sub_resource type="Animation" id=4]
+[sub_resource type="Animation" id="4"]
 resource_name = "enabled"
 tracks/0/type = "value"
 tracks/0/path = NodePath(".:modulate")
@@ -123,7 +123,7 @@ tracks/2/keys = {
 "values": [ Color( 1, 1, 1, 1 ) ]
 }
 
-[sub_resource type="Animation" id=2]
+[sub_resource type="Animation" id="2"]
 resource_name = "pressed"
 length = 0.3
 step = 0.05
@@ -180,6 +180,8 @@ tracks/3/keys = {
 
 [node name="CircleButton" type="TextureButton"]
 process_mode = 1
+layout_mode = 3
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -192,13 +194,15 @@ grow_horizontal = 2
 grow_vertical = 2
 custom_minimum_size = Vector2( 128, 128 )
 pivot_offset = Vector2( 64, 64 )
-theme = ExtResource( 2 )
-texture_normal = ExtResource( 1 )
+theme = ExtResource("2")
+texture_normal = ExtResource("1")
 ignore_texture_size = true
 stretch_mode = 0
-script = ExtResource( 3 )
+script = ExtResource("3")
 
 [node name="CenterContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -210,6 +214,7 @@ theme_override_constants/margin_left = 30
 theme_override_constants/margin_bottom = 30
 
 [node name="TextureRect" type="TextureRect" parent="CenterContainer"]
+layout_mode = 2
 offset_left = 32.0
 offset_top = 32.0
 offset_right = 96.0
@@ -218,11 +223,13 @@ custom_minimum_size = Vector2( 64, 64 )
 mouse_filter = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-texture = ExtResource( 4 )
+texture = ExtResource("4")
 expand_mode = 1
 
 [node name="Label" type="Label" parent="."]
 unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -236,8 +243,10 @@ text = "$10"
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="Tooltip" parent="." instance=ExtResource( 5 )]
+[node name="Tooltip" parent="." instance=ExtResource("5")]
 unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
 anchor_top = 1.5
 anchor_bottom = 1.5
 offset_left = -77.0
@@ -246,9 +255,9 @@ offset_right = 77.0
 offset_bottom = 0.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-anims/RESET = SubResource( 1 )
-anims/disabled = SubResource( 3 )
-anims/enabled = SubResource( 4 )
-anims/pressed = SubResource( 2 )
+anims/RESET = SubResource("1")
+anims/disabled = SubResource("3")
+anims/enabled = SubResource("4")
+anims/pressed = SubResource("2")
 
 [connection signal="pressed" from="." to="." method="_on_CircleButton_pressed"]

@@ -1,0 +1,61 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/blast/Blast.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://assets/clue_glint.png" id="2"]
+
+[sub_resource type="Animation" id="Animation_glint_pop"]
+resource_name = "glint_pop"
+length = 0.24
+step = 0.02
+tracks/0/type = "value"
+tracks/0/path = NodePath("SpriteRoot/Sprite2D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.24),
+"transitions": PackedFloat32Array(0.5, 1.5, 1),
+"update": 0,
+"values": [Vector2(0.3, 0.3), Vector2(0.95, 0.95), Vector2(0.1, 0.1)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("SpriteRoot/Sprite2D:rotation_degrees")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 45.0]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("SpriteRoot/Sprite2D:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.24),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 0.96, 0.7, 1), Color(1, 0.92, 0.45, 1), Color(1, 0.8, 0.2, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_glint"]
+_data = {
+&"glint_pop": SubResource("Animation_glint_pop")
+}
+
+[node name="BlastGlint" instance=ExtResource("1")]
+start_size = 0.0
+anim = "glint/glint_pop"
+rand_rot = false
+
+[node name="Sprite2D" parent="SpriteRoot" index="0"]
+texture = ExtResource("2")
+
+[node name="AnimationPlayer" parent="." index="1"]
+libraries/glint = SubResource("AnimationLibrary_glint")

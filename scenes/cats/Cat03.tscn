@@ -1,34 +1,34 @@
-[gd_scene load_steps=17 format=2]
+[gd_scene load_steps=17 format=3]
 
-[ext_resource path="res://scenes/cats/Cat.tscn" type="PackedScene" id=1]
-[ext_resource path="res://assets/cat03_tail.png" type="Texture2D" id=2]
-[ext_resource path="res://assets/cat03_body.png" type="Texture2D" id=3]
-[ext_resource path="res://assets/cat03_head.png" type="Texture2D" id=4]
-[ext_resource path="res://assets/cat03_hand.png" type="Texture2D" id=5]
-[ext_resource path="res://scenes/cats/Cat03.gd" type="Script" id=6]
-[ext_resource path="res://assets/audio/gatinho02.wav" type="AudioStream" id=7]
-[ext_resource path="res://assets/cat03_eyes.png" type="Texture2D" id=8]
-[ext_resource path="res://assets/z.png" type="Texture2D" id=9]
+[ext_resource path="res://scenes/cats/Cat.tscn" type="PackedScene" id="1"]
+[ext_resource path="res://assets/cat03_tail.png" type="Texture2D" id="2"]
+[ext_resource path="res://assets/cat03_body.png" type="Texture2D" id="3"]
+[ext_resource path="res://assets/cat03_head.png" type="Texture2D" id="4"]
+[ext_resource path="res://assets/cat03_hand.png" type="Texture2D" id="5"]
+[ext_resource path="res://scenes/cats/Cat03.gd" type="Script" id="6"]
+[ext_resource path="res://assets/audio/gatinho02.wav" type="AudioStream" id="7"]
+[ext_resource path="res://assets/cat03_eyes.png" type="Texture2D" id="8"]
+[ext_resource path="res://assets/z.png" type="Texture2D" id="9"]
 
-[sub_resource type="CircleShape2D" id=1]
+[sub_resource type="CircleShape2D" id="1"]
 resource_local_to_scene = true
 radius = 145.0
 
-[sub_resource type="Gradient" id=3]
+[sub_resource type="Gradient" id="3"]
 offsets = PackedFloat32Array( 0, 0.668317, 1 )
 colors = PackedColorArray( 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0 )
 
-[sub_resource type="GradientTexture2D" id=4]
-gradient = SubResource( 3 )
+[sub_resource type="GradientTexture2D" id="4"]
+gradient = SubResource("3")
 
-[sub_resource type="Curve" id=6]
+[sub_resource type="Curve" id="6"]
 max_value = 2.0
 _data = [ Vector2( 0.00888889, 0.043892 ), 0.0, 0.0, 0, 0, Vector2( 0.248889, 0.966572 ), 0.0, 0.0, 0, 0, Vector2( 0.995556, 0.421117 ), 0.0, 0.0, 0, 0 ]
 
-[sub_resource type="CurveTexture" id=7]
-curve = SubResource( 6 )
+[sub_resource type="CurveTexture" id="7"]
+curve = SubResource("6")
 
-[sub_resource type="ParticleProcessMaterial" id=5]
+[sub_resource type="ParticleProcessMaterial" id="5"]
 emission_shape = 1
 emission_sphere_radius = 12.0
 particle_flag_align_y = true
@@ -38,16 +38,16 @@ direction = Vector3( 0, -1, 0 )
 gravity = Vector3( 0, -10, 0 )
 initial_velocity_min = 20.0
 initial_velocity_max = 20.0
-scale_curve = SubResource( 7 )
-color_ramp = SubResource( 4 )
+scale_curve = SubResource("7")
+color_ramp = SubResource("4")
 
-[sub_resource type="AudioStreamRandomizer" id=2]
+[sub_resource type="AudioStreamRandomizer" id="2"]
 resource_local_to_scene = true
 streams_count = 1
-stream_0/stream = ExtResource( 7 )
+stream_0/stream = ExtResource("7")
 
-[node name="Cat03" instance=ExtResource( 1 )]
-script = ExtResource( 6 )
+[node name="Cat03" instance=ExtResource("1")]
+script = ExtResource("6")
 cat_name = "Cat3"
 damage = 800
 cooldown = 9.0
@@ -62,7 +62,7 @@ focus = 1
 visible = false
 
 [node name="AggroShape" parent="AggroRange" index="0"]
-shape = SubResource( 1 )
+shape = SubResource("1")
 
 [node name="SpriteRoot" parent="Turret" index="0"]
 position = Vector2( 30, 0 )
@@ -71,30 +71,30 @@ position = Vector2( 30, 0 )
 texture = null
 
 [node name="tail" parent="Turret/SpriteRoot" index="1"]
-texture = ExtResource( 2 )
+texture = ExtResource("2")
 
 [node name="cat_body" parent="Turret/SpriteRoot" index="2"]
-texture = ExtResource( 3 )
+texture = ExtResource("3")
 
 [node name="hand_l" parent="Turret/SpriteRoot/cat_body" index="0"]
-texture = ExtResource( 5 )
+texture = ExtResource("5")
 
 [node name="hand_r" parent="Turret/SpriteRoot/cat_body" index="1"]
-texture = ExtResource( 5 )
+texture = ExtResource("5")
 
 [node name="head" parent="Turret/SpriteRoot" index="3"]
-texture = ExtResource( 4 )
+texture = ExtResource("4")
 
 [node name="eyes" parent="Turret/SpriteRoot/head" index="0"]
-texture = ExtResource( 8 )
+texture = ExtResource("8")
 
 [node name="ZParticles" parent="Turret/SpriteRoot/head" index="1"]
 position = Vector2( 0, -15 )
 amount = 3
 lifetime = 1.5
 randomness = 0.5
-process_material = SubResource( 5 )
-texture = ExtResource( 9 )
+process_material = SubResource("5")
+texture = ExtResource("9")
 
 [node name="Cooldown" parent="." index="3"]
 wait_time = 9.0
@@ -116,7 +116,7 @@ cost = 25
 volume_db = -4.0
 
 [node name="AudioSpawn" parent="." index="9"]
-stream = SubResource( 2 )
+stream = SubResource("2")
 volume_db = 10.0
 
 [node name="Up2" parent="Actions" index="2"]
@@ -125,7 +125,7 @@ description = "action_sleep_desc"
 method = "up_cooldown"
 binds = [ 30.0 ]
 cost = 25.0
-icon = ExtResource( 9 )
+icon = ExtResource("9")
 icon_size = Vector2( 32, 32 )
 
 [editable path="UIroot/UI/CatActions"]

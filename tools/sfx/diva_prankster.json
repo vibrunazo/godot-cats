@@ -1,0 +1,13 @@
+{
+  "args": {
+    "steps": 120,
+    "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb"
+  },
+  "jobs": [
+    {"name": "note_cat", "samples": 3, "duration": 2.5, "seed": 81001, "prompt": "cute cartoon cat singing one long high opera note with vibrato, operatic meow, solo, clean, funny game sound effect"},
+    {"name": "note_glass", "samples": 3, "duration": 2.5, "seed": 81101, "prompt": "single sustained high soprano note ringing like a crystal glass, bright magical shimmer, clean, short game sound effect"},
+    {"name": "fright_cat", "samples": 4, "duration": 1.5, "seed": 81201, "prompt": "startled cat yelp, short surprised cat shriek jumping in fright, cartoon comedy sound effect, close, dry"},
+    {"name": "fright_boing", "samples": 3, "duration": 1.5, "seed": 81301, "prompt": "comic cartoon spring boing jump, quick surprised leap, dry, short game sound effect"},
+    {"name": "cucumber_land", "samples": 3, "duration": 1.0, "seed": 81401, "prompt": "small vegetable plopping onto grass, soft round thud, short dry game sound effect"}
+  ]
+}
