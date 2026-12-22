@@ -179,6 +179,22 @@ func _run() -> void:
 		_check(keys.all(func(k: String) -> bool: return TranslationServer.translate(k) != k), "all texts exist in %s" % lang)
 	TranslationServer.set_locale(locale)
 
+	# A star hits one mouse, so its spark stays smaller than a mouse and does not read as splash damage.
+	for m: Node in _mice(map):
+		m.end()
+	var struck: PathFollow2D = _spawn(map, "regular", 50.0, near)
+	await _step_physics(3)
+	cat.fire_bullet_at(struck)
+	var widest: float = 0.0
+	for i: int in range(60):
+		await process_frame
+		for node: Node in map.get_node("Actors").get_children():
+			if node is Blast:
+				var flash: Sprite2D = node.get_node("SpriteRoot/Sprite2D") as Sprite2D
+				widest = maxf(widest, flash.texture.get_width() * flash.global_scale.x)
+	var mouse_size: float = struck.get_node("Sprite2D/SpriteBody").get_rect().size.x * struck.global_scale.x
+	_check(widest > 0.0 and widest < mouse_size, "a star leaves a spark (%d px) smaller than a small mouse (%d px)" % [widest, mouse_size])
+
 	# Staged picture: fully upgraded volley against a mixed pack.
 	for i: int in range(4):
 		_spawn(map, "mother" if i % 2 == 0 else "regular", 160.0, near - 120.0 + i * 70.0, 0 if i != 1 else 5, 5 if i % 2 == 0 else 0)

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/Bullet.tscn" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ninja_star.png" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/blast/BlastSniper.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/blast/BlastSpark.tscn" id="4"]
 [ext_resource type="AudioStream" path="res://assets/audio/detective_impact_03.wav" id="5"]
 
 [node name="BulletStar" instance=ExtResource("1")]

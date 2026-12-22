@@ -144,3 +144,15 @@ function save(name) {
   doc.close();
   console.log(`saved ${name}.afdesign`);
 }
+
+/** Draws a small prop from its own 0, 0 in a new document, and exports it as `sheet_<name>` for a `// crop:` line. */
+function prop(name, paint) {
+  open('cat01');
+  styleFrom(get('body'));
+  for (const node of [...doc.currentSpread.children]) node.delete();
+  origin = [32, 32];
+  paint();
+  origin = [0, 0];
+  png(`sheet_${name}`);
+  save(name);
+}

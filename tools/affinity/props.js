@@ -9,17 +9,6 @@
 const GOLD = '#f2b938', GOLD_EDGE = '#6e4c12';
 const solid = { bevel: [3.5, 2, 0.65], inner: [4, 0.45], outer: [4, 0, 0.55] };
 
-function prop(name, paint) {
-  open('cat01');
-  styleFrom(get('body'));
-  for (const node of [...doc.currentSpread.children]) node.delete();
-  origin = [32, 32];
-  paint();
-  origin = [0, 0];
-  png(`sheet_${name}`);
-  save(name);
-}
-
 prop('ninja_star', () => {
   const at = (a, r) => `${(32 + Math.cos(a) * r).toFixed(2)} ${(32 + Math.sin(a) * r).toFixed(2)}`;
   let blade = '';
