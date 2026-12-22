@@ -33,7 +33,7 @@ func _run() -> void:
 	var ConfigNode: Node = root.get_node("Config")
 	# Hovering a shop button must show its tooltip (regression: Tooltip.show
 	# shadowed the native PanelContainer.show and crashed with 1 arg).
-	var shop_button: CircleButton = map.get_node("UI/HUD/ActionBar/M1/Cat1") as CircleButton
+	var shop_button: CircleButton = map.get_node("UI/HUD/ActionBar/CatColumns/ColLeft/M1/Cat1") as CircleButton
 	map.button_entered(shop_button)
 	for i: int in range(3):
 		await process_frame

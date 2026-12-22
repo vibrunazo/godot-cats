@@ -15,17 +15,18 @@ func _key(code: Key) -> void:
 		root.push_input(event)
 		await process_frame
 
+## Clicks at a position in viewport coordinates, whatever the window size and stretch.
 func _click(position: Vector2) -> void:
 	var motion: InputEventMouseMotion = InputEventMouseMotion.new()
 	motion.position = position
-	root.push_input(motion)
+	root.push_input(motion, true)
 	for down: bool in [true, false]:
 		var event: InputEventMouseButton = InputEventMouseButton.new()
 		event.position = position
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 		event.pressed = down
-		root.push_input(event)
+		root.push_input(event, true)
 		await process_frame
 
 func _fail(message: String) -> void:

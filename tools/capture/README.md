@@ -48,6 +48,19 @@ godot --path . -s res://tools/capture/playtest_upgrades.gd # upgrade popup/delet
 Both print `PLAYTEST* ... ok` lines and finish with `RESULT: PASS`.
 `playtest_combat.gd` also saves `captures/new/combat.png`.
 
+# Run every playtest at once
+```sh
+python tools/capture/run_playtests.py              # all of them, four at a time, about 25 s
+python tools/capture/run_playtests.py ninja mother # only these
+```
+Prints one line per playtest plus any failed checks. Several playtests crash inside the engine
+while quitting, after their checks have passed; the runner says so instead of failing them.
+
+# Rough balance check
+`simulate_level.gd` plays a level headless and faster than real time from a fixed shopping list,
+then prints whether it was won, the life left and which mice got through. The example command is
+at the top of the file. Runs vary a little, since mouse health and speed are random.
+
 # Files
 - `run_godot.py` — shared runner (hard timeout, `shell=False`, `shutil.which`).
 - `cap_helper.gd` — SceneTree capture script (loads scene, waits, saves PNG, `quit()`).

@@ -15,7 +15,8 @@ If you ever need to compare current build with the latest Godot 3 build, the lat
 2. **Documentation Integrity**:
    - Preserve and maintain all docstrings (`## ...`) and comments on classes, exported variables, and functions.
 3. **Git Commits**:
-   - The user manages git commits. **Never run `git commit` or `git push` unless explicitly told so by the user**.
+   - The user asks agents to commit and push after significant changes, without waiting to be told each time. Running the playtests first (`python tools/capture/run_playtests.py`) keeps `master` in a working state.
+   - The GitHub repository is public, so it helps to look through new files for keys, passwords and personal data before committing. Signing files and API keys live outside the repository.
 
 
 ## 3. General suggestions:
@@ -56,3 +57,38 @@ Tests should focus on generalized mechanics and not hardcoded values. Consider t
 - **Lean Visual Context**: Large ultra-wide or high-resolution images can stress connection limits and streaming buffers. Cropping screenshots to the specific region of interest before inspection helps maintain fast, uninterrupted turns.
 - **Process Wait Timeouts**: Setting excessively long synchronous process wait times can leave streaming connections idle for extended intervals. Moderate synchronous wait times (e.g. 3–5 seconds), or transitioning long runs to background tasks, help prevent gateway connection timeouts.
 - **Scoped Command Outputs**: Restricting command output volume using line limits, head/tail filters, or targeted diff flags (`-U1`, line ranges) helps avoid flooding communication channels with unbounded logs or thousands of lines of scene definitions.
+
+
+## 4. Building & Publishing (Google Play)
+- **Automated Script**: `tools/publish_play.py` handles headless Android AAB export (`Android Play` preset in `export_presets.cfg` → `build/cats.aab`) and uploads it to Google Play Internal Testing (`com.vibrunazo.cats`, track `internal`) via the Android Publisher REST API v3 using the service account key at `G:\My Drive\dev\keystores\play-publisher.json`.
+- **Typical Usage**:
+  - Build, increment `version/code`, and upload: `python tools/publish_play.py --bump --notes "Short release notes"`
+  - Build and upload using the current `version/code` (useful if `export_presets.cfg` was already bumped): `python tools/publish_play.py --notes "Short release notes"`
+  - Build the signed AAB only: `python tools/publish_play.py --build-only`
+  - Upload an already-built AAB: `python tools/publish_play.py --skip-build --track internal`
+- **Version Code Check**: Consider checking `version/code` under the `Android Play` preset in `export_presets.cfg` before running `--bump`, since Google Play rejects duplicate version codes and a previous session may have already incremented it.
+- **Background Execution**: Gradle export + upload typically takes 30–60 seconds, so running it with a short initial wait and letting it finish as a background task works well.
+- **Play Store Link**: After a successful upload, sharing `https://play.google.com/store/apps/details?id=com.vibrunazo.cats` lets the user jump straight to the update page on Android.
+
+
+## 5. Art: the Affinity workflow
+The look of the game comes from Affinity designs: flat fills shaded by the same few layer effects (bevel, inner shadow, outer shadow). New sprites tend to fit in best when they start from an existing design and reuse its effects. Sprites drawn by a script (PIL and similar) looked out of place next to the others and were replaced.
+
+- **Where things live**: the sources are `.afdesign` files in `G:\My Drive\dev\svg\cats\`, named after the sprite (`cat01`, `cat01_hand`, `mouse01`, `cat05_furry`, `sniper_shot`...). Exported PNGs go to `assets/`. New work is best saved under a new name, leaving existing designs as they are.
+- **Drawing by script**: `tools/affinity/` holds one script per new design and `kit.js`, the shared helpers (open a template, recolor, draw paths and ovals, copy effects, export, save). `cat07_ninja.js` is a short example of a new cat, `mouse04_mother.js` of a mouse and `props.js` of small props.
+  - Try out: `python tools/affinity/build.py cat08_diva --preview` leaves the results in `cats_affinity_work/out` on the Desktop.
+  - Install: `python tools/affinity/build.py cat08_diva` copies the PNGs to `assets/` and the design to the design folder. A design that already exists there is kept, since it may hold hand edits; `--force` replaces it.
+  - Clean up: `python tools/affinity/build.py --clean` removes the working folder.
+- **Connection**: Affinity needs to be running with its MCP server on (port 6767; it answers a few seconds after the app starts). `node tools/affinity_mcp_call.mjs list-tools` checks the connection, and `... call execute_script --script-file <file.js>` runs a script by hand. The SDK documentation is available through the `list_sdk_documentation` and `read_sdk_documentation_topic` tools.
+- **File access**: Affinity scripts can only read and write on the Desktop, which is why `build.py` copies templates to a working folder there and the results back.
+- **Shading values**: the light comes from the top left in every design (azimuth 135°, elevation 45°), with a bevel depth of 5.
+
+  | Part | Bevel radius / soften / opacity | Inner shadow | Outer shadow |
+  |---|---|---|---|
+  | Cat body and head | 8 / 8 / 0.5 | 8 | 16 |
+  | Cat ears, hands, tail | 5 / 5 / 0.5 | 4 to 8 | 4 (ears 16) |
+  | Mouse body and head | 5 / 5 / 0.75 | 16 and 8 | 16 and 12 |
+  | Props and costumes | 2 to 6 / 0 to 5 / 0.5 to 0.8 | 2 to 6 | 3 to 5, plus a thin dark outline on hard objects |
+
+- **Sizes**: cat parts are 128x128 and share one document, so body, head and tail line up when exported separately. Hands are 32x32. A mouse body is the 89x60 area at (36, 34) of a 128x128 document, which the `// crop:` line of its script cuts out.
+- **Checking**: a sheet with the new sprite beside its neighbors on a grass color shows style differences quickly, and a gameplay capture shows whether it still reads at game size.
