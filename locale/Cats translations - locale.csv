@@ -36,6 +36,23 @@ action_note,High Note,Nota Aguda
 action_note_desc,"Every {0}s she freezes all mice in range for {1}s","A cada {0}s ela paralisa todos os ratos no alcance por {1}s"
 action_shatter,Shattering Note,Nota Estilhaçante
 action_shatter_desc,"The High Note also breaks {0} armor scale on each mouse","A Nota Aguda também quebra {0} escama da armadura de cada rato"
+cat9,Handy cat,Gata faz-tudo
+cat9_description,"Sets mousetraps on the road, even while it is empty. Tiny mice are too light for them, burrowed mice pass under and hopping mice jump over.","Põe ratoeiras na estrada, mesmo quando ela está vazia. Ratos minúsculos são leves demais, os escavadores passam por baixo e os que pulam passam por cima."
+cat_stats_traps,"[color=#ee1]Trap damage[/color] %s
+[color=#ee1]Traps waiting[/color] %s
+[color=#ee1]Range[/color] %sm
+[color=#ee1]Cooldown[/color] %ss","[color=#ee1]Dano da ratoeira[/color] %s
+[color=#ee1]Ratoeiras armadas[/color] %s
+[color=#ee1]Alcance[/color] %sm
+[color=#ee1]Espera[/color] %ss"
+action_toolbox,Toolbox,Caixa de Ferramentas
+action_toolbox_desc,"Keeps {0} more traps waiting","Mantém mais {0} ratoeiras armadas"
+action_assembly,Assembly Line,Linha de Montagem
+action_assembly_desc,"Sets traps {0}% faster","Põe ratoeiras {0}% mais rápido"
+action_spring,Stiff Spring,Mola Dura
+action_spring_desc,"Increases trap damage by {0}","Aumenta o dano da ratoeira em {0}"
+action_bait,Cheese Bait,Isca de Queijo
+action_bait_desc,"Each snap also hits mice within {0}cm of the trap","Cada ratoeira também acerta os ratos a até {0}cm dela"
 action_caliber,Heavy Caliber,Calibre Pesado
 action_caliber_desc,"Increases damage by {0} and range by {1}cm","Aumenta o dano em {0} e o alcance em {1}cm"
 action_magnum,Magnum Round,Munição Magnum

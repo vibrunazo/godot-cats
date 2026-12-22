@@ -51,6 +51,12 @@ var cat_data: Dictionary = {
 		'full_name': 'cat8',
 		'description': 'cat8_description',
 		'cost': 20
+	},
+	"Cat9": {
+		'id': 8,
+		'full_name': 'cat9',
+		'description': 'cat9_description',
+		'cost': 16
 	}
 }
 var cat_scenes: Array[PackedScene] = [
@@ -61,7 +67,8 @@ var cat_scenes: Array[PackedScene] = [
 	preload("res://scenes/cats/Cat05.tscn"),
 	preload("res://scenes/cats/Cat06.tscn"),
 	preload("res://scenes/cats/Cat07.tscn"),
-	preload("res://scenes/cats/Cat08.tscn")
+	preload("res://scenes/cats/Cat08.tscn"),
+	preload("res://scenes/cats/Cat09.tscn")
 	]
 var mouse_scenes: Dictionary = {
 	"regular": preload("res://scenes/Mouse.tscn"),

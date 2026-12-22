@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/Mousetrap.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/mousetrap.png" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/trap_set.wav" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/trap_snap.wav" id="4"]
+
+[node name="Mousetrap" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+
+[node name="AudioLand" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3")
+volume_db = -12.0
+bus = "sfx"
+
+[node name="AudioSnap" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+volume_db = -5.0
+bus = "sfx"

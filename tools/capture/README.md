@@ -50,7 +50,7 @@ Both print `PLAYTEST* ... ok` lines and finish with `RESULT: PASS`.
 
 # Run every playtest at once
 ```sh
-python tools/capture/run_playtests.py              # all of them, four at a time, about 25 s
+python tools/capture/run_playtests.py              # all of them, four at a time, about 35 s
 python tools/capture/run_playtests.py ninja mother # only these
 ```
 Prints one line per playtest plus any failed checks. Several playtests crash inside the engine
@@ -60,6 +60,8 @@ while quitting, after their checks have passed; the runner says so instead of fa
 `simulate_level.gd` plays a level headless and faster than real time from a fixed shopping list,
 then prints whether it was won, the life left and which mice got through. The example command is
 at the top of the file. Runs vary a little, since mouse health and speed are random.
+Adding `coins=9999 life=9999` and building a single cat measures that cat alone: the health and
+scales it takes off a level's mice, which makes prices easy to compare.
 
 # Files
 - `run_godot.py` — shared runner (hard timeout, `shell=False`, `shutil.which`).

@@ -1,6 +1,6 @@
 # Roster plan: next cats and mice
 
-Status: approved 2026-12-22, with the Nurse mouse held back until active abilities exist. Rounds 1 and 2 are
+Status: approved 2026-12-22, with the Nurse mouse held back until active abilities exist. Rounds 1 to 3 are
 built (2026-12-22) and wait for a play session. The Diva and Prankster were moved ahead of the Handy cat. The Nurse
 has no round. Numbers are starting points for playtesting, not targets to test against.
 Figures about the current game were read from the scenes and scripts on 2026-12-22.
@@ -59,14 +59,22 @@ cats, three new mice and one new level per round (7 to 10).
   animation, so shorter cooldowns work but cut the swing short. A fully upgraded Furry cat is already at 0.66 s.
 
 ### Handy cat, $16: works while the road is empty
-- Yellow hard hat and tool belt. Sits beside the road like any cat and tosses mousetraps onto it.
-- One trap every 4 s, up to 4 waiting. A trap hits the first mouse to touch it for 40 damage and a 0.8 s stun.
-- 10 damage/s in a constant fight, but 160 damage already waiting when a wave arrives.
-- Burrowed mice pass underneath. Kangaroo mice clear traps mid-hop unless a Furry cat has grounded them.
-- Upgrades: **Toolbox** ($12, 7 traps waiting) then **Assembly Line** ($20, sets traps 40% faster);
-  **Stiff Spring** ($14, +35 damage) then **Cheese Bait** ($22, the snap also hits mice right beside it).
+- Calico with a yellow hard hat and a tool belt. Sits beside the road like any cat and tosses mousetraps onto it.
+- One trap every 3 s, up to 4 waiting, range 1.1 m. A trap hits the first mouse to touch it for 50 damage and
+  holds it for 0.8 s.
+- About 17 damage/s in a constant fight, but 200 damage already waiting when a wave arrives.
+- Burrowed mice pass underneath. Kangaroo mice clear traps mid-hop unless a Furry cat has grounded them, though a
+  hop that happens to end on a trap is caught.
+- Upgrades: **Assembly Line** ($16, sets traps 40% faster) then **Toolbox** ($14, 7 traps waiting);
+  **Stiff Spring** ($14, +35 damage) then **Cheese Bait** ($28, the snap also hits mice within 30 cm).
+- Upgrades and a Diva's cheer also strengthen traps already waiting.
 - Tiny mice (8 HP or less) are too light to set a trap off, so swarms stay the Witch's job.
 - A trap counts as one hit, so it breaks one scale. Traps leave with the cat when she is sold.
+- With mice in range she tosses ahead of them; otherwise she spreads the traps out over her stretch of road.
+- First tried at 40 damage every 4 s, which made her the weakest cat for her price. Toolbox came first then and hardly
+  helped, because four traps were rarely all used before she had replaced them.
+- Alone on level 9 (health taken off the mice): Handy 3,100, Frisky 2,500, Ninja 3,100, Witch 5,000. With every
+  upgrade: Handy 13,800, Ninja 13,300, Witch 8,900, Frisky 8,100.
 
 ### Diva cat, $20: makes neighbors better
 - White Persian with a tiara and a pearl necklace. Does not attack. Cats whose cell center is inside her circle
@@ -131,8 +139,8 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
    yet: they share their parent's fate. Eaten or killed with it, they count as kills; if it reaches the cheese, they
    count as stolen and cost life. Without a rule for every exit, a level can end early or not end at all.
 3. **Done: several shots per attack.** `Cat.fire_bullet_at()` launches one bullet at any mouse.
-4. **Round 3: traps on the road.** Store each trap as a distance along the `Path2D` and compare it with mouse
-   `progress`. No physics is needed, and `is_burrowed()` and `is_airborne()` already say who passes safely.
+4. **Done: traps on the road.** `Map.traps` holds each `Mousetrap` as a distance along the road, and every mouse reports
+   the stretch it walked to `Map.trip_traps()`. No physics is involved. `Mouse.is_on_ground()` says who passes safely.
 5. **Done: temporary effects on cats.** `get_damage()` and `get_cooldown()` in `Cat.gd` apply cheers on top of the
    upgraded values. `Map.refresh_cheers()` works them out again whenever a cat changes, and `Cat.scare()` handles frights.
 6. **Done: stat text for cats that do not attack.** A cat can override `get_stats_text()`, as the Diva does.
@@ -147,12 +155,13 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
 - **Mouse:** script and scene, `mouse_scenes` key, armor offset and size, wave entries.
 - **Both:** a `tools/capture/playtest_*.gd` that checks the mechanic rather than the balance numbers.
 - **Level, one per round:** `MapNN.tscn` with road (`tools/make_road.py`) and waves, a rough balance check with
-  `tools/capture/simulate_level.gd`, `next_map` on the level before it (level 6 points to
-  `MainScene` now), and one of the disabled placeholder buttons in `LevelSelectMenu.tscn`.
+  `tools/capture/simulate_level.gd`, `next_map` on the level before it (the last level points to
+  `MainScene`), and one of the disabled placeholder buttons in `LevelSelectMenu.tscn`.
 - **Art:** start from an existing Affinity design and reuse its effects. See "Art: the Affinity workflow" in `AGENTS.md`;
   `tools/affinity/cat07_ninja.js` shows the shortest route, which is to recolor Cat01 and draw the costume on top.
-- **Sound:** Smooth Generator, with short clips to pick by ear. The round 2 sounds are first picks
-  and wait for a polish pass (jobs in `tools/sfx/diva_prankster.json`).
+- **Sound:** Smooth Generator, with short clips to pick by ear. The round 2 and 3 sounds are first
+  picks and wait for a polish pass (jobs in `tools/sfx/`). For the traps only the first take of `handy.json` was made,
+  layered with the cucumber thud.
 
 ## Later: Nurse mouse, once active abilities exist
 
@@ -179,6 +188,7 @@ would shoot her patients instead.
   of her normal shot.
 - Difficulty drops after level 4. Total mouse HP is roughly 118,000 on level 4, 6,000 on level 5 and 12,000 on
   level 6. Level 7 continues from level 6, at about 12,000 HP plus 269 armor
-  scales, mostly on weak mice so that hit count matters more than damage. Level 8 has about 17,000 HP and 306 scales.
+  scales, mostly on weak mice so that hit count matters more than damage. Level 8 has about 17,000 HP and 306 scales, level 9 about
+  30,000 HP and 184 scales in eight dense rushes with quiet gaps.
 - Cats 4 to 6, the burrowing and kangaroo mice, levels 6 to 8 and rounds 1 and 2 were committed together
   on 2026-12-22, because they share files.

@@ -412,7 +412,10 @@ func follow_target() -> void:
 #	if state == State.EAT: return
 	if !target.is_inside_tree() or !is_inside_tree(): return
 	if !$Turret.is_inside_tree(): return
-	var pos: Vector2 = target.global_position
+	turn_toward(target.global_position)
+
+## Swings the cat round toward `pos`, as far as its turn speed allows in one physics frame.
+func turn_toward(pos: Vector2) -> void:
 	var target_vector: Vector2 = pos - global_position
 	var target_rot: float = target_vector.angle()
 	var target_tran: Transform2D = Transform2D(target_rot, $Turret.global_position)

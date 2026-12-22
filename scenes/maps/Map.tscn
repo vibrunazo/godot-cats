@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" path="res://assets/cat06.png" id="28"]
 [ext_resource type="Texture2D" path="res://assets/cat07.png" id="29"]
 [ext_resource type="Texture2D" path="res://assets/cat08.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/cat09.png" id="31"]
 
 [sub_resource type="Shortcut" id="Shortcut_pause"]
 events = [Object(InputEventAction,"resource_local_to_scene":false,"resource_name":"","device":0,"action":"pause","pressed":false,"pressed_script":false,"script":null)]
@@ -764,6 +765,8 @@ offset_right = 2112.0
 texture = ExtResource("4")
 expand_mode = 1
 
+[node name="Traps" type="Node2D" parent="."]
+
 [node name="Path2D" type="Path2D" parent="." unique_id=758978326]
 position = Vector2(128, 64)
 curve = SubResource("3")
@@ -1031,10 +1034,27 @@ texture = ExtResource("29")
 [node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat7" index="1"]
 text = "$18"
 
-[node name="Slot9" type="Control" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
-custom_minimum_size = Vector2(124, 124)
+[node name="M9" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColLeft"]
 layout_mode = 2
 mouse_filter = 2
+
+[node name="Cat9" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 16
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat9/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("31")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat9" index="1"]
+text = "$16"
 
 [node name="ColRight" type="VBoxContainer" parent="UI/HUD/ActionBar/CatColumns"]
 custom_minimum_size = Vector2(124, 0)
@@ -1282,5 +1302,6 @@ script = ExtResource("21")
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M4/Cat4"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M6/Cat6"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat9"]
 [editable path="UI/Menus/WinMenu"]
 

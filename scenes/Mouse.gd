@@ -143,7 +143,10 @@ func _physics_process(delta: float) -> void:
 		return
 	update_tail_rot(delta)
 	if stun_timer <= 0.0:
+		var before: float = progress
 		update_offset(delta)
+		if map_ref != null:
+			map_ref.trip_traps(self, before, progress)
 
 func update_offset(delta: float) -> void:
 	if $AnimationPlayer.current_animation != "walk":
@@ -190,6 +193,14 @@ func is_grabbed() -> bool:
 ## Returns true while this mouse is hidden underground.
 func is_burrowed() -> bool:
 	return false
+
+## Returns true while this mouse is off the ground, mid-hop.
+func is_airborne() -> bool:
+	return false
+
+## Returns true while this mouse can step on something lying on the road.
+func is_on_ground() -> bool:
+	return alive and is_ready() and !is_burrowed() and !is_airborne()
 
 ## Returns true while movement is paused by a brief stun.
 func is_stunned() -> bool:

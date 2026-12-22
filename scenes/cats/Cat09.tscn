@@ -1,0 +1,112 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/cats/Cat.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/cats/Cat09.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/cat09_head.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/cat09_body.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/cat09_hand.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/cat09_tail.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/mousetrap.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/toolbox.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/cog.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/spring.png" id="10"]
+[ext_resource type="AudioStream" path="res://assets/audio/meow02.wav" id="11"]
+[ext_resource type="Script" path="res://scenes/Action.gd" id="12"]
+[ext_resource type="Texture2D" path="res://assets/cheese.png" id="13"]
+
+[sub_resource type="CircleShape2D" id="1"]
+resource_local_to_scene = true
+radius = 220.0
+
+[sub_resource type="AudioStreamRandomizer" id="2"]
+resource_local_to_scene = true
+random_pitch = 1.2
+streams_count = 1
+stream_0/stream = ExtResource("11")
+
+[node name="Cat09" instance=ExtResource("1")]
+script = ExtResource("2")
+cat_name = "Cat9"
+damage = 50.0
+cooldown = 3.0
+aggro_range = 220.0
+turn_speed = 7.0
+
+[node name="AggroShape" parent="AggroRange" index="0"]
+shape = SubResource("1")
+
+[node name="SpawnPosition" parent="Turret/SpriteRoot" index="0"]
+position = Vector2(44, 0)
+scale = Vector2(0.6, 0.6)
+
+[node name="BulletSprite" parent="Turret/SpriteRoot/SpawnPosition" index="0"]
+modulate = Color(1, 1, 1, 1)
+z_index = 11
+texture = ExtResource("7")
+
+[node name="tail" parent="Turret/SpriteRoot" index="1"]
+texture = ExtResource("6")
+
+[node name="cat_body" parent="Turret/SpriteRoot" index="2"]
+texture = ExtResource("4")
+
+[node name="hand_l" parent="Turret/SpriteRoot/cat_body" index="0"]
+texture = ExtResource("5")
+
+[node name="hand_r" parent="Turret/SpriteRoot/cat_body" index="1"]
+texture = ExtResource("5")
+
+[node name="head" parent="Turret/SpriteRoot" index="3"]
+texture = ExtResource("3")
+
+[node name="Cooldown" parent="." index="3"]
+wait_time = 3.0
+
+[node name="UpButton" parent="UIroot/UI/CatActions/HBoxContainer" index="0"]
+cost = 16
+
+[node name="Up2Button" parent="UIroot/UI/CatActions/HBoxContainer" index="1"]
+cost = 14
+
+[node name="AudioSpawn" parent="." index="9"]
+stream = SubResource("2")
+pitch_scale = 1.14
+
+[node name="Up1" parent="Actions" index="1"]
+action_name = "action_assembly"
+description = "action_assembly_desc"
+method = "up_assembly"
+binds = [40.0]
+cost = 16
+icon = ExtResource("9")
+
+[node name="UpToolbox" type="Node" parent="Actions/Up1"]
+script = ExtResource("12")
+action_name = "action_toolbox"
+description = "action_toolbox_desc"
+method = "up_toolbox"
+binds = [3]
+cost = 14
+icon = ExtResource("8")
+
+[node name="Up2" parent="Actions" index="2"]
+action_name = "action_spring"
+description = "action_spring_desc"
+method = "up_spring"
+binds = [35.0]
+cost = 14
+icon = ExtResource("10")
+
+[node name="UpBait" type="Node" parent="Actions/Up2"]
+script = ExtResource("12")
+action_name = "action_bait"
+description = "action_bait_desc"
+method = "up_bait"
+binds = [30.0]
+cost = 28
+icon = ExtResource("13")
+
+[editable path="UIroot/UI/CatActions"]
+[editable path="UIroot/UI/CatActions/HBoxContainer/UpButton"]
+[editable path="UIroot/UI/CatActions/HBoxContainer/Up2Button"]
+[editable path="UIroot/UI/CatActions/MarginContainer/DeleteButton"]

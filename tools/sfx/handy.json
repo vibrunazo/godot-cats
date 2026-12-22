@@ -1,0 +1,11 @@
+{
+  "args": {
+    "steps": 120,
+    "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb"
+  },
+  "jobs": [
+    {"name": "trap_snap", "samples": 4, "duration": 1.0, "seed": 82001, "prompt": "wooden mousetrap snapping shut, one sharp metal spring snap on wood, close, dry, short game sound effect"},
+    {"name": "trap_spring", "samples": 3, "duration": 1.0, "seed": 82101, "prompt": "cartoon mousetrap snap with a tiny metal spring twang, quick, dry, funny short game sound effect"},
+    {"name": "trap_set", "samples": 4, "duration": 1.0, "seed": 82201, "prompt": "small wooden block dropped on dirt with a soft metal rattle, one light clack, dry, short quiet game sound effect"}
+  ]
+}

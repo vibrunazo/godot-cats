@@ -6,6 +6,12 @@ class_name Map
 const YOUNG_SPEED_MULT: float = 1.25
 ## Released young appear up to this many pixels behind their mother along the road.
 const YOUNG_TRAIL: float = 60.0
+## Traps keep this far from both ends of the road, in pixels.
+const ROAD_END_MARGIN: float = 90.0
+## Pixels between the road spots offered to traps.
+const ROAD_SPOT_STEP: float = 8.0
+## Road stretches closer together than this cross each other, since parallel ones are a whole cell apart.
+const ROAD_CROSSING: float = 64.0
 ## Less than the smallest mouse worth (0.2), so float error cannot hold back a win.
 const WORTH_TOLERANCE: float = 0.1
 
@@ -90,6 +96,8 @@ var cats_dict: Dictionary = {
 #	[0, 0]: "cat1",
 #	[1, 2]: "cat2"
 }
+## Traps on the road or on their way to it, sorted by their distance along it.
+var traps: Array[Mousetrap] = []
 var spawn_max := 0
 var total_worth: float = 0.0
 var spawn_count := 0
@@ -296,7 +304,65 @@ func build_cat(cat_key: String) -> void:
 func cancel_build() -> void:
 	cat_building.queue_free()
 	cat_building = null
-	
+
+## Returns the point of the road `at` pixels from its start, turned the way mice walk there.
+func get_road_transform(at: float) -> Transform2D:
+	return el_path.global_transform * el_path.curve.sample_baked_with_rotation(at)
+
+## Returns the spots on the road within `reach` pixels of `center`, as distances from its start.
+## Crossings are left out, since a trap lying there would only stop mice coming one way.
+func get_road_spots(center: Vector2, reach: float) -> PackedFloat32Array:
+	var spots: PackedFloat32Array = PackedFloat32Array()
+	var length: float = el_path.curve.get_baked_length()
+	var at: float = ROAD_END_MARGIN
+	while at < length - ROAD_END_MARGIN:
+		var point: Vector2 = get_road_transform(at).origin
+		if point.distance_to(center) <= reach and !_is_crossing(at, point):
+			spots.append(at)
+		at += ROAD_SPOT_STEP
+	return spots
+
+## Returns true when another stretch of the road passes over `point`, which lies `at` pixels along it.
+func _is_crossing(at: float, point: Vector2) -> bool:
+	var other: float = 0.0
+	while other < el_path.curve.get_baked_length():
+		if absf(other - at) > ROAD_CROSSING * 2.0 and get_road_transform(other).origin.distance_to(point) < ROAD_CROSSING:
+			return true
+		other += ROAD_SPOT_STEP * 4.0
+	return false
+
+func add_trap(trap: Mousetrap) -> void:
+	traps.append(trap)
+	traps.sort_custom(func(a: Mousetrap, b: Mousetrap) -> bool: return a.distance < b.distance)
+
+func remove_trap(trap: Mousetrap) -> void:
+	traps.erase(trap)
+
+## Returns how far the nearest trap lies from the spot `at` pixels along the road, or INF without traps.
+func get_trap_gap(at: float) -> float:
+	var gap: float = INF
+	for trap: Mousetrap in traps:
+		gap = minf(gap, absf(trap.distance - at))
+	return gap
+
+## Snaps the first trap whose bait the nose of `mouse` passed while it walked from `from` to `to`.
+func trip_traps(mouse: Mouse, from: float, to: float) -> void:
+	for trap: Mousetrap in traps:
+		if trap.distance >= to + Mousetrap.NOSE_AHEAD:
+			return
+		if trap.distance >= from + Mousetrap.NOSE_AHEAD and trap.can_catch(mouse):
+			trap.snap(mouse)
+			return
+
+## Returns the mice within `radius` pixels of `point`.
+func get_mice_near(point: Vector2, radius: float) -> Array[Mouse]:
+	var found: Array[Mouse] = []
+	for node: Node in el_path.get_children():
+		var mouse: Mouse = node as Mouse
+		if mouse != null and mouse.is_ready() and mouse.global_position.distance_to(point) <= radius:
+			found.append(mouse)
+	return found
+
 func remove_cat_at_cell(cell_pos: Vector2i) -> void:
 	cats_dict[cell_pos] = null
 	refresh_cheers()
@@ -589,8 +655,12 @@ func _on_cat_shoot(bullet: Bullet) -> void:
 	bullet.connect("hit", Callable(self, "_on_bullet_hit"))
 
 func _on_bullet_hit(bullet: Bullet) -> void:
-	var amp: float = 0.1 + bullet.damage/30.0
-	if bullet.aoe:
+	shake_for_hit(bullet.damage, bullet.aoe)
+
+## Shakes the camera in step with the strength of a hit. `wide` is for hits that reach an area.
+func shake_for_hit(damage: float, wide: bool = false) -> void:
+	var amp: float = 0.1 + damage / 30.0
+	if wide:
 		amp *= 3
 	amp = clamp(amp, 0.1, 5)
 	var duration: float = 0.08 + 0.03 * amp / 5.0
