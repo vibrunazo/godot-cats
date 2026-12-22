@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from run_godot import resolve_godot
 
 CAPTURE_DIR: str = "tools/capture"
+SCREENSHOT_DIR: str = "captures/new"
 TIME_LIMIT: float = 60.0
 GRACE_AFTER_ERROR: float = 5.0
 WORKERS: int = max(1, min(4, (os.cpu_count() or 4) // 3))
@@ -82,6 +83,10 @@ def run_one(name: str) -> tuple[bool, str]:
 
 
 def main() -> int:
+    # Playtests save screenshots here. The folder is ignored by git, so a fresh clone does not have it.
+    os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+    with open(os.path.join(os.path.dirname(SCREENSHOT_DIR), ".gdignore"), "a", encoding="utf-8"):
+        pass
     names: list[str] = sys.argv[1:]
     if not names:
         paths: list[str] = sorted(glob.glob(f"{CAPTURE_DIR}/playtest_*.gd"))
