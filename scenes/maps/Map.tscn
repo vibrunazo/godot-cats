@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" path="res://assets/cat07.png" id="29"]
 [ext_resource type="Texture2D" path="res://assets/cat08.png" id="30"]
 [ext_resource type="Texture2D" path="res://assets/cat09.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/cat10.png" id="32"]
 
 [sub_resource type="Shortcut" id="Shortcut_pause"]
 events = [Object(InputEventAction,"resource_local_to_scene":false,"resource_name":"","device":0,"action":"pause","pressed":false,"pressed_script":false,"script":null)]
@@ -1152,10 +1153,27 @@ texture = ExtResource("30")
 [node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8" index="1"]
 text = "$20"
 
-[node name="Slot10" type="Control" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
-custom_minimum_size = Vector2(124, 124)
+[node name="M10" type="MarginContainer" parent="UI/HUD/ActionBar/CatColumns/ColRight"]
 layout_mode = 2
 mouse_filter = 2
+
+[node name="Cat10" parent="UI/HUD/ActionBar/CatColumns/ColRight/M10" groups=["action_button"] instance=ExtResource("1")]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+pivot_offset = Vector2(62, 62)
+cost = 25
+action_mode = 0
+confirm = false
+
+[node name="TextureRect" parent="UI/HUD/ActionBar/CatColumns/ColRight/M10/Cat10/CenterContainer" index="0"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+texture = ExtResource("32")
+
+[node name="Label" parent="UI/HUD/ActionBar/CatColumns/ColRight/M10/Cat10" index="1"]
+text = "$25"
 
 [node name="TopBar" type="HBoxContainer" parent="UI/HUD" unique_id=2074940990]
 layout_mode = 1
@@ -1302,6 +1320,7 @@ script = ExtResource("21")
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M7/Cat4"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M9/Cat6"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8"]
+[editable path="UI/HUD/ActionBar/CatColumns/ColRight/M10/Cat10"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat9"]
 [editable path="UI/Menus/WinMenu"]
 

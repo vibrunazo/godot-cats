@@ -1,6 +1,6 @@
 # Roster plan: next cats and mice
 
-Status: approved 2026-12-22, with the Nurse mouse held back until active abilities exist. Rounds 1 to 3 are
+Status: approved 2026-12-22, with the Nurse mouse held back until active abilities exist. All four rounds are
 built (2026-12-22) and wait for a play session. The Diva and Prankster were moved ahead of the Handy cat. The Nurse
 has no round. Numbers are starting points for playtesting, not targets to test against.
 Figures about the current game were read from the scenes and scripts on 2026-12-22.
@@ -21,7 +21,8 @@ early. Each unlock comes with the mouse it answers, and no level sends a mouse b
 | 6 | Detective | Burrowing mice, which pass under traps |
 | 7 | Diva | Pranksters |
 | 8 | Sniper | Few mice with a lot of health, seen from afar, and an armored giant finale |
-| 9 | None yet, free for the Lucky cat | Everything, in dense rushes |
+| 9 | Lucky | Everything, in dense rushes with quiet gaps that forgive an early investment |
+| 10 | None, the roster is complete | The Rat King, with everything else around him |
 
 ## What the roster was missing before round 1
 
@@ -110,10 +111,13 @@ The level ideas are the original ones. The cats have since moved to the levels a
 ### Lucky cat, $25: economy
 - Maneki-neko: white, red collar, gold bell, one paw waving. Does not attack. Mice killed inside her 1 m range
   pay +25% coins, so she competes with attackers for the best cells.
+- The bonus and the income stop while she is frightened, and a Diva makes the income come faster. Her tooltip shows what
+  she has earned so far, and a coin pops up for every whole coin.
 - Upgrades: **Bigger Bell** ($14, range 1.4 m) then **Gold Coin** ($24, +45% instead of +25%);
   **Piggy Bank** ($14, 1 coin every 5 s) then **Savings** ($22, 2 coins every 5 s).
-- Bought at 30 s with half of the later kills in her range, she earns about $92 on level 3 and $155 on level 4,
-  but only about $8 on level 1 and $16 on level 5. She suits long levels.
+- Simulated without upgrades, bought third and placed beside the attackers, she brought in about $110 on level 9 and
+  $40 on level 10. She takes 2 to 3 minutes to pay for herself, so she suits long levels. An early one
+  makes level 9 easier, while on level 10 it is a gamble; there she does better after three or four attackers.
 - Cats refund 80%, which would make her nearly free to try. A 40% refund for her keeps it a real choice.
 - Two Lucky cats do not stack on the same kill.
 
@@ -135,15 +139,17 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
   neighbors.
 
 ### Rat King: boss
-- One per level, about 5,000 HP, 6 scales, 0.6x speed, crown and cape. Calls 8 tiny mice at 75%, 50% and 25% HP.
-- Too big to swallow: once the armor is gone, a Fat cat bite deals 800 damage instead. `Cat03.tscn` already sets
-  800 damage that nothing uses.
-- Reaching the cheese costs about 19 life under the current worth formula. Levels give 20 to 40.
-- **Answer:** everything together. Ninja for the scales, Fat cat and Sniper for the HP, Witch for the escorts.
+- One per level, about 5,000 HP, 6 scales, crown and cape. Walks at a fixed 24 px/s, about 0.6x a regular mouse, so the
+  fight does not depend on a lucky roll. Hits do not make him pause as they do other mice. Calls 8 tiny mice at 75%, 50% and 25% HP.
+- Too big to swallow: once the armor is gone, a Fat cat bite deals the cat's 800 damage instead.
+- Like other mice he shrinks as he loses health, which stands in for a health bar.
+- Reaching the cheese costs 19 life, plus 0.2 for each guard he has not called. Guards he never called scatter when he
+  falls. In simulations he fell about halfway down the road after a minute or so.
+- **Answer:** everything together. Ninja for the scales, Fat cat and Sniper for the HP, Witch for the guards.
 
 ### How each new mouse reacts to existing effects
 
-| | Fat cat bite | Slow | Stun and knockback | Armor | Tiny escorts |
+| | Fat cat bite | Slow | Stun and knockback | Armor | Tiny young or guards |
 |---|---|---|---|---|---|
 | Mother rat | Eaten, no pups | Normal | Normal | Works | 5 on death |
 | Prankster | Eaten | Normal, still throws | No throw while stunned | Works | None |
@@ -164,9 +170,10 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
 5. **Done: temporary effects on cats.** `get_damage()` and `get_cooldown()` in `Cat.gd` apply cheers on top of the
    upgraded values. `Map.refresh_cheers()` works them out again whenever a cat changes, and `Cat.scare()` handles frights.
 6. **Done: stat text for cats that do not attack.** A cat can override `get_stats_text()`, as the Diva does.
-7. **Round 4: a mouse that resists.** `Cat.grab_target` needs a "too big to swallow" case, and `BulletSniper` moves
-   its target back directly, so knockback immunity needs a check there.
-8. **Round 4: bonus coins.** Add them to `coins` only. Adding them to `kill_worth` would trigger the win early.
+7. **Done: a mouse that resists.** `Mouse.can_be_swallowed()`, `apply_stun()`, `push_back()`, `apply_entangle()` and
+   `_on_hurt()` can each be overridden, as `MouseKing` does. `Map.release_young()` can let out part of the young.
+8. **Done: bonus coins.** `Map._pay_lucky_bonus()` adds them to `coins` only. Adding them to `kill_worth` would trigger
+   the win early.
 
 ## Per-unit checklist
 
@@ -179,7 +186,7 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
   `MainScene`), and one of the disabled placeholder buttons in `LevelSelectMenu.tscn`.
 - **Art:** start from an existing Affinity design and reuse its effects. See "Art: the Affinity workflow" in `AGENTS.md`;
   `tools/affinity/cat07_ninja.js` shows the shortest route, which is to recolor Cat01 and draw the costume on top.
-- **Sound:** Smooth Generator, with short clips to pick by ear. The round 2 and 3 sounds are first
+- **Sound:** Smooth Generator, with short clips to pick by ear. The sounds of rounds 2 to 4 are first
   picks and wait for a polish pass (jobs in `tools/sfx/`). For the traps only the first take of `handy.json` was made,
   layered with the cucumber thud.
 
@@ -209,8 +216,8 @@ would shoot her patients instead.
 - Difficulty used to drop after level 4 and was evened out with the new unlock order. Total health says little about
   it, since kills pay for more cats: level 3 has more health than level 8 and is easier. What
   `tools/capture/balance_levels.py --health` measures works better: how much healthier the mice can get before an automatic
-  builder loses. On levels 1 to 9 that was about 2.5, 1.8, 2.5, 1.4, 1.45, 1.5, 1.35, 1.2 and 1.2 times (2026-12-22, one
-  or two runs each, and some levels were adjusted a little afterwards). Base cats alone lose levels 6 and 9, to burrowers.
+  builder loses. On levels 1 to 10 that was about 2.5, 1.8, 2.5, 1.4, 1.45, 1.5, 1.35, 1.2, 1.4 and 1.1 times (2026-12-22, one
+  to four runs each, and some levels were adjusted a little afterwards). Level 9 was at 1.2 before the Lucky cat. Base cats alone lose levels 6, 9 and 10, to burrowers.
 - More mice also means more coins, so adding mice to a wave can make a level easier. Health, armor and the pace of
   the first two minutes do more. A mouse just below 124, 243 or 392 HP pays least for its health.
 - Cats 4 to 6, the burrowing and kangaroo mice, levels 6 to 8 and rounds 1 and 2 were committed together

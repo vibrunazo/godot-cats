@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Mouse.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/MouseKing.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/mouse06_body.png" id="3"]
+[ext_resource type="AudioStream" path="res://assets/audio/king_call.wav" id="4"]
+
+[node name="MouseKing" instance=ExtResource("1")]
+z_index = 1
+script = ExtResource("2")
+young_speed_mult = 3.2
+
+[node name="SpriteTail" parent="Sprite2D" index="0"]
+modulate = Color(0.78, 0.66, 0.7, 1)
+
+[node name="SpriteBody" parent="Sprite2D" index="1"]
+texture = ExtResource("3")
+
+[node name="AudioCall" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+bus = &"sfx"

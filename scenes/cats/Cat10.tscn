@@ -1,0 +1,117 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/cats/Cat.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/cats/Cat10.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/cat10_head.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/cat10_body.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/cat10_hand.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/cat10_tail.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/cat10_paw.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/piggy_bank.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/coin_gold.png" id="10"]
+[ext_resource type="AudioStream" path="res://assets/audio/meow01.wav" id="11"]
+[ext_resource type="Script" path="res://scenes/Action.gd" id="12"]
+[ext_resource type="Texture2D" path="res://assets/coin_stack.png" id="13"]
+[ext_resource type="AudioStream" path="res://assets/audio/coin_bonus.wav" id="14"]
+[ext_resource type="Texture2D" path="res://assets/bell.png" id="15"]
+
+[sub_resource type="CircleShape2D" id="1"]
+resource_local_to_scene = true
+radius = 200.0
+
+[sub_resource type="AudioStreamRandomizer" id="2"]
+resource_local_to_scene = true
+random_pitch = 1.2
+streams_count = 1
+stream_0/stream = ExtResource("11")
+
+[node name="Cat10" instance=ExtResource("1")]
+script = ExtResource("2")
+cat_name = "Cat10"
+damage = 0.0
+cooldown = 5.0
+refund = 0.4
+aggro_range = 200.0
+
+[node name="AggroShape" parent="AggroRange" index="0"]
+shape = SubResource("1")
+
+[node name="SpawnPosition" parent="Turret/SpriteRoot" index="0"]
+position = Vector2(20, -46)
+scale = Vector2(0.75, 0.75)
+
+[node name="BulletSprite" parent="Turret/SpriteRoot/SpawnPosition" index="0"]
+modulate = Color(1, 1, 1, 1)
+z_index = 11
+texture = ExtResource("7")
+offset = Vector2(0, -24)
+
+[node name="tail" parent="Turret/SpriteRoot" index="1"]
+texture = ExtResource("6")
+
+[node name="cat_body" parent="Turret/SpriteRoot" index="2"]
+texture = ExtResource("4")
+
+[node name="hand_l" parent="Turret/SpriteRoot/cat_body" index="0"]
+texture = ExtResource("5")
+
+[node name="hand_r" parent="Turret/SpriteRoot/cat_body" index="1"]
+texture = ExtResource("5")
+
+[node name="head" parent="Turret/SpriteRoot" index="3"]
+texture = ExtResource("3")
+
+[node name="Cooldown" parent="." index="3"]
+wait_time = 5.0
+
+[node name="UpButton" parent="UIroot/UI/CatActions/HBoxContainer" index="0"]
+cost = 14
+
+[node name="Up2Button" parent="UIroot/UI/CatActions/HBoxContainer" index="1"]
+cost = 14
+
+[node name="AudioShoot" parent="." index="8"]
+stream = ExtResource("14")
+
+[node name="AudioSpawn" parent="." index="9"]
+stream = SubResource("2")
+pitch_scale = 1.5
+
+[node name="Up1" parent="Actions" index="1"]
+action_name = "action_bell"
+description = "action_bell_desc"
+method = "up_range"
+binds = [40.0]
+cost = 14
+icon = ExtResource("15")
+
+[node name="UpGold" type="Node" parent="Actions/Up1"]
+script = ExtResource("12")
+action_name = "action_gold"
+description = "action_gold_desc"
+method = "up_bonus"
+binds = [20.0]
+cost = 24
+icon = ExtResource("10")
+
+[node name="Up2" parent="Actions" index="2"]
+action_name = "action_piggy"
+description = "action_piggy_desc"
+method = "up_income"
+binds = [1]
+cost = 14
+icon = ExtResource("8")
+
+[node name="UpSavings" type="Node" parent="Actions/Up2"]
+script = ExtResource("12")
+action_name = "action_savings"
+description = "action_savings_desc"
+method = "up_income"
+binds = [1]
+cost = 22
+icon = ExtResource("13")
+
+[editable path="UIroot/UI/CatActions"]
+[editable path="UIroot/UI/CatActions/HBoxContainer/UpButton"]
+[editable path="UIroot/UI/CatActions/HBoxContainer/Up2Button"]
+[editable path="UIroot/UI/CatActions/MarginContainer/DeleteButton"]

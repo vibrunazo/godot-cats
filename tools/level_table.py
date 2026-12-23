@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 MAPS = Path(__file__).resolve().parent.parent / "scenes" / "maps"
-YOUNG = {"mother": 5}
+YOUNG = {"mother": 5, "king": 24}
 YOUNG_HEALTH = 8.0
 
 

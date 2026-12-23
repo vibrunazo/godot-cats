@@ -66,6 +66,9 @@ func _run() -> void:
 	if !plan.is_empty():
 		print("    built: ", " ".join(_built))
 	print("    took %d health and %d scales off the mice" % [_health_taken, _scales_taken])
+	for cat: Node2D in map.get_cats():
+		if cat.cat_name == "Cat10":
+			print("    a Lucky Cat earned %d coins and cost %d" % [cat.earned, cat.total_cost])
 	print("    stolen by: ", ", ".join(_thieves) if !_thieves.is_empty() else "nobody")
 	paused = false
 	quit(0)
@@ -89,7 +92,10 @@ func _watch(node: Node) -> void:
 	node.connect("cheese", func() -> void:
 		_thieves.append("%s %d hp %d scales at %ds" % [kind, node.max_health, node.get_armor_scales(), _seconds])
 		_count(node, node.max_health - node.health))
-	node.connect("killed", func() -> void: _count(node, node.max_health))
+	node.connect("killed", func() -> void:
+		_count(node, node.max_health)
+		if kind == "MouseKing":
+			print("    the Rat King fell at %ds, %d%% along the road" % [_seconds, node.progress_ratio * 100.0]))
 
 
 func _count(mouse: Node, health: float) -> void:
@@ -152,7 +158,7 @@ func _follow_plan(map: Node2D, step: String) -> bool:
 
 
 ## Returns the free cell where this cat has the most road in range, or (-1, -1) when none is left.
-## A Diva goes where most cats are, and the others like to sit near a Diva.
+## A Diva and a Lucky Cat go where most cats are, and the others like to sit near a Diva.
 func _best_cell(map: Node2D, cat_key: String) -> Vector2i:
 	if _road.is_empty():
 		var at: float = 0.0
@@ -173,7 +179,7 @@ func _best_cell(map: Node2D, cat_key: String) -> Vector2i:
 			for point: Vector2 in _road:
 				score += 1.0 if point.distance_to(center) <= reach else 0.0
 			for cat: Node2D in map.get_cats():
-				if cat_key == "Cat8" and cat.global_position.distance_to(center) <= reach:
+				if ["Cat8", "Cat10"].has(cat_key) and cat.global_position.distance_to(center) <= reach:
 					score += 1000.0
 				elif cat.cat_name == "Cat8" and cat.global_position.distance_to(center) <= cat.aggro_range:
 					score *= 1.25

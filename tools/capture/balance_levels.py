@@ -58,7 +58,7 @@ def play(job: tuple[str, str, list[str], int, float]) -> dict:
     built = re.search(r"built: (.*)", out)
     return {"level": level, "plan": name, "seed": seed, "won": found.group(1) == "WON", "life": int(found.group(2)),
             "max": int(found.group(3)), "coins": int(found.group(6)), "seconds": int(found.group(7)), "thieves": kinds,
-            "built": built.group(1) if built else ""}
+            "built": built.group(1) if built else "", "notes": re.findall(r"(?:the Rat King fell|a Lucky Cat earned) .*", out)}
 
 
 def main() -> int:
@@ -100,6 +100,9 @@ def main() -> int:
               f"{', '.join(str(r['coins']) for r in good)}  stolen by {', '.join(f'{len(at)}x {kind} ({min(at)}-{max(at)}s)' for kind, at in sorted(thieves.items())) or 'nobody'}")
         if args.verbose:
             print("    " + good[0]["built"])
+        for run in good:
+            if run["notes"]:
+                print(f"    seed {run['seed']}: " + "; ".join(run["notes"]))
     print(f"{len(results)} runs in {time.time() - began:.0f}s")
     return 1 if any("error" in r for r in results) else 0
 

@@ -1,0 +1,10 @@
+{
+  "args": {
+    "steps": 120,
+    "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb"
+  },
+  "jobs": [
+    {"name": "coin_bonus", "samples": 4, "duration": 1.0, "seed": 83001, "prompt": "two small gold coins clinking together, bright short metallic chime, close, dry, cheerful short game pickup sound effect"},
+    {"name": "king_call", "samples": 4, "duration": 1.6, "seed": 83201, "prompt": "tiny toy trumpet royal fanfare call, two quick notes, comical, squeaky, dry, short game sound effect"}
+  ]
+}

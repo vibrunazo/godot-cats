@@ -33,6 +33,8 @@ const CHEER_NOTE_TEX: Texture2D = preload("res://assets/music_note.png")
 # Meows every X shots
 @export var meow_every: int = 0
 @export var focus: FocusType = FocusType.FURTHEST
+## Share of the coins spent on this cat that comes back when it is deleted.
+@export_range(0.0, 1.0) var refund: float = 0.8
 var total_cost: int = 10
 @onready var spawn_position: Marker2D = $"%SpawnPosition"
 @onready var bullet_sprite: Sprite2D = $"%SpawnPosition/BulletSprite"
@@ -597,7 +599,8 @@ func hit_target() -> void:
 		return
 	locked_target.on_hit(self)
 
-# grabs a target (or rips off and eats one pangolin armor scale if the rat is armored)
+# grabs a target (or rips off and eats one pangolin armor scale if the rat is armored,
+# or bites it when it is too big to swallow)
 # called by the animation when it gets to the appropriate frame
 func grab_target() -> void:
 	if !can_target_mouse(locked_target):
@@ -618,6 +621,11 @@ func grab_target() -> void:
 		target = null
 		$AudioGrass.pitch_scale = 2.6
 		$AudioGrass.play()
+		return
+	if !locked_target.can_be_swallowed():
+		$AudioCrunch.play()
+		map_ref.shake_for_hit(get_damage())
+		hit_target()
 		return
 	if is_instance_valid(grabbed_target):
 		grabbed_target.on_finished_eaten()
@@ -685,7 +693,7 @@ func add_worth(new_worth: int) -> void:
 # returns how many coins you'd get for deleting this cat
 # increases as you get more upgrades
 func get_delete_coins() -> int:
-	return int(total_cost * 0.8)
+	return int(total_cost * refund)
 
 func _on_AggroRange_area_entered(area: Area2D) -> void:
 	var parent: Node = area.get_parent()

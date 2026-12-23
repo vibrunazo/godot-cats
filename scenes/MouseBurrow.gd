@@ -138,7 +138,7 @@ func _compute_incoming_damage(bullet: Node2D, was_burrowed: bool) -> float:
 		var e_mult: Variant = bullet.get("exposed_bonus_mult")
 		if e_mult != null:
 			mult *= float(e_mult)
-	return float(bullet.get("damage")) * mult
+	return _get_hit_damage(bullet) * mult
 
 
 ## Ensures grabbed rodents pop out of any mound cleanly when eaten by a Fat Cat.

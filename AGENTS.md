@@ -91,5 +91,5 @@ The look of the game comes from Affinity designs: flat fills shaded by the same 
   | Mouse body and head | 5 / 5 / 0.75 | 16 and 8 | 16 and 12 |
   | Props and costumes | 2 to 6 / 0 to 5 / 0.5 to 0.8 | 2 to 6 | 3 to 5, plus a thin dark outline on hard objects |
 
-- **Sizes**: cat parts are 128x128 and share one document, so body, head and tail line up when exported separately. Hands are 32x32. A mouse body is the 89x60 area at (36, 34) of a 128x128 document, which the `// crop:` line of its script cuts out.
+- **Sizes**: cat parts are 128x128 and share one document, so body, head and tail line up when exported separately. Hands are 32x32. A mouse body is the 89x60 area at (36, 34) of a 128x128 document, which the `// crop:` line of its script cuts out. The mouse itself only fills about x 51 to 111 and y 50 to 78 of it, with the ears near x 92 and the eyes near x 101, so costumes fit best inside that outline.
 - **Checking**: a sheet with the new sprite beside its neighbors on a grass color shows style differences quickly, and a gameplay capture shows whether it still reads at game size.

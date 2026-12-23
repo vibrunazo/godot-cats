@@ -2,9 +2,7 @@ extends Node2D
 
 class_name Map
 
-## Young run a little faster than the mother that carried them.
-const YOUNG_SPEED_MULT: float = 1.25
-## Released young appear up to this many pixels behind their mother along the road.
+## Released young appear up to this many pixels behind their parent along the road.
 const YOUNG_TRAIL: float = 60.0
 ## Traps keep this far from both ends of the road, in pixels.
 const ROAD_END_MARGIN: float = 90.0
@@ -584,18 +582,19 @@ func _add_mouse(mouse: Mouse) -> void:
 # warning-ignore:return_value_discarded
 	mouse.connect("cheese", Callable(self, "_on_mouse_reached_cheese").bind(mouse))
 
-## Lets the young of a killed mother loose where she fell. `ini_waves` already counted them.
-func _release_young(mother: Mouse) -> void:
-	for i: int in range(mother.take_young()):
+## Lets up to `count` young of `parent` loose around it, no further than `trail` pixels behind.
+## `ini_waves` already counted them.
+func release_young(parent: Mouse, count: int, trail: float = YOUNG_TRAIL) -> void:
+	for i: int in range(parent.take_young(count)):
 		var pup: Mouse = mouse_scene.instantiate() as Mouse
 		pup.max_health = Mouse.YOUNG_HEALTH
-		pup.speed = mother.speed * YOUNG_SPEED_MULT
+		pup.speed = parent.speed * parent.young_speed_mult
 		pup.update_worth(Mouse.YOUNG_HEALTH)
 		_add_mouse(pup)
-		pup.place_at(mother.t - randf_range(0.0, YOUNG_TRAIL))
-		# fan out sideways from the mother's back
+		pup.place_at(parent.t - randf_range(0.0, trail))
+		# fan out sideways from their parent's back
 		var side: Tween = pup.create_tween()
-		side.tween_property(pup, "v_offset", pup.v_offset, 0.25).from(mother.v_offset).set_ease(Tween.EASE_OUT)
+		side.tween_property(pup, "v_offset", pup.v_offset, 0.25).from(parent.v_offset).set_ease(Tween.EASE_OUT)
 
 func _on_SpawnTimer_timeout() -> void:
 	spawn_new_mouse()
@@ -619,10 +618,24 @@ func _on_mouse_killed(mouse: Mouse) -> void:
 		kill_count += mouse.young_count
 		worth += mouse.get_young_worth()
 	else:
-		_release_young(mouse)
+		release_young(mouse, mouse.young_count)
 	kill_worth += worth
 	add_coins(worth)
+	_pay_lucky_bonus(worth, mouse.global_position)
 	update_UI_mousebar()
+
+## Pays the extra coins for a mouse that died at `point`. Only the Lucky Cat with the best bonus earns them,
+## and they stay out of `kill_worth`, which decides when the level is won.
+func _pay_lucky_bonus(worth: float, point: Vector2) -> void:
+	var best: Cat10 = null
+	var best_bonus: float = 0.0
+	for cat: Cat in get_cats():
+		var lucky: Cat10 = cat as Cat10
+		if lucky != null and lucky.get_coin_bonus(point) > best_bonus:
+			best = lucky
+			best_bonus = lucky.get_coin_bonus(point)
+	if best != null:
+		best.earn(worth * best_bonus)
 
 func _on_mouse_reached_cheese(mouse: Mouse) -> void:
 #	kill_count += 1

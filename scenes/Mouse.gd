@@ -27,6 +27,8 @@ var alive := true
 var worth: float = 1.0
 ## Young this mouse still carries. They are swallowed or reach the cheese with it, or run free when it is killed.
 var young_count: int = 0
+## Walking speed of its young once they run free, compared with its own.
+@export var young_speed_mult: float = 1.25
 ## The level this mouse runs on. `Map._add_mouse` sets it.
 var map_ref: Map = null
 enum State {READY, GRABBED, CHEESE, DEAD}
@@ -94,10 +96,10 @@ static func calculate_worth(hp: float) -> float:
 func get_young_worth() -> float:
 	return young_count * calculate_worth(YOUNG_HEALTH)
 
-## Hands over every young mouse still carried, leaving this mouse without any.
-func take_young() -> int:
-	var taken: int = young_count
-	young_count = 0
+## Hands over up to `count` of the young still carried and returns how many that were.
+func take_young(count: int) -> int:
+	var taken: int = mini(count, young_count)
+	young_count -= taken
 	_sync_young_visual()
 	return taken
 
@@ -110,6 +112,11 @@ func place_at(distance: float) -> void:
 	t = maxf(distance, 0.0)
 	progress = t
 	el_tail_follow.progress = progress - 50.0
+
+## Throws this mouse `distance` pixels back along the road, unless it is underground.
+func push_back(distance: float) -> void:
+	if !is_burrowed():
+		place_at(t - distance)
 
 func show_target_index(should_show: bool, index: String = '') -> void:
 #	if !Global.DEBUG: return
@@ -201,6 +208,10 @@ func is_airborne() -> bool:
 ## Returns true while this mouse can step on something lying on the road.
 func is_on_ground() -> bool:
 	return alive and is_ready() and !is_burrowed() and !is_airborne()
+
+## Returns false for mice too big for a Fat Cat, who bites those instead.
+func can_be_swallowed() -> bool:
+	return true
 
 ## Returns true while movement is paused by a brief stun.
 func is_stunned() -> bool:
@@ -336,7 +347,11 @@ func _pre_hit(bullet: Node2D, _was_burrowed: bool) -> void:
 
 ## Computes effective damage from a hit without mutating the projectile.
 func _compute_incoming_damage(bullet: Node2D, _was_burrowed: bool) -> float:
-	return float(bullet.get("damage")) * damage_multiplier
+	return _get_hit_damage(bullet) * damage_multiplier
+
+## Damage of a Bullet, or of a Cat hitting with its own teeth and any Diva bonus.
+func _get_hit_damage(bullet: Node2D) -> float:
+	return (bullet as Cat).get_damage() if bullet is Cat else float(bullet.get("damage"))
 
 ## Takes a hit from a Bullet or a Cat slap; both expose a `damage` value.
 ## Any positive incoming damage first removes a single pangolin armor scale before affecting health.
@@ -368,13 +383,16 @@ func on_hit(bullet: Node2D) -> void:
 		death_tween.tween_property($Sprite2D, "position", $Sprite2D.position + vel, 0.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 		await $AnimationPlayer.animation_finished
 		end()
-	# if hit didn't kill me, just play get hit anim
 	else:
 		update_scale()
-		$AnimationPlayer.play("gethit")
-		await $AnimationPlayer.animation_finished
-		if alive and is_ready():
-			start_walking()
+		_on_hurt()
+
+## Staggers for a moment after a hit that did not kill.
+func _on_hurt() -> void:
+	$AnimationPlayer.play("gethit")
+	await $AnimationPlayer.animation_finished
+	if alive and is_ready():
+		start_walking()
 
 func on_get_grabbed(_cat: Node2D) -> void:
 #	print('%s grabbed by %s' % [name, cat.name])

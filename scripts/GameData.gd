@@ -57,6 +57,12 @@ var cat_data: Dictionary = {
 		'full_name': 'cat9',
 		'description': 'cat9_description',
 		'cost': 16
+	},
+	"Cat10": {
+		'id': 9,
+		'full_name': 'cat10',
+		'description': 'cat10_description',
+		'cost': 25
 	}
 }
 var cat_scenes: Array[PackedScene] = [
@@ -68,18 +74,21 @@ var cat_scenes: Array[PackedScene] = [
 	preload("res://scenes/cats/Cat06.tscn"),
 	preload("res://scenes/cats/Cat07.tscn"),
 	preload("res://scenes/cats/Cat08.tscn"),
-	preload("res://scenes/cats/Cat09.tscn")
+	preload("res://scenes/cats/Cat09.tscn"),
+	preload("res://scenes/cats/Cat10.tscn")
 	]
 var mouse_scenes: Dictionary = {
 	"regular": preload("res://scenes/Mouse.tscn"),
 	"burrow": preload("res://scenes/MouseBurrow.tscn"),
 	"kangaroo": preload("res://scenes/MouseKangaroo.tscn"),
 	"mother": preload("res://scenes/MouseMother.tscn"),
-	"prankster": preload("res://scenes/MousePrankster.tscn")
+	"prankster": preload("res://scenes/MousePrankster.tscn"),
+	"king": preload("res://scenes/MouseKing.tscn")
 }
 ## How many young each mouse type carries, unless a wave sets its own `young` value.
 var mouse_young: Dictionary = {
-	"mother": 5
+	"mother": 5,
+	"king": 24
 }
 
 

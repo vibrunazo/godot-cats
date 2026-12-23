@@ -53,6 +53,23 @@ action_spring,Stiff Spring,Mola Dura
 action_spring_desc,"Increases trap damage by {0}","Aumenta o dano da ratoeira em {0}"
 action_bait,Cheese Bait,Isca de Queijo
 action_bait_desc,"Each snap also hits mice within {0}cm of the trap","Cada ratoeira também acerta os ratos a até {0}cm dela"
+cat10,Lucky cat,Gato da sorte
+cat10_description,"Does not attack. Mice that die inside the circle pay extra coins. Gives back fewer coins than other cats when deleted.","Não ataca. Ratos que morrem dentro do círculo pagam moedas extras. Ao ser removido, devolve menos moedas que os outros gatos."
+cat_stats_lucky,"[color=#ee1]Bonus coins[/color] +%s%%
+[color=#ee1]Income[/color] $%s every %ss
+[color=#ee1]Earned so far[/color] $%s
+[color=#ee1]Range[/color] %sm","[color=#ee1]Moedas extras[/color] +%s%%
+[color=#ee1]Renda[/color] $%s a cada %ss
+[color=#ee1]Ganhou até agora[/color] $%s
+[color=#ee1]Alcance[/color] %sm"
+action_bell,Bigger Bell,Sino Maior
+action_bell_desc,"Increases range by {0}cm","Aumenta o alcance em {0}cm"
+action_gold,Gold Coin,Moeda de Ouro
+action_gold_desc,"Mice pay {0}% more coins on top","Os ratos pagam mais {0}% de moedas"
+action_piggy,Piggy Bank,Cofrinho
+action_piggy_desc,"Earns ${0} more every 5 seconds","Ganha mais ${0} a cada 5 segundos"
+action_savings,Savings,Poupança
+action_savings_desc,"Earns ${0} more every 5 seconds","Ganha mais ${0} a cada 5 segundos"
 action_caliber,Heavy Caliber,Calibre Pesado
 action_caliber_desc,"Increases damage by {0} and range by {1}cm","Aumenta o dano em {0} e o alcance em {1}cm"
 action_magnum,Magnum Round,Munição Magnum

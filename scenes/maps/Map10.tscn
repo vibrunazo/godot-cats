@@ -1,0 +1,215 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://bbsagqwxhh84p" path="res://scenes/maps/Map.tscn" id="1_map"]
+
+[sub_resource type="Curve2D" id="Curve2D_map10"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 64, 640, 0, 0, 0, 0, 64, 160, 0, 0, 0, 0, 96, 128, 0, 0, 0, 0, 288, 128, 0, 0, 0, 0, 320, 160, 0, 0, 0, 0, 320, 480, 0, 0, 0, 0, 352, 512, 0, 0, 0, 0, 544, 512, 0, 0, 0, 0, 576, 480, 0, 0, 0, 0, 576, 160, 0, 0, 0, 0, 608, 128, 0, 0, 0, 0, 1056, 128, 0, 0, 0, 0, 1088, 160, 0, 0, 0, 0, 1088, 352, 0, 0, 0, 0, 1056, 384, 0, 0, 0, 0, 864, 384, 0, 0, 0, 0, 832, 416, 0, 0, 0, 0, 832, 608, 0, 0, 0, 0, 864, 640, 0, 0, 0, 0, 1216, 640)
+}
+point_count = 20
+
+[node name="Map" instance=ExtResource("1_map")]
+next_map = "MainScene"
+coins = 80.0
+life = 30.0
+available_cats = Array[String](["Cat1", "Cat2", "Cat3", "Cat7", "Cat9", "Cat5", "Cat4", "Cat8", "Cat6", "Cat10"])
+wave_list = [{
+"cooldown": 0.9,
+"size_max": 95,
+"size_min": 65,
+"spawns": 14,
+"start": 4
+}, {
+"cooldown": 0.65,
+"size_max": 105,
+"size_min": 70,
+"spawns": 18,
+"start": 30
+}, {
+"cooldown": 0.12,
+"size_max": 2,
+"size_min": 2,
+"spawns": 20,
+"start": 56
+}, {
+"cooldown": 0.8,
+"size_max": 110,
+"size_min": 75,
+"spawns": 16,
+"start": 60
+}, {
+"cooldown": 3.5,
+"size_max": 300,
+"size_min": 240,
+"spawns": 3,
+"start": 82
+}, {
+"cooldown": 0.8,
+"size_max": 125,
+"size_min": 90,
+"spawns": 14,
+"start": 100
+}, {
+"cooldown": 1.1,
+"size_max": 110,
+"size_min": 80,
+"spawns": 6,
+"start": 110,
+"type": "kangaroo"
+}, {
+"cooldown": 1.6,
+"size_max": 150,
+"size_min": 110,
+"spawns": 6,
+"start": 124,
+"type": "burrow"
+}, {
+"cooldown": 2,
+"size_max": 150,
+"size_min": 110,
+"spawns": 5,
+"start": 130,
+"type": "prankster"
+}, {
+"cooldown": 2.2,
+"size_max": 215,
+"size_min": 170,
+"spawns": 5,
+"start": 146,
+"type": "mother"
+}, {
+"cooldown": 2.2,
+"size_max": 560,
+"size_min": 420,
+"spawns": 6,
+"start": 152
+}, {
+"armor": 4,
+"cooldown": 0.5,
+"size_max": 150,
+"size_min": 110,
+"spawns": 26,
+"start": 172
+}, {
+"armor": 1,
+"cooldown": 0.7,
+"size_max": 145,
+"size_min": 105,
+"spawns": 12,
+"start": 178,
+"type": "kangaroo"
+}, {
+"armor": 1,
+"cooldown": 1.2,
+"size_max": 220,
+"size_min": 165,
+"spawns": 9,
+"start": 200,
+"type": "burrow"
+}, {
+"armor": 3,
+"cooldown": 1.4,
+"size_max": 180,
+"size_min": 135,
+"spawns": 7,
+"start": 204,
+"type": "prankster"
+}, {
+"cooldown": 1.8,
+"size_max": 960,
+"size_min": 770,
+"spawns": 8,
+"start": 210
+}, {
+"armor": 4,
+"cooldown": 1.6,
+"size_max": 290,
+"size_min": 230,
+"spawns": 8,
+"start": 232,
+"type": "mother"
+}, {
+"cooldown": 0.08,
+"size_max": 2,
+"size_min": 2,
+"spawns": 30,
+"start": 236
+}, {
+"armor": 6,
+"cooldown": 0.45,
+"size_max": 195,
+"size_min": 135,
+"spawns": 30,
+"start": 240
+}, {
+"armor": 5,
+"cooldown": 1.8,
+"size_max": 2100,
+"size_min": 1650,
+"spawns": 8,
+"start": 260
+}, {
+"armor": 6,
+"cooldown": 1,
+"size_max": 5000,
+"size_min": 5000,
+"spawns": 1,
+"start": 266,
+"type": "king"
+}, {
+"armor": 3,
+"cooldown": 0.6,
+"size_max": 180,
+"size_min": 130,
+"spawns": 20,
+"start": 274,
+"type": "kangaroo"
+}, {
+"armor": 6,
+"cooldown": 0.6,
+"size_max": 195,
+"size_min": 140,
+"spawns": 20,
+"start": 290
+}, {
+"armor": 4,
+"cooldown": 1.3,
+"size_max": 195,
+"size_min": 150,
+"spawns": 8,
+"start": 304,
+"type": "prankster"
+}, {
+"armor": 3,
+"cooldown": 1,
+"size_max": 260,
+"size_min": 200,
+"spawns": 12,
+"start": 316,
+"type": "burrow"
+}, {
+"armor": 8,
+"cooldown": 0.5,
+"size_max": 195,
+"size_min": 140,
+"spawns": 24,
+"start": 330
+}, {
+"armor": 5,
+"cooldown": 1.8,
+"size_max": 310,
+"size_min": 250,
+"spawns": 6,
+"start": 344,
+"type": "mother"
+}]
+
+[node name="TileRoad" parent="."]
+layer_0/tile_data = PackedInt32Array(327681, 131072, 5, 262145, 0, 3, 196609, 0, 3, 131073, 0, 3, 65537, 65536, 2, 65538, 0, 2, 65539, 131072, 2, 131075, 0, 3, 196611, 0, 3, 262147, 65536, 3, 262148, 0, 2, 262149, 131072, 3, 196613, 0, 3, 131077, 0, 3, 65541, 65536, 2, 65542, 0, 2, 65543, 0, 2, 65544, 0, 2, 65545, 131072, 2, 131081, 0, 3, 196617, 131072, 3, 196616, 0, 2, 196615, 65536, 2, 262151, 0, 3, 327687, 65536, 3, 327688, 0, 2, 327689, 0, 2, 327690, 65536, 4)
+
+[node name="Path2D" parent="."]
+curve = SubResource("Curve2D_map10")
+
+[node name="Cheese" parent="."]
+position = Vector2(1344, 704)

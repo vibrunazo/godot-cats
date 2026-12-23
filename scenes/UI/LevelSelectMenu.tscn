@@ -168,7 +168,7 @@ mouse_filter = 1
 size_flags_horizontal = 4
 text = "Level 09"
 
-[node name="ToolButton10" type="Button" parent="VBox/ScrollContainer/VBoxContainer" groups=["level"]]
+[node name="Map10" type="Button" parent="VBox/ScrollContainer/VBoxContainer" groups=["level"]]
 flat = true
 layout_mode = 2
 offset_left = 107.0
@@ -177,8 +177,7 @@ offset_right = 280.0
 offset_bottom = 720.0
 mouse_filter = 1
 size_flags_horizontal = 4
-disabled = true
-text = "Level 02"
+text = "Level 10"
 
 [node name="ToolButton11" type="Button" parent="VBox/ScrollContainer/VBoxContainer" groups=["level"]]
 flat = true

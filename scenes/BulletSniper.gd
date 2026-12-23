@@ -56,11 +56,8 @@ func hit_target() -> void:
 	if is_instance_valid(target) and target.alive and target.is_ready() and target.can_be_hit_by(self):
 		if stun_duration > 0.0:
 			target.apply_stun(stun_duration)
-		if knockback_distance > 0.0 and !target.is_burrowed():
-			target.t = maxf(0.0, target.t - knockback_distance)
-			target.progress = target.t
-			if is_instance_valid(target.el_tail_follow):
-				target.el_tail_follow.progress = maxf(0.0, target.progress - 50.0)
+		if knockback_distance > 0.0:
+			target.push_back(knockback_distance)
 	if el_tracer != null:
 		el_tracer.visible = false
 	await super.hit_target()
