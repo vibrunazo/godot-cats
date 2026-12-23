@@ -12,8 +12,8 @@
 [ext_resource type="Texture2D" path="res://assets/dmg.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/range.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/radial.png" id="12"]
-[ext_resource type="AudioStream" path="res://assets/audio/meow01.wav" id="13"]
-[ext_resource type="AudioStream" path="res://assets/audio/Kick.wav" id="14"]
+[ext_resource type="AudioStream" path="res://assets/audio/hello_sniper.wav" id="13"]
+[ext_resource type="AudioStream" path="res://assets/audio/rifle_shot.wav" id="14"]
 [ext_resource type="Script" path="res://scenes/Action.gd" id="15"]
 
 [sub_resource type="CircleShape2D" id="1"]
@@ -22,7 +22,7 @@ radius = 680.0
 
 [sub_resource type="AudioStreamRandomizer" id="2"]
 resource_local_to_scene = true
-random_pitch = 1.15
+random_pitch = 1.06
 streams_count = 1
 stream_0/stream = ExtResource("13")
 
@@ -204,12 +204,12 @@ cost = 16
 
 [node name="AudioShoot" parent="." index="8"]
 stream = ExtResource("14")
-volume_db = -4.0
-pitch_scale = 1.65
+pitch_scale = 1.0
+volume_db = -5.0
 
 [node name="AudioSpawn" parent="." index="9"]
 stream = SubResource("2")
-pitch_scale = 1.05
+volume_db = -10.0
 
 [node name="Up1" parent="Actions" index="1"]
 action_name = "action_caliber"

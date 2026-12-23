@@ -186,9 +186,8 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
   `MainScene`), and one of the disabled placeholder buttons in `LevelSelectMenu.tscn`.
 - **Art:** start from an existing Affinity design and reuse its effects. See "Art: the Affinity workflow" in `AGENTS.md`;
   `tools/affinity/cat07_ninja.js` shows the shortest route, which is to recolor Cat01 and draw the costume on top.
-- **Sound:** Smooth Generator, with short clips to pick by ear. The sounds of rounds 2 to 4 are first
-  picks and wait for a polish pass (jobs in `tools/sfx/`). For the traps only the first take of `handy.json` was made,
-  layered with the cucumber thud.
+- **Sound:** a prompt in `tools/sfx/`, a recipe in `build_sfx.py` and a loudness that fits its neighbors. See "Sound
+  effects" in `AGENTS.md`. Sounds of all four rounds had a polish pass on 2026-12-22, by numbers and not yet by ear.
 
 ## Later: Nurse mouse, once active abilities exist
 

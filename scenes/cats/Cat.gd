@@ -337,6 +337,7 @@ func update_aggro_labels() -> void:
 # delete action has been confirmed
 func on_delete_confirm() -> void:
 	map_ref.add_coins(get_delete_coins())
+	map_ref.get_node("AudioSell").play()
 	map_ref.remove_cat_at_cell(cell_pos)
 	queue_free()
 	state = State.DELETED
@@ -391,6 +392,7 @@ func on_action_confirm(action: Action, button: CircleButton) -> void:
 	if map_ref.coins < cost || cost < 0:
 		return
 	map_ref.add_coins(-cost)
+	map_ref.get_node("AudioUpgrade").play()
 	add_worth(cost)
 	var children: Array[Node] = action.get_children()
 	print('children of %s are: %s' % [action, children])
@@ -623,7 +625,7 @@ func grab_target() -> void:
 		$AudioGrass.play()
 		return
 	if !locked_target.can_be_swallowed():
-		$AudioCrunch.play()
+		$AudioBite.play()
 		map_ref.shake_for_hit(get_damage())
 		hit_target()
 		return

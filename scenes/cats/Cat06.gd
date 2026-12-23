@@ -108,9 +108,9 @@ func attack() -> void:
 	super.attack()
 
 
-## Plays a crisp, high-pitched rifle crack instead of the default soft toy throw whoosh.
+## Plays a rifle shot, steadier in pitch than the default toy throw whoosh.
 func play_whoosh() -> void:
-	$AudioShoot.pitch_scale = randf_range(1.55, 1.75)
+	$AudioShoot.pitch_scale = randf_range(0.95, 1.07)
 	$AudioShoot.play()
 
 

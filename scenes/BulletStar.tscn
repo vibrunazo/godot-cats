@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" path="res://scenes/Bullet.tscn" id="1"]
 [ext_resource type="Texture2D" path="res://assets/ninja_star.png" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/blast/BlastSpark.tscn" id="4"]
-[ext_resource type="AudioStream" path="res://assets/audio/detective_impact_03.wav" id="5"]
+[ext_resource type="AudioStream" path="res://assets/audio/star_hit.wav" id="5"]
 
 [node name="BulletStar" instance=ExtResource("1")]
 speed = 620
@@ -24,5 +24,5 @@ scale = Vector2(0.68, 0.68)
 
 [node name="AudioHit" parent="." index="2"]
 stream = ExtResource("5")
-volume_db = -8.0
-pitch_scale = 1.9
+pitch_scale = 1.1
+volume_db = -1.0

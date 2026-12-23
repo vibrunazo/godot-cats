@@ -16,7 +16,11 @@ signal armor_depleted
 
 const SCALE_TEX_PRIMARY: Texture2D = preload("res://assets/pangolin_scale.png")
 const SCALE_TEX_ALT: Texture2D = preload("res://assets/pangolin_scale_alt.png")
-const SCALE_BREAK_SFX: AudioStream = preload("res://assets/audio/crunch.1.ogg")
+const SCALE_BREAK_SFX: Array[AudioStream] = [
+	preload("res://assets/audio/scale_break_1.wav"),
+	preload("res://assets/audio/scale_break_2.wav"),
+	preload("res://assets/audio/scale_break_3.wav"),
+]
 const MAX_VISIBLE_SCALES: int = 15
 
 ## Elliptical back area (length x width in parent sprite pixels) covered by shingled scales.
@@ -46,8 +50,8 @@ func _ensure_nodes() -> void:
 	if _audio_break == null:
 		_audio_break = AudioStreamPlayer.new()
 		_audio_break.name = "AudioScaleBreak"
-		_audio_break.stream = SCALE_BREAK_SFX
-		_audio_break.volume_db = -5.0
+		_audio_break.max_polyphony = 2
+		_audio_break.volume_db = -4.0
 		_audio_break.bus = &"sfx"
 		add_child(_audio_break)
 
@@ -234,8 +238,9 @@ func _rebuild_visuals() -> void:
 func _play_break_sfx() -> void:
 	if _audio_break == null or !is_inside_tree():
 		return
-	_audio_break.pitch_scale = randf_range(1.45, 1.75)
-	_audio_break.play()
+	_audio_break.stream = SCALE_BREAK_SFX.pick_random()
+	_audio_break.pitch_scale = randf_range(0.9, 1.15)
+	Sfx.play_in_crowd(_audio_break, &"scale_break")
 
 
 func _flash_armor() -> void:

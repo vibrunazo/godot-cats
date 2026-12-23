@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/dmg.png" id="9"]
 [ext_resource type="Texture2D" path="res://assets/clue_glint.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/selection_circle.png" id="11"]
-[ext_resource type="AudioStream" path="res://assets/audio/meow01.wav" id="12"]
+[ext_resource type="AudioStream" path="res://assets/audio/hello_detective.wav" id="12"]
 [ext_resource type="Script" path="res://scenes/Action.gd" id="13"]
 
 [sub_resource type="CircleShape2D" id="1"]
@@ -20,7 +20,7 @@ radius = 280.0
 
 [sub_resource type="AudioStreamRandomizer" id="2"]
 resource_local_to_scene = true
-random_pitch = 1.15
+random_pitch = 1.06
 streams_count = 1
 stream_0/stream = ExtResource("12")
 
@@ -79,7 +79,7 @@ cost = 14
 
 [node name="AudioSpawn" parent="." index="9"]
 stream = SubResource("2")
-pitch_scale = 0.85
+volume_db = -10.0
 
 [node name="Up1" parent="Actions" index="1"]
 action_name = "action_lens"

@@ -82,6 +82,7 @@ person does better. A few levels at a time finish in about a minute.
 - `check_log.py` — headless error/warning gate (filters engine-shutdown
   audio noise by default; `--strict-noise` disables the filter).
 - `playtest_combat.gd`, `playtest_upgrades.gd` — gameplay regression harnesses.
+- `playtest_sounds.gd` — moments that need a sound start one, and crowds start only a few.
 - `playtest_teacup.gd` — teacup cat fights in Map01; checks it uses its own attack
   animation and releases one cup per attack. Add `--write-movie captures/new/x.avi
   --fixed-fps 30` to record it (Godot's movie writer may crash on exit after saving;

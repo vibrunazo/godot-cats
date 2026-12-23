@@ -63,6 +63,8 @@ func pick_victim() -> Cat:
 func throw_cucumber(cat: Cat) -> void:
 	_throw_timer = throw_period
 	el_carried.visible = false
+	$AudioGiggle.pitch_scale = randf_range(0.92, 1.12)
+	Sfx.play_in_crowd($AudioGiggle, &"giggle")
 	var cucumber: Cucumber = CUCUMBER_SCENE.instantiate() as Cucumber
 	map_ref.get_node("Actors").add_child(cucumber)
 	cucumber.fly(el_carried.global_position, cat, fright_time, wary_time)

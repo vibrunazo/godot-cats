@@ -64,6 +64,7 @@ func reveal(duration: float = 5.5, permanent: bool = false) -> bool:
 		apply_stun(0.35)
 		_reveal_flash_timer = 1.0
 		el_dirt_burst.restart()
+		_play_dig(1.0)
 		el_body.scale = Vector2(0.55, 0.55)
 		var pop_tween: Tween = create_tween()
 		pop_tween.tween_property(el_body, "scale", Vector2(1.2, 1.2), 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -81,7 +82,14 @@ func _reburrow() -> void:
 	_reveal_flash_timer = 0.0
 	_sync_burrow_visuals()
 	el_dirt_burst.restart()
+	_play_dig(0.75)
 	emit_signal("burrowed_changed", true)
+
+
+## Dirt flies as he comes out, and with a lower `pitch` as he digs back in.
+func _play_dig(pitch: float) -> void:
+	$AudioDig.pitch_scale = pitch * randf_range(0.92, 1.1)
+	Sfx.play_in_crowd($AudioDig, &"dig")
 
 
 func _sync_burrow_visuals() -> void:

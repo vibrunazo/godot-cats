@@ -93,3 +93,12 @@ The look of the game comes from Affinity designs: flat fills shaded by the same 
 
 - **Sizes**: cat parts are 128x128 and share one document, so body, head and tail line up when exported separately. Hands are 32x32. A mouse body is the 89x60 area at (36, 34) of a 128x128 document, which the `// crop:` line of its script cuts out. The mouse itself only fills about x 51 to 111 and y 50 to 78 of it, with the ears near x 92 and the eyes near x 101, so costumes fit best inside that outline.
 - **Checking**: a sheet with the new sprite beside its neighbors on a grass color shows style differences quickly, and a gameplay capture shows whether it still reads at game size.
+
+
+## 6. Sound effects
+- **Where things live**: finished files are in `assets/audio/`. `tools/sfx/` holds the raw takes, the prompts that made them (`*.json`, for the Smooth Generator) and `build_sfx.py`, which trims, cleans and layers takes into the finished files. Changing a recipe there and running it again tends to work better than editing a finished file.
+- **Checking**: `python tools/sfx/check_mix.py` lists every sound as loud as its scene plays it, and flags late, harsh or clipping ones. It helps to run it after adding a sound, since the numbers show problems that are hard to notice without listening.
+- **Loudness**: the original sounds set the scale. On the tool's `loud` column, hits sit around -19 to -25, meows at -18, a mouse dying at -13. Frequent sounds work better quieter (armor scales -24, ninja stars -26), and rare important ones louder (stolen cheese -15, the Rat King -13).
+- **Crowds**: `Sfx.play_in_crowd()` lets only a few sounds of one kind start together, for anything that can happen to thirty mice at once. A limiter on the Master bus catches the rest.
+- **Files from the Godot 3 version** (meows, punches, magic, glass, grass, whoosh) were picked by the user, so new sounds are fitted around them.
+- `playtest_sounds.gd` checks that the moments a player needs to notice start their sound.

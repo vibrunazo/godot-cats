@@ -31,6 +31,11 @@
 [ext_resource type="Texture2D" path="res://assets/cat08.png" id="30"]
 [ext_resource type="Texture2D" path="res://assets/cat09.png" id="31"]
 [ext_resource type="Texture2D" path="res://assets/cat10.png" id="32"]
+[ext_resource type="AudioStream" path="res://assets/audio/upgrade_buy.wav" id="snd_upgrade_buy"]
+[ext_resource type="AudioStream" path="res://assets/audio/cat_sell.wav" id="snd_cat_sell"]
+[ext_resource type="AudioStream" path="res://assets/audio/cheese_stolen.wav" id="snd_cheese_stolen"]
+[ext_resource type="AudioStream" path="res://assets/audio/pups_squeak.wav" id="snd_pups_squeak"]
+[ext_resource type="AudioStream" path="res://assets/audio/king_fall.wav" id="snd_king_fall"]
 
 [sub_resource type="Shortcut" id="Shortcut_pause"]
 events = [Object(InputEventAction,"resource_local_to_scene":false,"resource_name":"","device":0,"action":"pause","pressed":false,"pressed_script":false,"script":null)]
@@ -1299,6 +1304,35 @@ anchors_preset = 15
 process_mode = 3
 stream = ExtResource("19")
 bus = &"music"
+
+[node name="AudioUpgrade" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_upgrade_buy")
+max_polyphony = 2
+bus = &"sfx"
+volume_db = -8.0
+
+[node name="AudioSell" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_cat_sell")
+max_polyphony = 2
+bus = &"sfx"
+volume_db = -9.0
+
+[node name="AudioStolen" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_cheese_stolen")
+max_polyphony = 3
+bus = &"sfx"
+volume_db = -4.0
+
+[node name="AudioYoung" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_pups_squeak")
+max_polyphony = 2
+bus = &"sfx"
+volume_db = -11.0
+
+[node name="AudioKingFall" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_king_fall")
+bus = &"sfx"
+volume_db = -2.0
 
 [node name="Camera3D" type="Camera2D" parent="." unique_id=438328278]
 anchor_mode = 0

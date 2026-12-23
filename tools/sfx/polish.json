@@ -1,0 +1,21 @@
+{
+  "args": {
+    "steps": 100,
+    "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb"
+  },
+  "jobs": [
+    {"name": "scale_break", "samples": 4, "duration": 1.0, "seed": 84001, "prompt": "small hard shell plate snapping off, one crisp dry crack with a light chip falling, close, dry, very short game sound effect"},
+    {"name": "mouse_munch", "samples": 3, "duration": 1.2, "seed": 84101, "prompt": "cartoon mouse nibbling cheese very fast, quick tiny bites, close, dry, funny short game sound effect"},
+    {"name": "prankster_giggle", "samples": 4, "duration": 1.2, "seed": 84201, "prompt": "tiny mischievous cartoon mouse giggling, high squeaky chuckle, cute, close, dry, short game sound effect"},
+    {"name": "star_hit", "samples": 3, "duration": 1.0, "seed": 84301, "prompt": "small metal throwing star sticking into wood, one short soft metallic thunk, close, dry, very short game sound effect"},
+    {"name": "king_bite", "samples": 3, "duration": 1.0, "seed": 84401, "prompt": "one big cartoon chomp, heavy crunchy bite, close, dry, short game sound effect"},
+    {"name": "king_fall", "samples": 3, "duration": 2.5, "seed": 84501, "prompt": "huge heavy body falling to the ground with a deep thud, then a small metal crown rattling and spinning on the floor, cartoon, dry, game sound effect"},
+    {"name": "rifle_shot", "samples": 3, "duration": 1.0, "seed": 84601, "prompt": "single punchy silenced sniper rifle shot, tight short crack with a low thump, close, dry, no echo, game sound effect"},
+    {"name": "dig_out", "samples": 3, "duration": 1.2, "seed": 84701, "prompt": "small animal bursting out of loose soil, quick dirt burst with falling crumbs, close, dry, short game sound effect"},
+    {"name": "pups_squeak", "samples": 3, "duration": 1.2, "seed": 84801, "prompt": "several baby mice squeaking excitedly at the same time, tiny cute squeaks, close, dry, short game sound effect"},
+    {"name": "star_throw", "samples": 2, "duration": 1.0, "seed": 84901, "prompt": "quick light blade swish through the air, soft metallic ring at the start, close, dry, very short game sound effect"},
+    {"name": "rifle_bolt", "samples": 2, "duration": 1.0, "seed": 85001, "prompt": "rifle bolt action, two quick metal clicks, close, dry, short game sound effect"},
+    {"name": "hammer_tap", "samples": 2, "duration": 1.0, "seed": 85101, "prompt": "small hammer tapping a nail into wood, two quick light taps, close, dry, short game sound effect"},
+    {"name": "page_flip", "samples": 2, "duration": 1.0, "seed": 85201, "prompt": "flipping one page of a small paper notebook, crisp quick rustle, close, dry, short game sound effect"}
+  ]
+}

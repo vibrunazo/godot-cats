@@ -373,7 +373,7 @@ func on_hit(bullet: Node2D) -> void:
 		state = State.DEAD
 		clear_entangle()
 		emit_signal("killed")
-		$AudioDie.play()
+		Sfx.play_in_crowd($AudioDie, &"mouse_die")
 		$AnimationPlayer.play("dying")
 		var vel: Vector2 = Vector2(1, 0).rotated(bullet.rotation - rotation)
 		vel = vel.normalized()

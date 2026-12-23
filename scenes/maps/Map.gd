@@ -585,7 +585,10 @@ func _add_mouse(mouse: Mouse) -> void:
 ## Lets up to `count` young of `parent` loose around it, no further than `trail` pixels behind.
 ## `ini_waves` already counted them.
 func release_young(parent: Mouse, count: int, trail: float = YOUNG_TRAIL) -> void:
-	for i: int in range(parent.take_young(count)):
+	var released: int = parent.take_young(count)
+	if released > 0:
+		Sfx.play_in_crowd($AudioYoung, &"young")
+	for i: int in range(released):
 		var pup: Mouse = mouse_scene.instantiate() as Mouse
 		pup.max_health = Mouse.YOUNG_HEALTH
 		pup.speed = parent.speed * parent.young_speed_mult
@@ -613,6 +616,8 @@ func _on_SpawnTimer_timeout() -> void:
 func _on_mouse_killed(mouse: Mouse) -> void:
 	var worth: float = mouse.worth
 	kill_count += 1
+	if mouse is MouseKing:
+		$AudioKingFall.play()
 	if mouse.is_grabbed():
 		# swallowed whole, with any young still on its back
 		kill_count += mouse.young_count
@@ -640,6 +645,7 @@ func _pay_lucky_bonus(worth: float, point: Vector2) -> void:
 func _on_mouse_reached_cheese(mouse: Mouse) -> void:
 #	kill_count += 1
 	stolen_count += 1 + mouse.young_count
+	Sfx.play_in_crowd($AudioStolen, &"stolen")
 	add_life(-(mouse.worth + mouse.get_young_worth()))
 	update_UI_mousebar()
 

@@ -14,5 +14,5 @@ texture = ExtResource("2")
 
 [node name="AudioLand" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3")
-volume_db = -4.0
 bus = "sfx"
+volume_db = -4.0

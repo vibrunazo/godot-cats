@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/Mouse.tscn" id="1"]
 [ext_resource type="Script" path="res://scenes/MousePrankster.gd" id="2"]
 [ext_resource type="Texture2D" path="res://assets/mouse05_body.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/cucumber.png" id="4"]
+[ext_resource type="AudioStream" path="res://assets/audio/prankster_giggle.wav" id="snd_prankster_giggle"]
 
 [node name="MousePrankster" instance=ExtResource("1")]
 script = ExtResource("2")
@@ -21,3 +22,8 @@ position = Vector2(16, 0)
 rotation = 1.5708
 scale = Vector2(0.62, 0.62)
 texture = ExtResource("4")
+
+[node name="AudioGiggle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("snd_prankster_giggle")
+bus = &"sfx"
+volume_db = -6.0

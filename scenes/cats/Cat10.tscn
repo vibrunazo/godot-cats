@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/cat10_paw.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/piggy_bank.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/coin_gold.png" id="10"]
-[ext_resource type="AudioStream" path="res://assets/audio/meow01.wav" id="11"]
+[ext_resource type="AudioStream" path="res://assets/audio/hello_lucky.wav" id="11"]
 [ext_resource type="Script" path="res://scenes/Action.gd" id="12"]
 [ext_resource type="Texture2D" path="res://assets/coin_stack.png" id="13"]
 [ext_resource type="AudioStream" path="res://assets/audio/coin_bonus.wav" id="14"]
@@ -21,7 +21,7 @@ radius = 200.0
 
 [sub_resource type="AudioStreamRandomizer" id="2"]
 resource_local_to_scene = true
-random_pitch = 1.2
+random_pitch = 1.06
 streams_count = 1
 stream_0/stream = ExtResource("11")
 
@@ -72,10 +72,11 @@ cost = 14
 
 [node name="AudioShoot" parent="." index="8"]
 stream = ExtResource("14")
+volume_db = -12.0
 
 [node name="AudioSpawn" parent="." index="9"]
 stream = SubResource("2")
-pitch_scale = 1.5
+volume_db = -10.0
 
 [node name="Up1" parent="Actions" index="1"]
 action_name = "action_bell"

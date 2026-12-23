@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/cats/Cat.tscn" id="1"]
 [ext_resource type="Script" path="res://scenes/cats/Cat07.gd" id="2"]
@@ -9,8 +9,9 @@
 [ext_resource type="Texture2D" path="res://assets/ninja_star.png" id="7"]
 [ext_resource type="Texture2D" path="res://assets/smoke01.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/dmg.png" id="10"]
-[ext_resource type="AudioStream" path="res://assets/audio/meow02.wav" id="11"]
+[ext_resource type="AudioStream" path="res://assets/audio/hello_ninja.wav" id="11"]
 [ext_resource type="Script" path="res://scenes/Action.gd" id="12"]
+[ext_resource type="AudioStream" path="res://assets/audio/star_throw.wav" id="snd_throw"]
 
 [sub_resource type="CircleShape2D" id="1"]
 resource_local_to_scene = true
@@ -18,7 +19,7 @@ radius = 240.0
 
 [sub_resource type="AudioStreamRandomizer" id="2"]
 resource_local_to_scene = true
-random_pitch = 1.2
+random_pitch = 1.06
 streams_count = 1
 stream_0/stream = ExtResource("11")
 
@@ -67,9 +68,13 @@ cost = 14
 [node name="Up2Button" parent="UIroot/UI/CatActions/HBoxContainer" index="1"]
 cost = 12
 
+[node name="AudioShoot" parent="." index="8"]
+stream = ExtResource("snd_throw")
+volume_db = -12.0
+
 [node name="AudioSpawn" parent="." index="9"]
 stream = SubResource("2")
-pitch_scale = 1.32
+volume_db = -11.0
 
 [node name="Up1" parent="Actions" index="1"]
 action_name = "action_star"

@@ -22,4 +22,4 @@ visible = false
 
 [node name="AudioHit" parent="." index="2"]
 stream = ExtResource( 3 )
-volume_db = 0.0
+volume_db = -3.0
