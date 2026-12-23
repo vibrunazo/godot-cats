@@ -73,10 +73,12 @@ func start_walking() -> void:
 		_reset_hop_visuals()
 		super.start_walking()
 		return
+	# a plain stop() rewinds the `gethit` animation to its red and squashed first frame, which hopping never changes back
+	el_anim.stop(true)
 	$Sprite2D.position = Vector2.ZERO
 	$Sprite2D.scale = Vector2.ONE
+	$Sprite2D.modulate = Color.WHITE
 	if el_anim.has_animation(HOP_ANIM_NAME):
-		el_anim.stop()
 		el_anim.assigned_animation = HOP_ANIM_NAME
 		el_anim.pause()
 

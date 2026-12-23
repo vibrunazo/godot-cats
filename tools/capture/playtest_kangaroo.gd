@@ -173,6 +173,28 @@ func _run() -> void:
 	roo_grab.end()
 	await _step_frames(4)
 
+	# Test C: A hurt mouse flashes and then looks like before, whichever animation it moves with.
+	var hurt: Dictionary = {}
+	for kind: String in root.get_node("GameData").mouse_scenes:
+		hurt[kind] = _spawn_test_mouse(map, kind, 300.0, 40.0, 300.0)
+		hurt[kind].reveal(20.0)
+	await create_timer(0.5).timeout
+	var bullet: Node2D = (load("res://scenes/Bullet.tscn") as PackedScene).instantiate() as Node2D
+	bullet.damage = 5.0
+	for kind: String in hurt:
+		hurt[kind].on_hit(bullet)
+	await _step_frames(2)
+	var flashed: Array = hurt.keys().filter(func(kind: String) -> bool: return hurt[kind].get_node("Sprite2D").modulate.g < 0.9)
+	await create_timer(0.6).timeout
+	for kind: String in hurt:
+		var sprite: Node2D = hurt[kind].get_node("Sprite2D")
+		_check(hurt[kind].alive and kind in flashed and sprite.modulate.is_equal_approx(Color.WHITE), "%s mouse flashes when hurt and gets its color back" % kind)
+		if kind == "kangaroo":
+			_check(sprite.scale.is_equal_approx(Vector2.ONE), "and the kangaroo mouse its shape")
+		hurt[kind].end()
+	bullet.free()
+	await _step_frames(4)
+
 	# 2. Visual showcase screenshot: 3 kangaroo mice (crouch, push-off tuck, full backward-stretch apex) + 1 regular mouse.
 	var show_reg: PathFollow2D = _spawn_test_mouse(map, "regular", 60.0, 0.0, 340.0)
 	var show_roo_ground: PathFollow2D = _spawn_test_mouse(map, "kangaroo", 50.0, 0.0, 480.0)
