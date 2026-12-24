@@ -1,14 +1,13 @@
 extends Node2D
 
 var selected: String = "Map01"
-@onready var el_mainmenu: PauseMenu = $"%MainMenu"
+@onready var el_mainmenu: MainMenu = $"%MainMenu"
 @onready var el_lang: OptionButton = $"%LangOption"
 enum State {START, LEVEL_SELECT}
 var state: int = State.START
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	$AnimBG.play("start", 0, 0.2)
 	Global.reset_volume()
 #	el_mainmenu.set_focus()
 	ini_lang_options()
@@ -54,7 +53,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func level_pressed(level_name: String) -> void:
 	selected = level_name
 
-func _on_ResumeButton_pressed() -> void:
+func _on_PlayButton_pressed() -> void:
 	$Anim.play("out")
 	state = State.LEVEL_SELECT
 	$CanvasLayer/LevelSelectMenu/VBox/ScrollContainer/VBoxContainer/Map01.grab_focus()
@@ -65,7 +64,12 @@ func _on_PlayLevelButton_pressed() -> void:
 func _on_LevelBackButton_pressed() -> void:
 	$Anim.play_backwards("out")
 	state = State.START
+	el_mainmenu.visible = true
 	el_mainmenu.set_focus()
+
+## Hides the title behind the level list, so its faded buttons can be neither clicked nor focused.
+func _on_Anim_animation_finished(_anim_name: StringName) -> void:
+	el_mainmenu.visible = state == State.START
 
 func reset_focus() -> void:
 	await get_tree().create_timer(0.3).timeout

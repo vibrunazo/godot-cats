@@ -47,12 +47,21 @@ func _run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	await create_timer(0.7).timeout
-	var resume: Button = scene.get_node("CanvasLayer/MainMenu/HBoxContainer/ResumeButton") as Button
-	assert(root.gui_get_focus_owner() == resume, "Main menu did not focus its play button")
+	var play: Button = scene.get_node("CanvasLayer/MainMenu/Buttons/PlayButton") as Button
+	assert(root.gui_get_focus_owner() == play, "Main menu did not focus its play button")
 	await _key(KEY_ENTER)
 	await create_timer(0.7).timeout
 	assert(scene.get("state") == 1, "Enter on the play button did not open level select")
 	print("PASS: Enter opens level select")
+	assert(not play.is_visible_in_tree(), "The title's buttons can still be clicked behind the level list")
+	var back: Button = scene.get_node("CanvasLayer/LevelSelectMenu/Margin/BackButton") as Button
+	await _click(back.get_global_rect().get_center())
+	await create_timer(0.7).timeout
+	assert(scene.get("state") == 0 and play.is_visible_in_tree(), "Back did not return to the title")
+	assert(root.gui_get_focus_owner() == play, "The title did not focus its play button again")
+	print("PASS: Back returns to the title")
+	await _key(KEY_ENTER)
+	await create_timer(0.7).timeout
 	var menu: Control = scene.get_node("CanvasLayer/LevelSelectMenu") as Control
 	var button: Button = menu.get_node("VBox/ScrollContainer/VBoxContainer/Map02") as Button
 	await _click(button.get_global_rect().get_center())

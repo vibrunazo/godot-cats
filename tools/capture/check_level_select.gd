@@ -11,7 +11,7 @@ func _run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	await create_timer(0.5).timeout
-	scene.call("_on_ResumeButton_pressed")
+	scene.call("_on_PlayButton_pressed")
 	await create_timer(1.0).timeout
 	var menu: Control = scene.get_node("CanvasLayer/LevelSelectMenu") as Control
 	var button: Button = menu.get_node("VBox/ScrollContainer/VBoxContainer/Map01") as Button

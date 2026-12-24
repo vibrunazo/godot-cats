@@ -52,8 +52,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - A showdown as in a fighting game (user, 2026-12-24): cats on the left and mice on the right, in menacing fight poses,
   with a proper logo. One big Play button continues where the player left off.
 - Painted like the box cover of an epic fantasy war game, for the contrast with the silly little game (see `story.md`).
-  Still needed for the final picture: a higher resolution than the 1344x756 candidates, extra width for long phones, and
-  a logo that fits the painting.
+  Done on 2026-12-24: the "Storm" picture, Play in the middle, Settings and Exit beside it.
+  Still to do: a logo that fits the painting, once the name is chosen.
 - Options: music and sound volume, language, upgrade confirmation, credits, reset progress.
 
 ### 4. Music

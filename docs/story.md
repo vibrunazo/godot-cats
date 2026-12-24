@@ -52,9 +52,9 @@ New jobs in new places are an easy way to add levels after the release.
 - **Title:** a showdown as in a fighting game, asked for by the user: cats on the left, mice on the right, in menacing
   fight poses against each other. (An office with a ringing phone was turned down.) It looks like the box cover of an
   epic fantasy war game, painted in full earnest: the joke is the contrast between grand concept art and a silly,
-  friendly little game (user, 2026-12-24). `docs/title_mockup.jpg` shows the current pick and `docs/title_takes.jpg` all
-  five candidates. They were made with Nano Banana 3 from the prompts in `tools/title_art/title.json` and the game's own
-  sprites; the first version, drawn in Affinity, was turned down. It is not in the game yet.
+  friendly little game (user, 2026-12-24). The user picked
+  "Storm" out of five candidates (`docs/title_takes.jpg`), and it is in the game: `docs/title_screen.jpg`. A first version
+  drawn in Affinity was turned down. How the picture was made is in `AGENTS.md`, under the art workflow.
 - **Level map:** the region with its ten places, and the agency's van driving from job to job.
 - **Winning:** the client's review and the new colleague. **Losing:** an angry one-star review with a tip in it.
 
