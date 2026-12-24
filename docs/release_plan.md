@@ -18,17 +18,30 @@ Suggested focus: hold new cats, mice and active abilities until these rounds are
   `Global.master_volume`; the buses for music, sfx and ui already exist.
 - **Android:** no `quit_on_go_back` setting, so by Godot's default the back button closes the game mid-battle (not
   tested on a device). The launcher icons in `export_presets.cfg` are empty and the splash is Godot's.
-- **Missing:** credits, tutorial, introductions of new mice.
+- **Missing:** a story, credits, tutorial, introductions of new mice. No text in the game says why cats guard cheese, who the
+  mice are or where any of it happens.
 
 ## Rounds
 
-The order matters: the map, win screen and options all depend on progress being saved.
+The order matters: the story decides what the map, title, music and store page show, and the map, win screen and options
+depend on progress being saved. Saving and unlocking levels do not depend on the story, so they can go ahead.
+
+### 0. Story, name and how it earns
+- The user pointed out on 2026-12-23 that screens like the title need this first: why do the cats fight these mice?
+- The premise has to explain what the game already has: cheese at the end of every road, coins from mice, a new cat with
+  a profession on each level, armored mice and a Rat King at the end.
+- Light telling fits a tower defense best: a short opening, a line or two when a cat joins, and an ending.
+- The final name comes from it. "Cats" is the project name and "Cats vs Mice" is on the title.
+- The game is meant to earn money (user, 2026-12-23). How is not decided, and it affects the menus, the level map, the
+  privacy policy and the store page. The repository is public and has no license file, which is worth a thought
+  before selling the game.
 
 ### 1. Progress and the level map
 - Levels unlock one by one, with up to three stars for the cheese saved. Progress and settings are saved.
-- The level list becomes one picture: a garden seen from above, drawn like the battles. A mouse trail runs through it with
-  ten stops, one per level. Each stop shows whether it is locked, its stars and the cat it unlocks. Tapping a stop
-  plays that level. This is a new screen, not something that exists already.
+- The level list becomes one picture of the place the story happens in, seen from above and drawn like the battles. A
+  mouse trail runs through it with ten stops, one per level. Each stop shows whether it is locked, its stars and the cat
+  it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already. A garden was
+  the first idea, from before the story had a place in the plan.
 - A picture of the map goes to the user for approval before the screen is built.
 - The back button pauses a battle and goes back a step in menus.
 
@@ -49,7 +62,7 @@ The order matters: the map, win screen and options all depend on progress being 
 - Level 1 teaches placing and upgrading a cat. Each new mouse gets a short introduction.
 
 ### 6. Store release
-- App icon (adaptive), splash, final name ("Cats" in the project, "Cats vs Mice" on the title), no "dev #N" stamp in
+- App icon (adaptive), splash, the name from round 0, no "dev #N" stamp in
   release builds, privacy policy, screenshots, store text, content rating.
 
 ## Music and sound rights
@@ -80,8 +93,7 @@ Read from Google's own pages on 2026-12-23. They change often, so checking again
   1,000 installs, unverified contact details and no Play Console use for 180 days.
   [Source](https://support.google.com/googleplay/android-developer/answer/11605267?hl=en)
 - **Trader declaration:** due 1 February 2027 for every active account. Ads, purchases or a price point towards "trader",
-  which shows the developer's address and phone number publicly on a personal account. This affects whether the game
-  makes money at all. [Source](https://support.google.com/googleplay/android-developer/answer/17594752?hl=en)
+  which shows the developer's address and phone number publicly on a personal account. [Source](https://support.google.com/googleplay/android-developer/answer/17594752?hl=en)
 - **App registration:** each Play app has to be registered in Play Console since 30 September 2026. Most were registered
   automatically; the Play Console home page shows which.
   [Source](https://android-developers.googleblog.com/2026/06/android-developer-verification.html)
