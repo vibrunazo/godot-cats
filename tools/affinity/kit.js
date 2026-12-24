@@ -2,7 +2,7 @@
 // front of each script and runs both inside Affinity through its MCP server.
 // WORK is the working folder on the Desktop, the only place Affinity scripts may read and write.
 'use strict';
-const { Document, FileExportOptions } = require('/document.js');
+const { Document, FileExportOptions, NewDocumentOptions } = require('/document.js');
 const { CurveBuilder, PolyCurve } = require('/geometry.js');
 const { PolyCurveNodeDefinition, ShapeNodeDefinition, ContainerNodeDefinition } = require('/nodes.js');
 const { FillDescriptor } = require('/fills.js');
@@ -16,6 +16,8 @@ const { ShapeEllipse } = require('/shapes.js');
 let doc = null;
 // One layer whose bevel, inner shadow and outer shadow are the source for every new layer's effects.
 let style = null;
+// The Cat01 document that lends its effects to a canvas(), closed together with it.
+let lender = null;
 // Added to every coordinate of path() and oval(), so a small prop can be drawn from its own 0, 0.
 let origin = [0, 0];
 
@@ -28,6 +30,21 @@ const run = (cmd) => { doc.executeCommand(cmd); return cmd; };
 
 function open(name) {
   doc = Document.load(`${WORK}/${name}.afdesign`);
+  return doc.currentSpread;
+}
+
+/** Starts an empty transparent document in pixels, for art larger than the sprites. Its effects come from Cat01. */
+function canvas(width, height) {
+  open('cat01');
+  styleFrom(get('body'));
+  lender = doc;
+  const options = NewDocumentOptions.createDefault();
+  options.units = lender.units;
+  options.dpi = lender.dpi;
+  options.width = width;
+  options.height = height;
+  options.isTransparentBackground = true;
+  doc = Document.create(options);
   return doc.currentSpread;
 }
 
@@ -90,6 +107,50 @@ function path(text) {
   return poly;
 }
 
+const fixed = (x, y) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+
+/** Path text of an ellipse turned by `turn` degrees. */
+function blob(cx, cy, rx, ry, turn = 0) {
+  const k = 0.5523, a = turn * Math.PI / 180;
+  const p = (x, y) => fixed(cx + x * rx * Math.cos(a) - y * ry * Math.sin(a), cy + x * rx * Math.sin(a) + y * ry * Math.cos(a));
+  return `M${p(1, 0)} C${p(1, k)} ${p(k, 1)} ${p(0, 1)} C${p(-k, 1)} ${p(-1, k)} ${p(-1, 0)} C${p(-1, -k)} ${p(-k, -1)} ${p(0, -1)} C${p(k, -1)} ${p(1, -k)} ${p(1, 0)} Z`;
+}
+
+/** Path text of a limb or tail: a round-ended tube through `points`, as wide as `from` at its start and `to` at its end. */
+function tube(points, from, to = from) {
+  const at = (i) => points[Math.max(0, Math.min(points.length - 1, i))];
+  const spine = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let s = 0; s < 16; s++) {
+      const t = s / 16;
+      spine.push([0, 1].map((n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t)));
+    }
+  }
+  spine.push(points[points.length - 1]);
+  const left = [], right = [];
+  let first = 0, last = 0;
+  spine.forEach((p, i) => {
+    const q = spine[Math.min(i + 1, spine.length - 1)], o = spine[Math.max(i - 1, 0)];
+    const a = Math.atan2(q[1] - o[1], q[0] - o[0]), r = (from + (to - from) * i / (spine.length - 1)) / 2;
+    if (i === 0) first = a;
+    last = a;
+    left.push([p[0] + Math.sin(a) * r, p[1] - Math.cos(a) * r]);
+    right.unshift([p[0] - Math.sin(a) * r, p[1] + Math.cos(a) * r]);
+  });
+  // On the inside of a tight bend the outline would fold over itself and leave a hole.
+  const clear = (side) => side.filter((p) => spine.every((c, i) => Math.hypot(p[0] - c[0], p[1] - c[1]) > (from + (to - from) * i / (spine.length - 1)) / 2 - 1.5));
+  const cap = (p, a, r) => Array.from({ length: 11 }, (_, i) => a - Math.PI / 2 + Math.PI * (i + 1) / 12).map((b) => [p[0] + Math.cos(b) * r, p[1] + Math.sin(b) * r]);
+  const outline = [...clear(left), ...cap(spine[spine.length - 1], last, to / 2), ...clear(right), ...cap(spine[0], first + Math.PI, from / 2)];
+  return `M${outline.map((p) => fixed(p[0], p[1])).join(' L')} Z`;
+}
+
+/** Moves path text drawn around 0, 0 to `x`, `y`, turned by `turn` degrees and scaled. A negative `sx` mirrors it. */
+function place(text, x, y, turn = 0, sx = 1, sy = Math.abs(sx)) {
+  const a = turn * Math.PI / 180;
+  return text.replace(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g, (_, u, v) => fixed(x + u * sx * Math.cos(a) - v * sy * Math.sin(a), y + u * sx * Math.sin(a) + v * sy * Math.cos(a)));
+}
+
 function add(definition, name, parent, effects) {
   const builder = AddChildNodesCommandBuilder.create();
   builder.setInsertionTarget(parent || doc.currentSpread);
@@ -142,6 +203,8 @@ function png(name, layers) {
 function save(name) {
   doc.saveAs(`${WORK}/out/${name}.afdesign`);
   doc.close();
+  if (lender) lender.close();
+  lender = null;
   console.log(`saved ${name}.afdesign`);
 }
 

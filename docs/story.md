@@ -50,7 +50,8 @@ New jobs in new places are an easy way to add levels after the release.
 ## Screens that follow from it
 
 - **Title:** a showdown as in a fighting game, asked for by the user: cats on the left, mice on the right, in menacing
-  fight poses against each other. (An office with a ringing phone was turned down.)
+  fight poses against each other. (An office with a ringing phone was turned down.) `docs/title_mockup.jpg` is a first
+  mockup, drawn by `tools/affinity/title_fighters.js` and `title_stage.js`. It is not in the game yet.
 - **Level map:** the region with its ten places, and the agency's van driving from job to job.
 - **Winning:** the client's review and the new colleague. **Losing:** an angry one-star review with a tip in it.
 

@@ -10,11 +10,14 @@ Desktop, so templates are copied to a working folder there and the results are c
 hold hand edits, unless --force is given). A script names its template in a
 first line such as `// template: cat01`. A line such as `// crop: mouse04_body = mouse04 36 34 89 60` cuts an
 image (x, y, width, height) out of an exported one, for sheets and for sprites smaller than their document.
+A line such as `// text: Merienda-Regular HIRED CLAWS` offers each word as path text in `TEXT.HIRED`, 100 units tall
+and centered on 0, 0. `--only witch king` fills the list `ONLY`, for scripts that can draw a part of their images.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -30,7 +33,50 @@ DESIGNS = Path(os.environ.get("CATS_DESIGN_DIR", "G:/My Drive/dev/svg/cats"))
 WORK = Path.home() / "Desktop" / "cats_affinity_work"
 
 
-def build(name: str, preview: bool, force: bool) -> bool:
+def text_paths(source: str) -> dict[str, str]:
+    """Outlines of the words a script asks for, as path text."""
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from fontTools.ttLib import TTFont
+
+    words: dict[str, str] = {}
+    for font_name, line in re.findall(r"^// text: (\S+) (.+)", source, re.M):
+        font = TTFont(ROOT / "assets" / "fonts" / f"{font_name}.ttf")
+        glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
+        scale = 100 / font["OS/2"].sCapHeight
+        for word in line.split():
+            advance = sum(glyphs[cmap[ord(c)]].width for c in word)
+            x, out = -advance / 2, []
+            for c in word:
+                pen = DecomposingRecordingPen(glyphs)
+                glyphs[cmap[ord(c)]].draw(pen)
+                at = lambda p, x=x: ((p[0] + x) * scale, 50 - p[1] * scale)
+                last = (0.0, 0.0)
+                for op, points in pen.value:
+                    p = [at(q) for q in points if q is not None]
+                    if op == "moveTo":
+                        out.append("M%.2f %.2f" % p[0])
+                    elif op == "lineTo":
+                        out.append("L%.2f %.2f" % p[0])
+                    elif op == "curveTo":
+                        out.append("C" + " ".join("%.2f %.2f" % q for q in p))
+                    elif op == "qCurveTo":
+                        # A run of quadratic curves with the points between the controls left out.
+                        for i, control in enumerate(p[:-1]):
+                            end = p[-1] if i == len(p) - 2 else ((control[0] + p[i + 1][0]) / 2, (control[1] + p[i + 1][1]) / 2)
+                            a = [last[n] + 2 / 3 * (control[n] - last[n]) for n in (0, 1)]
+                            b = [end[n] + 2 / 3 * (control[n] - end[n]) for n in (0, 1)]
+                            out.append("C%.2f %.2f %.2f %.2f %.2f %.2f" % (*a, *b, *end))
+                            last = end
+                    elif op == "closePath":
+                        out.append("Z")
+                    if p:
+                        last = p[-1]
+                x += glyphs[cmap[ord(c)]].width
+            words[word] = " ".join(out)
+    return words
+
+
+def build(name: str, preview: bool, force: bool, only: list[str]) -> bool:
     source = (HERE / f"{name}.js").read_text(encoding="utf8")
     for template in re.findall(r"^// template: (\S+)", source, re.M):
         shutil.copy2(DESIGNS / f"{template}.afdesign", WORK / f"{template}.afdesign")
@@ -40,7 +86,10 @@ def build(name: str, preview: bool, force: bool) -> bool:
         old.unlink()
     script = WORK / f"{name}.run.js"
     kit = (HERE / "kit.js").read_text(encoding="utf8")
-    script.write_text(f"const WORK = '{WORK.as_posix()}';\n{kit}\n{source}", encoding="utf8")
+    values = f"const WORK = '{WORK.as_posix()}', ONLY = {json.dumps(only)};\n"
+    if "// text: " in source:
+        values += f"const TEXT = {json.dumps(text_paths(source))};\n"
+    script.write_text(f"{values}{kit}\n{source}", encoding="utf8")
     try:
         done = subprocess.run(
             ["node", str(ROOT / "tools" / "affinity_mcp_call.mjs"), "call", "execute_script", "--script-file", str(script)],
@@ -79,10 +128,11 @@ def main() -> int:
     parser.add_argument("names", nargs="*")
     parser.add_argument("--preview", action="store_true")
     parser.add_argument("--force", action="store_true", help="replace design files that already exist")
+    parser.add_argument("--only", nargs="+", default=[], help="draw only these images, if the script supports it")
     parser.add_argument("--clean", action="store_true")
     args = parser.parse_args()
     WORK.mkdir(exist_ok=True)
-    results = [build(name, args.preview, args.force) for name in args.names]
+    results = [build(name, args.preview, args.force, args.only) for name in args.names]
     if args.clean:
         shutil.rmtree(WORK)
         print(f"removed {WORK}")
