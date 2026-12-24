@@ -53,7 +53,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   with a proper logo. One big Play button continues where the player left off.
 - Painted like the box cover of an epic fantasy war game, for the contrast with the silly little game (see `story.md`).
   Done on 2026-12-24: the "Storm" picture, Play in the middle, Settings and Exit beside it.
-  Still to do: a logo that fits the painting. The name is only settled for now, so ask before drawing one.
+  The painting moves (user, 2026-12-24: "it should be animated"): the fighters breathe and threaten each other,
+  lightning strikes, clouds roll, rain and embers fly. The title is set in Permanent Marker, which the user picked.
 - Options: music and sound volume, language, upgrade confirmation, credits, reset progress.
 
 ### 4. Music

@@ -3,6 +3,7 @@ extends Node2D
 var selected: String = "Map01"
 @onready var el_mainmenu: MainMenu = $"%MainMenu"
 @onready var el_lang: OptionButton = $"%LangOption"
+@onready var el_painting: TitlePainting = $CanvasLayer/Painting
 enum State {START, LEVEL_SELECT}
 var state: int = State.START
 
@@ -53,9 +54,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func level_pressed(level_name: String) -> void:
 	selected = level_name
 
-func _on_PlayButton_pressed() -> void:
+func _on_MainMenu_play_pressed() -> void:
 	$Anim.play("out")
 	state = State.LEVEL_SELECT
+	el_painting.calm = true
 	$CanvasLayer/LevelSelectMenu/VBox/ScrollContainer/VBoxContainer/Map01.grab_focus()
 
 func _on_PlayLevelButton_pressed() -> void:
@@ -64,8 +66,13 @@ func _on_PlayLevelButton_pressed() -> void:
 func _on_LevelBackButton_pressed() -> void:
 	$Anim.play_backwards("out")
 	state = State.START
+	el_painting.calm = false
 	el_mainmenu.visible = true
 	el_mainmenu.set_focus()
+
+## The lightning brings in the title.
+func _on_Painting_struck(power: float) -> void:
+	el_mainmenu.strike_title(power)
 
 ## Hides the title behind the level list, so its faded buttons can be neither clicked nor focused.
 func _on_Anim_animation_finished(_anim_name: StringName) -> void:
@@ -73,7 +80,6 @@ func _on_Anim_animation_finished(_anim_name: StringName) -> void:
 
 func reset_focus() -> void:
 	await get_tree().create_timer(0.3).timeout
-	state = State.START
 	var focus: Control = el_mainmenu.get_viewport().gui_get_focus_owner()
 	if focus == null:
 		el_mainmenu.set_focus()

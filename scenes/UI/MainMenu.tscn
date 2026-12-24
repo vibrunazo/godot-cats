@@ -2,7 +2,7 @@
 
 [ext_resource path="res://resources/cats_theme.tres" type="Theme" id="1"]
 [ext_resource path="res://scenes/UI/MainMenu.gd" type="Script" id="2"]
-[ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="3"]
+[ext_resource path="res://assets/fonts/PermanentMarker-Regular.ttf" type="FontFile" id="3"]
 [ext_resource path="res://scenes/UI/MenuToolButton.tscn" type="PackedScene" id="4"]
 
 [node name="MainMenu" type="Control"]
@@ -23,11 +23,12 @@ anchor_right = 1.0
 offset_top = 24.0
 offset_bottom = 144.0
 grow_horizontal = 2
+pivot_offset_ratio = Vector2(0.5, 0.5)
 theme_override_colors/font_color = Color(0.890196, 0.913725, 0.121569, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 16
+theme_override_constants/outline_size = 20
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 76
+theme_override_font_sizes/font_size = 92
 text = "app_name"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -71,4 +72,5 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
 text = "menu_exit"
 
+[connection signal="pressed" from="Buttons/PlayButton" to="." method="_on_PlayButton_pressed"]
 [connection signal="pressed" from="Buttons/ExitButton" to="." method="_on_ExitButton_pressed"]

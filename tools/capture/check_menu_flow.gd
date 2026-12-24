@@ -29,6 +29,17 @@ func _click(position: Vector2) -> void:
 		root.push_input(event, true)
 		await process_frame
 
+## Taps like a finger: the touch goes through Input, which turns it into a click for the buttons.
+func _tap(control: Control) -> void:
+	for down: bool in [true, false]:
+		var event: InputEventScreenTouch = InputEventScreenTouch.new()
+		event.position = root.get_final_transform() * control.get_global_rect().get_center()
+		event.pressed = down
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await process_frame
+		await process_frame
+
 func _fail(message: String) -> void:
 	push_error("MENU TEST FAILED: " + message)
 	quit(1)
@@ -43,6 +54,14 @@ func _run() -> void:
 		if key and key.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			has_enter = true
 	assert(has_enter, "ui_accept has no keyboard binding")
+	var hasty: Node = load("res://scenes/maps/MainScene.tscn").instantiate()
+	root.add_child(hasty)
+	await create_timer(0.1).timeout
+	await _tap(hasty.get_node("CanvasLayer/MainMenu/Buttons/PlayButton") as Button)
+	await create_timer(0.8).timeout
+	assert(hasty.get("state") == 1, "A tap right after the title opened got lost")
+	print("PASS: a tap works while the title is still coming in")
+	hasty.free()
 	var scene: Node = load("res://scenes/maps/MainScene.tscn").instantiate()
 	root.add_child(scene)
 	current_scene = scene
@@ -60,8 +79,10 @@ func _run() -> void:
 	assert(scene.get("state") == 0 and play.is_visible_in_tree(), "Back did not return to the title")
 	assert(root.gui_get_focus_owner() == play, "The title did not focus its play button again")
 	print("PASS: Back returns to the title")
-	await _key(KEY_ENTER)
+	await _tap(play)
 	await create_timer(0.7).timeout
+	assert(scene.get("state") == 1 and not play.is_visible_in_tree(), "Tapping Play did not open level select")
+	print("PASS: a tap opens level select")
 	var menu: Control = scene.get_node("CanvasLayer/LevelSelectMenu") as Control
 	var button: Button = menu.get_node("VBox/ScrollContainer/VBoxContainer/Map02") as Button
 	await _click(button.get_global_rect().get_center())
