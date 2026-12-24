@@ -60,9 +60,11 @@ New jobs in new places are an easy way to add levels after the release.
 
 ## Name
 
-Draft: **Hired Claws** in English, after "hired guns", and **Gatos de Aluguel** in Portuguese, after "assassinos de
-aluguel". A quick web search on 2026-12-24 found no game with either name. That is not a trademark check.
-"Cats vs Mice" is close to several existing games about cats defending food from mice.
+The game stays **Cats vs Mice** (**Gatos x Ratos** in Portuguese) for now (user, 2026-12-24).
+
+An idea that was not taken up: **Hired Claws** in English, after "hired guns", and **Gatos de Aluguel** in Portuguese,
+after "assassinos de aluguel". A quick web search on 2026-12-24 found no game with either name. That is not a
+trademark check. "Cats vs Mice" is close to several existing games about cats defending food from mice.
 
 ## What it takes
 

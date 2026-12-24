@@ -31,7 +31,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Decided on 2026-12-24: the cats are hired exterminators, so each level can be another client in another biome. The
   premise, the ten jobs (approved) and name ideas are in `docs/story.md`.
 - New ground pictures for the biomes are part of the work now, and changing them is easiest before the level map is drawn.
-- "Cats" is the project name and "Cats vs Mice" is on the title until a name is chosen.
+- The name stays "Cats vs Mice" ("Gatos x Ratos" in Portuguese) for now (user, 2026-12-24).
 - The game is meant to earn money (user, 2026-12-23). How is not decided, and it affects the menus, the level map, the
   privacy policy and the store page. The repository is public and has no license file, which is worth a thought
   before selling the game.
@@ -53,7 +53,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   with a proper logo. One big Play button continues where the player left off.
 - Painted like the box cover of an epic fantasy war game, for the contrast with the silly little game (see `story.md`).
   Done on 2026-12-24: the "Storm" picture, Play in the middle, Settings and Exit beside it.
-  Still to do: a logo that fits the painting, once the name is chosen.
+  Still to do: a logo that fits the painting. The name is only settled for now, so ask before drawing one.
 - Options: music and sound volume, language, upgrade confirmation, credits, reset progress.
 
 ### 4. Music
