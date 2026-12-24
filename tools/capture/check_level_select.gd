@@ -11,6 +11,7 @@ func _run() -> void:
 	root.add_child(scene)
 	current_scene = scene
 	await create_timer(0.5).timeout
+	root.get_node("Config").call("set_unlock_all", true)
 	scene.call("_on_MainMenu_play_pressed")
 	await create_timer(1.0).timeout
 	var menu: Control = scene.get_node("CanvasLayer/LevelSelectMenu") as Control
@@ -34,7 +35,7 @@ func _run() -> void:
 	assert(focus_style != null and not focus_style.draw_center and focus_style.shadow_size > 0)
 	var next_button: Button = button.get_parent().get_node("Map02") as Button
 	next_button.grab_focus()
-	assert(scene.get("selected") == next_button.name, "Focus no longer selects the level")
+	assert(menu.get("selected") == String(next_button.name), "Focus no longer selects the level")
 	button.grab_focus()
 	print("PASS: ", buttons.size(), " flat outlined buttons, state colors, focus and selection")
 	for argument: String in OS.get_cmdline_user_args():

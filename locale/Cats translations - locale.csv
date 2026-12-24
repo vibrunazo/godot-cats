@@ -124,6 +124,9 @@ menu_play,Play,Jogar
 menu_settings,Settings,Configurar
 menu_exit,Exit,Sair
 levelmenu_title,Level Select,Escolha um nível
+levelmenu_level,Level {0},Nível {0}
+levelmenu_unlock,Test build: unlock all levels,Versão de teste: abrir todos os níveis
+levelmenu_lock,Test build: lock levels again,Versão de teste: trancar os níveis
 levelmenu_back,<- Back,<- Voltar
 levelmenu_play,Play ->,Jogar ->
 menu_paused,Paused,Pausado

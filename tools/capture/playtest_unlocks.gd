@@ -4,8 +4,6 @@ extends SceneTree
 ## the cats of the level before it plus one, in the order of the build bar, and that no level sends a mouse
 ## before the cat made to answer it. Cat and mouse numbers are left out, since they change with balance.
 
-const FIRST_LEVEL: String = "Map01"
-const MENU: String = "MainScene"
 ## Mice that need a particular cat, or that no earlier cat handles well.
 const ANSWERS: Dictionary = {
 	"armor": "Cat7",
@@ -64,12 +62,9 @@ func _kinds(map: Node2D) -> Array[String]:
 
 func _run() -> void:
 	var game_data: Node = root.get_node("GameData")
-	var level: String = FIRST_LEVEL
 	var before: Array[String] = []
 	var met: Array[String] = []
-	var visited: Array[String] = []
-	while level != MENU and !visited.has(level):
-		visited.append(level)
+	for level: String in game_data.LEVELS:
 		var map: Node2D = (load("res://scenes/maps/%s.tscn" % level) as PackedScene).instantiate() as Node2D
 		root.add_child(map)
 		current_scene = map
@@ -92,10 +87,8 @@ func _run() -> void:
 			if !met.has(kind):
 				met.append(kind)
 		before = cats.duplicate()
-		level = map.next_map
 		current_scene = null
 		map.free()
-	_check(level == MENU, "the last level leads back to the menu")
 	_check(before.size() == game_data.cat_data.size(), "every cat is unlocked by the end")
 	for kind: String in game_data.mouse_scenes:
 		_check(met.has(kind), "%s mice appear in some level" % kind)

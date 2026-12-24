@@ -1,8 +1,8 @@
 extends Node2D
 
-var selected: String = "Map01"
 @onready var el_mainmenu: MainMenu = $"%MainMenu"
 @onready var el_lang: OptionButton = $"%LangOption"
+@onready var el_levels: LevelSelectMenu = $CanvasLayer/LevelSelectMenu
 @onready var el_painting: TitlePainting = $CanvasLayer/Painting
 enum State {START, LEVEL_SELECT}
 var state: int = State.START
@@ -14,12 +14,6 @@ func _ready() -> void:
 	ini_lang_options()
 	update_lang_from_locale()
 	reset_focus()
-	for b in get_tree().get_nodes_in_group("level"):
-#		var button: ToolButton = b
-#		print("found level button %s" % b.get_name())
-		b.connect("pressed", Callable(self, "level_pressed").bind(b.get_name()))
-		b.connect("button_down", Callable(self, "level_pressed").bind(b.get_name()))
-		b.connect("focus_entered", Callable(self, "level_pressed").bind(b.get_name()))
 
 func ini_lang_options() -> void:
 	el_lang.clear()
@@ -40,28 +34,22 @@ func update_lang_from_locale() -> void:
 	else:
 		el_lang.select(1)
 		
-func play_selected_level() -> void:
-	get_tree().change_scene_to_file("res://scenes/maps/%s.tscn" % selected)
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept") and state == State.LEVEL_SELECT:
 		var focus: Control = el_mainmenu.get_viewport().gui_get_focus_owner()
 		if focus and focus.is_in_group('level'):
-			play_selected_level()
+			el_levels.play_selected()
 	elif event.is_action_pressed("ui_accept") and !el_mainmenu.get_viewport().gui_get_focus_owner():
 		el_mainmenu.set_focus()
-
-func level_pressed(level_name: String) -> void:
-	selected = level_name
 
 func _on_MainMenu_play_pressed() -> void:
 	$Anim.play("out")
 	state = State.LEVEL_SELECT
 	el_painting.calm = true
-	$CanvasLayer/LevelSelectMenu/VBox/ScrollContainer/VBoxContainer/Map01.grab_focus()
+	el_levels.open()
 
 func _on_PlayLevelButton_pressed() -> void:
-	play_selected_level()
+	el_levels.play_selected()
 
 func _on_LevelBackButton_pressed() -> void:
 	$Anim.play_backwards("out")
@@ -88,8 +76,4 @@ func reset_focus() -> void:
 	focus = el_mainmenu.get_viewport().gui_get_focus_owner()
 
 func _on_LangOption_item_selected(index: int) -> void:
-	print('changed lang to %s' % index)
-	if index == 0:
-		TranslationServer.set_locale('en')
-	else:
-		TranslationServer.set_locale('pt_BR')
+	Config.set_language("en" if index == 0 else "pt_BR")

@@ -23,7 +23,7 @@ var el_path: Path2D
 @onready var el_cheese: Label = get_node("%CheeseLabel")
 @onready var el_pause: PauseMenu = get_node("%PauseMenu")
 @onready var el_game_over: PauseMenu = get_node("%GameOverMenu")
-@onready var el_win: PauseMenu = get_node("%WinMenu")
+@onready var el_win: WinMenu = get_node("%WinMenu")
 @onready var el_time: Label = get_node("%TimeLabel")
 @onready var el_lifebar: ProgressBar = get_node("%LifeBar")
 @onready var el_mousebar: ProgressBar = get_node("%MouseBar")
@@ -36,7 +36,6 @@ var all_buttons: Array[CircleButton] = []
 # the cat currently being built and dragged by the mouse
 var cat_building: Cat = null
 var cat_selected: Cat = null
-@export var next_map: String = "Map02"
 @export var coins: float = 20.0
 @export var life: float = 20.0
 @onready var max_life: float = life
@@ -108,6 +107,7 @@ var start_time := 0
 var ellapsed := 0
 var max_size := 30.0
 var paused: bool = false
+var won: bool = false
 enum State {READY, OVER}
 var state: int = State.READY
 
@@ -420,15 +420,24 @@ func update_UI_mousebar() -> void:
 	if kill_worth + stolen >= total_worth - WORTH_TOLERANCE and life > 0:
 		win()
 
+## Ends the level as won. The result is saved at once, so closing the game during the pause before the menu keeps it.
 func win() -> void:
+	if won: return
+	won = true
 	Engine.time_scale = 1
 	print('you win')
+	el_win.stars = Progress.rate(life, max_life)
+	Progress.record_win(get_level_name(), el_win.stars)
 	await get_tree().create_timer(2).timeout
 	if life == max_life:
 		print("Puurfect!")
 	state = State.OVER
 	el_win.slow_pause()
 	
+## Name of this level in `GameData.LEVELS`.
+func get_level_name() -> String:
+	return scene_file_path.get_file().get_basename()
+
 func add_life(ammount: float) -> void:
 	life += ammount
 	life = max(0, life)
@@ -705,7 +714,8 @@ func _on_NextButton_pressed() -> void:
 	el_win.pause(false)
 	pause_game(false)
 # warning-ignore:return_value_discarded
-	get_tree().change_scene_to_file("res://scenes/maps/%s.tscn" % next_map)
+	var next_level: String = GameData.get_next_level(get_level_name())
+	get_tree().change_scene_to_file("res://scenes/maps/%s.tscn" % (next_level if not next_level.is_empty() else "MainScene"))
 
 
 

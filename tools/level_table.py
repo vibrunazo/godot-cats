@@ -47,11 +47,9 @@ def read_level(path: Path) -> dict:
         return 20.0
 
     cats = re.search(r"^available_cats = .*?\[(.*?)\]\)", text, re.M)
-    follow = re.search(r'^next_map = "(\w+)"', text, re.M)
     return {
         "waves": waves, "coins": number("coins"), "life": number("life"),
         "cats": re.findall(r'"(\w+)"', cats.group(1)) if cats else ["(default)"],
-        "next": follow.group(1) if follow else "Map02",
     }
 
 
@@ -83,7 +81,7 @@ def main() -> int:
                          f"{wave['size_min']:>4}-{wave['size_max']:<4} hp  armor {wave.get('armor', 0):<2} = {total:.0f} hp, ${pay:.0f}")
         last = max(w["start"] + w["spawns"] * w["cooldown"] for w in level["waves"])
         print(f"{path.stem}: ${level['coins']:.0f}, {level['life']:.0f} life, {len(level['cats'])} cats "
-              f"({' '.join(level['cats'])}), then {level['next']}")
+              f"({' '.join(level['cats'])})")
         print(f"  {health:.0f} hp, {scales:.0f} scales, ${coins:.0f} to earn, {count:.0f} mice, last spawn at {last:.0f}s, "
               + ", ".join(f"{n} {k}" for k, n in kinds.items()))
         if not args.totals:

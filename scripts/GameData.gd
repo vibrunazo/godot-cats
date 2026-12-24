@@ -1,7 +1,12 @@
 extends Node
 
-## Static cat definitions and preloaded cat scenes.
+## Static definitions of levels, cats and mice, with their preloaded scenes.
 ## Plain member vars (not @onready) so autoload data is available to maps.
+
+## Scene names of the levels in the order they are played and unlocked.
+const LEVELS: Array[String] = [
+	"Map01", "Map02", "Map03", "Map04", "Map05", "Map06", "Map07", "Map08", "Map09", "Map10"
+]
 
 var cat_data: Dictionary = {
 	"Cat1": {
@@ -101,6 +106,11 @@ var mouse_young: Dictionary = {
 func _ready() -> void:
 	print('gamedata ready')
 	pass # Replace with function body.
+
+## Returns the level after `level`, or an empty text after the last one.
+func get_next_level(level: String) -> String:
+	var number: int = LEVELS.find(level) + 1
+	return LEVELS[number] if number > 0 and number < LEVELS.size() else ""
 
 func get_cat_data(cat_key: String) -> Dictionary:
 	return cat_data[cat_key]

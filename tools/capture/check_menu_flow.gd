@@ -54,6 +54,7 @@ func _run() -> void:
 		if key and key.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 			has_enter = true
 	assert(has_enter, "ui_accept has no keyboard binding")
+	root.get_node("Config").call("set_unlock_all", true)
 	var hasty: Node = load("res://scenes/maps/MainScene.tscn").instantiate()
 	root.add_child(hasty)
 	await create_timer(0.1).timeout
@@ -87,7 +88,7 @@ func _run() -> void:
 	var button: Button = menu.get_node("VBox/ScrollContainer/VBoxContainer/Map02") as Button
 	await _click(button.get_global_rect().get_center())
 	assert(root.gui_get_focus_owner() == button, "Clicking a level did not focus it")
-	assert(button.has_focus() and scene.get("selected") == "Map02")
+	assert(button.has_focus() and menu.get("selected") == "Map02")
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("capture="):
 			await RenderingServer.frame_post_draw

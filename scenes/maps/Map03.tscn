@@ -16,7 +16,6 @@ base_font = ExtResource("2")
 [sub_resource type="FontVariation" id="4"]
 base_font = ExtResource("2")
 [node name="Map" instance=ExtResource("1")]
-next_map = "Map04"
 available_cats = Array[String](["Cat1", "Cat2", "Cat3", "Cat7"])
 wave_list = [{
 "cooldown": 4.0,

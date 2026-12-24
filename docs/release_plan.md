@@ -1,19 +1,18 @@
 # Release plan: everything around the battles
 
-Status: proposed 2026-12-23 and written down at the user's request. No round has started, and the user has not approved
-the details yet. The battles are considered polished; menus, progress, options and music are placeholders.
+Status: proposed 2026-12-23 and written down at the user's request. Done so far: the story, the title screen and saved
+progress. The battles are considered polished; the level map, win and lose screens, options and music are still to do.
 
 Suggested focus: hold new cats, mice and active abilities until these rounds are done. The ten levels take about
 40 minutes at normal speed without retries, which is enough for a first release if stars give a reason to replay.
 
-## What is there today (checked 2026-12-23)
+## What is there today (checked 2026-12-24)
 
-- **Progress:** nothing is saved anywhere. Every level can be picked from the start, and winning gives nothing.
-  `Map.gd` `win()` only prints "Puurfect!" when no life was lost.
-- **Level select:** `scenes/UI/LevelSelectMenu.tscn` is a scrolling list of text buttons, with two disabled leftovers.
+- **Progress:** `scripts/Progress.gd` saves the best stars of every level. Winning a level opens the next one.
+- **Level select:** `scenes/UI/LevelSelectMenu.tscn` is a scrolling list with stars and padlocks, until the map replaces it.
 - **Title:** `scenes/maps/MainScene.tscn` holds the title and the level select. The Settings button in `MainMenu.tscn` has
-  no signal connected. The language choice is not remembered.
-- **Pause, win and game over:** text over a tinted battle, without results.
+  no signal connected. The language choice is remembered.
+- **Pause, win and game over:** text over a tinted battle. Only the win screen shows a result, the stars.
 - **Options:** `scripts/Config.gd` has one setting, `confirm`, which no screen can change. The volume is fixed in
   `Global.master_volume`; the buses for music, sfx and ui already exist.
 - **Android:** no `quit_on_go_back` setting, so by Godot's default the back button closes the game mid-battle (not
@@ -37,7 +36,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   before selling the game.
 
 ### 1. Progress and the level map
-- Levels unlock one by one, with up to three stars for the cheese saved. Progress and settings are saved.
+- Done on 2026-12-24: levels unlock one by one, with up to three stars for the cheese saved. Progress and the language
+  are saved, and Play opens the list on the next level to beat.
 - The level list becomes one picture of the place the story happens in, seen from above and drawn like the battles. A
   mouse trail runs through it with ten stops, one per level. Each stop shows whether it is locked, its stars and the cat
   it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already.

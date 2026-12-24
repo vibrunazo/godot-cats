@@ -10,7 +10,6 @@ _data = {
 point_count = 10
 
 [node name="Map" instance=ExtResource("1_map")]
-next_map = "Map06"
 coins = 55.0
 life = 30.0
 available_cats = Array[String](["Cat1", "Cat2", "Cat3", "Cat7", "Cat9", "Cat5"])

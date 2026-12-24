@@ -182,8 +182,8 @@ HP comes from the wave, as it does today. Speeds are multipliers on the speed th
 - **Mouse:** script and scene, `mouse_scenes` key, armor offset and size, wave entries.
 - **Both:** a `tools/capture/playtest_*.gd` that checks the mechanic rather than the balance numbers.
 - **Level, one per round:** `MapNN.tscn` with road (`tools/make_road.py`) and waves, a rough balance check with
-  `tools/capture/simulate_level.gd`, `next_map` on the level before it (the last level points to
-  `MainScene`), and one of the disabled placeholder buttons in `LevelSelectMenu.tscn`.
+  `tools/capture/simulate_level.gd`, and its name in `GameData.LEVELS`, which sets the order of
+  playing and unlocking and gives it a place in the level list.
 - **Art:** start from an existing Affinity design and reuse its effects. See "Art: the Affinity workflow" in `AGENTS.md`;
   `tools/affinity/cat07_ninja.js` shows the shortest route, which is to recolor Cat01 and draw the costume on top.
 - **Sound:** a prompt in `tools/sfx/`, a recipe in `build_sfx.py` and a loudness that fits its neighbors. See "Sound
