@@ -29,7 +29,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 ### 0. Story, name and how it earns
 - The user pointed out on 2026-12-23 that screens like the title need this first: why do the cats fight these mice?
 - Decided on 2026-12-24: the cats are hired exterminators, so each level can be another client in another biome. The
-  premise, a draft of the ten jobs and name ideas are in `docs/story.md`.
+  premise, the ten jobs (approved) and name ideas are in `docs/story.md`.
 - New ground pictures for the biomes are part of the work now, and changing them is easiest before the level map is drawn.
 - "Cats" is the project name and "Cats vs Mice" is on the title until a name is chosen.
 - The game is meant to earn money (user, 2026-12-23). How is not decided, and it affects the menus, the level map, the
@@ -49,8 +49,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Losing shows which mouse got through and which cat handles it.
 
 ### 3. Title screen and options
-- A living scene: a proper logo, the cats from the user's Affinity designs, mice sneaking past. One big Play button
-  continues where the player left off.
+- A showdown as in a fighting game (user, 2026-12-24): cats on the left and mice on the right, in menacing fight poses,
+  with a proper logo. One big Play button continues where the player left off.
 - Options: music and sound volume, language, upgrade confirmation, credits, reset progress.
 
 ### 4. Music

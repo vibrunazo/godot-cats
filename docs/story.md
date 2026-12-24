@@ -3,7 +3,7 @@
 **Decided by the user, 2026-12-24:** the cats are hired exterminators. Different people in different places have different
 pest problems, and that is the reason why levels can take place in very different biomes.
 
-**Everything below is a draft** that the user has not approved yet.
+**Approved the same day:** the ten jobs below, and a title screen in the style of a fighting game. The name is still open.
 
 ## Premise
 
@@ -49,7 +49,8 @@ New jobs in new places are an easy way to add levels after the release.
 
 ## Screens that follow from it
 
-- **Title:** the agency's office, phone ringing, cats lounging around.
+- **Title:** a showdown as in a fighting game, asked for by the user: cats on the left, mice on the right, in menacing
+  fight poses against each other. (An office with a ringing phone was turned down.)
 - **Level map:** the region with its ten places, and the agency's van driving from job to job.
 - **Winning:** the client's review and the new colleague. **Losing:** an angry one-star review with a tip in it.
 
