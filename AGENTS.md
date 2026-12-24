@@ -95,6 +95,7 @@ The look of the game comes from Affinity designs: flat fills shaded by the same 
 - **Sizes**: cat parts are 128x128 and share one document, so body, head and tail line up when exported separately. Hands are 32x32. A mouse body is the 89x60 area at (36, 34) of a 128x128 document, which the `// crop:` line of its script cuts out. The mouse itself only fills about x 51 to 111 and y 50 to 78 of it, with the ears near x 92 and the eyes near x 101, so costumes fit best inside that outline.
 - **Checking**: a sheet with the new sprite beside its neighbors on a grass color shows style differences quickly, and a gameplay capture shows whether it still reads at game size.
 
+- **Painted art**: the title picture is the exception to the Affinity look. It is generated with an image model (Nano Banana 3) as an epic fantasy war painting, on purpose, for the contrast with the friendly game. Prompts and reference sprites are in `tools/title_art/`, the pictures in `takes/`. There is no seed, so a picture cannot be made again from its prompt. Describing a style in words, rather than naming an artist or feeding in other games' pictures, helps keep the art original.
 
 ## 6. Sound effects
 - **Where things live**: finished files are in `assets/audio/`. `tools/sfx/` holds the raw takes, the prompts that made them (`*.json`, for the Smooth Generator) and `build_sfx.py`, which trims, cleans and layers takes into the finished files. Changing a recipe there and running it again tends to work better than editing a finished file.
