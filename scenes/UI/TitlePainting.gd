@@ -18,7 +18,9 @@ const PAINTING_SIZE: Vector2 = Vector2(2688.0, 1792.0)
 ## Shortest and longest pause between two strikes, in seconds.
 @export var strike_pause: Vector2 = Vector2(3.0, 6.0)
 ## Shortest and longest pause between two threats, in seconds.
-@export var threat_pause: Vector2 = Vector2(0.9, 2.2)
+@export var threat_pause: Vector2 = Vector2(1.8, 3.8)
+## How far a fighter lunges, as a share of the full lunge in its material.
+@export_range(0.0, 1.0) var threat_strength: float = 0.35
 
 ## Stops lightning and threats, for when a menu lies over the painting.
 var calm: bool = false:
@@ -95,13 +97,13 @@ func strike(bolt: Sprite2D, power: float) -> void:
 	struck.emit(power)
 
 
-## Makes a fighter lunge at the enemy for a moment.
+## Makes a fighter lean toward the enemy for a moment.
 func threaten(fighter: Sprite2D) -> void:
 	last_fighter = fighter
 	var tween: Tween = create_tween()
-	tween.tween_method(_set_lunge.bind(fighter), 0.0, 1.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.12)
-	tween.tween_method(_set_lunge.bind(fighter), 1.0, 0.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_method(_set_lunge.bind(fighter), 0.0, threat_strength, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_interval(0.15)
+	tween.tween_method(_set_lunge.bind(fighter), threat_strength, 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## The magic is a layer of its own, so it has to follow the wizard.
