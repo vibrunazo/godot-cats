@@ -28,10 +28,10 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 
 ### 0. Story, name and how it earns
 - The user pointed out on 2026-12-23 that screens like the title need this first: why do the cats fight these mice?
-- The premise has to explain what the game already has: cheese at the end of every road, coins from mice, a new cat with
-  a profession on each level, armored mice and a Rat King at the end.
-- Light telling fits a tower defense best: a short opening, a line or two when a cat joins, and an ending.
-- The final name comes from it. "Cats" is the project name and "Cats vs Mice" is on the title.
+- Decided on 2026-12-24: the cats are hired exterminators, so each level can be another client in another biome. The
+  premise, a draft of the ten jobs and name ideas are in `docs/story.md`.
+- New ground pictures for the biomes are part of the work now, and changing them is easiest before the level map is drawn.
+- "Cats" is the project name and "Cats vs Mice" is on the title until a name is chosen.
 - The game is meant to earn money (user, 2026-12-23). How is not decided, and it affects the menus, the level map, the
   privacy policy and the store page. The repository is public and has no license file, which is worth a thought
   before selling the game.
@@ -40,8 +40,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Levels unlock one by one, with up to three stars for the cheese saved. Progress and settings are saved.
 - The level list becomes one picture of the place the story happens in, seen from above and drawn like the battles. A
   mouse trail runs through it with ten stops, one per level. Each stop shows whether it is locked, its stars and the cat
-  it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already. A garden was
-  the first idea, from before the story had a place in the plan.
+  it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already.
 - A picture of the map goes to the user for approval before the screen is built.
 - The back button pauses a battle and goes back a step in menus.
 
