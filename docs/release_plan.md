@@ -1,0 +1,90 @@
+# Release plan: everything around the battles
+
+Status: proposed 2026-12-23 and written down at the user's request. No round has started, and the user has not approved
+the details yet. The battles are considered polished; menus, progress, options and music are placeholders.
+
+Suggested focus: hold new cats, mice and active abilities until these rounds are done. The ten levels take about
+40 minutes at normal speed without retries, which is enough for a first release if stars give a reason to replay.
+
+## What is there today (checked 2026-12-23)
+
+- **Progress:** nothing is saved anywhere. Every level can be picked from the start, and winning gives nothing.
+  `Map.gd` `win()` only prints "Puurfect!" when no life was lost.
+- **Level select:** `scenes/UI/LevelSelectMenu.tscn` is a scrolling list of text buttons, with two disabled leftovers.
+- **Title:** `scenes/maps/MainScene.tscn` holds the title and the level select. The Settings button in `MainMenu.tscn` has
+  no signal connected. The language choice is not remembered.
+- **Pause, win and game over:** text over a tinted battle, without results.
+- **Options:** `scripts/Config.gd` has one setting, `confirm`, which no screen can change. The volume is fixed in
+  `Global.master_volume`; the buses for music, sfx and ui already exist.
+- **Android:** no `quit_on_go_back` setting, so by Godot's default the back button closes the game mid-battle (not
+  tested on a device). The launcher icons in `export_presets.cfg` are empty and the splash is Godot's.
+- **Missing:** credits, tutorial, introductions of new mice.
+
+## Rounds
+
+The order matters: the map, win screen and options all depend on progress being saved.
+
+### 1. Progress and the level map
+- Levels unlock one by one, with up to three stars for the cheese saved. Progress and settings are saved.
+- The level list becomes one picture: a garden seen from above, drawn like the battles. A mouse trail runs through it with
+  ten stops, one per level. Each stop shows whether it is locked, its stars and the cat it unlocks. Tapping a stop
+  plays that level. This is a new screen, not something that exists already.
+- A picture of the map goes to the user for approval before the screen is built.
+- The back button pauses a battle and goes back a step in menus.
+
+### 2. Winning and losing
+- Winning counts up the stars, then reveals the new cat.
+- Losing shows which mouse got through and which cat handles it.
+
+### 3. Title screen and options
+- A living scene: a proper logo, the cats from the user's Affinity designs, mice sneaking past. One big Play button
+  continues where the player left off.
+- Options: music and sound volume, language, upgrade confirmation, credits, reset progress.
+
+### 4. Music
+- One matching set: title, map, calm battle, tense battle, Rat King, win and lose.
+- Candidates come from the Smooth Generator (ACE-Step is fine for shipped games). The user picks music by ear.
+
+### 5. First minutes
+- Level 1 teaches placing and upgrading a cat. Each new mouse gets a short introduction.
+
+### 6. Store release
+- App icon (adaptive), splash, final name ("Cats" in the project, "Cats vs Mice" on the title), no "dev #N" stamp in
+  release builds, privacy policy, screenshots, store text, content rating.
+
+## Music and sound rights
+
+Read from search results on 2026-12-23, except where noted; the license pages were not opened.
+
+| Track | Used in | What was found |
+|---|---|---|
+| "Distance", Anno Domini Beats | Levels 2 and 4 | No license found that covers games. If it came from the YouTube Audio Library, that license reportedly covers only YouTube videos. Worth replacing before any release |
+| "Happy Memories" and the stingers, One Man Symphony | Menu, pause, win, game over | Commercial use allowed with credit |
+| "Mall", Komiku | Default for levels | Another track of the same album is CC0; this one is not confirmed |
+
+Some original sound effects carry credits too (qubodup's punches and Tito9's crunches from opengameart.org), and the origin
+of the others is unknown. The credits screen is a good moment to sort that out. `tools/sfx/takes/manifest.json` records
+the generated ones.
+
+## Google Play rules
+
+Read from Google's own pages on 2026-12-23. They change often, so checking again before release is worthwhile.
+
+- **12 testers for 14 days:** only for personal accounts created after 13 November 2023. Older personal accounts and
+  organization accounts are outside it.
+  [Source](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en)
+- **Identity verification:** accounts from before September 2023 had their own deadlines, with rollout until February 2025
+  plus an optional 90 days. An unverified account has its profile and apps removed.
+  [Source](https://support.google.com/googleplay/android-developer/answer/14177239?hl=en)
+- **Inactive accounts are closed:** an account over a year old that never submitted an app for review, or one with under
+  1,000 installs, unverified contact details and no Play Console use for 180 days.
+  [Source](https://support.google.com/googleplay/android-developer/answer/11605267?hl=en)
+- **Trader declaration:** due 1 February 2027 for every active account. Ads, purchases or a price point towards "trader",
+  which shows the developer's address and phone number publicly on a personal account. This affects whether the game
+  makes money at all. [Source](https://support.google.com/googleplay/android-developer/answer/17594752?hl=en)
+- **App registration:** each Play app has to be registered in Play Console since 30 September 2026. Most were registered
+  automatically; the Play Console home page shows which.
+  [Source](https://android-developers.googleblog.com/2026/06/android-developer-verification.html)
+- **Android version:** new apps and updates need to target API 36 (the number comes from a
+  search result). Build 8 does.
+  [Source](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en)

@@ -1,6 +1,7 @@
 ## 1. Project Overview
 - **Engine**: Godot 4.7.2 stable official (Windows, Android).
 - **Genre**: 2D Top-Down tower defense game.
+- **Plans**: `docs/release_plan.md` lists what is left before the game can ship (progress, level map, menus, options, music, store) and in which order. `docs/roster_plan.md` covers the cats, mice and levels.
 
 This project was originally made in Godot 3 and has been migrated into Godot 4. When fixing issues consider the regression might have been caused by differences between Godot 3 and 4.
 
