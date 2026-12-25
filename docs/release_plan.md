@@ -41,7 +41,9 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - The level list becomes one picture of the place the story happens in, seen from above and drawn like the battles. A
   mouse trail runs through it with ten stops, one per level. Each stop shows whether it is locked, its stars and the cat
   it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already.
-- A picture of the map goes to the user for approval before the screen is built.
+- A picture of the map goes to the user for approval before the screen is built. Drawn on 2026-12-25 and waiting for that
+  approval: `docs/level_map_tablet.jpg` and `docs/level_map_phone.jpg`. The bottom row is worked by day, the top row in
+  the evening, and the last job is next door to the first. Cats that have not joined yet are silhouettes.
 - The back button pauses a battle and goes back a step in menus.
 
 ### 2. Winning and losing
