@@ -12,10 +12,114 @@ const scaled = (fx, k) => fx && {
   inner: fx.inner && [fx.inner[0] * k, fx.inner[1]],
   outer: fx.outer && [fx.outer[0] * k, fx.outer[1], fx.outer[2]],
 };
+// Each swatch is a clipped curve with an embedded bitmap fill. A layer's opacity controls
+// the relief independently of the colour and FX on its parent. Angles follow the grain.
+const { Bitmap, RasterExtendType, RasterResamplerType } = require('/rasterobject.js');
+const { BitmapFill } = require('/fills.js');
+const { TransformBuilder } = require('/geometry.js');
+const { BlendMode } = require('affinity:common');
+const bitmaps = new Map();
+const surfaces = [];
+// Finish constructing the heavy compound paths before attaching the embedded fills.
+// Place the finish behind any trim, windows or other children added in the meantime.
+function applyTextures() {
+  for (const [parent, material] of surfaces) toBack(texture(parent, material), parent);
+  surfaces.length = 0;
+  bitmaps.clear();
+}
+
+const materials = {};
+function swatch(names, tile, strength, angle = 0, mode = BlendMode.Overlay, scale = 1) {
+  for (const name of names.split(' ')) materials[name] = { tile, strength, angle, mode, scale };
+}
+const hard = BlendMode.HardLight;
+swatch('grass', 'turf', .26);
+swatch('dusk', 'turf', .26, 14);
+swatch('manor_lawn', 'turf', .095, -18, hard, .86);
+swatch('meadow moss', 'moss', .21);
+swatch('temple_sand_rim', 'moss', .28);
+swatch('road', 'track', .32, -4);
+swatch('earth', 'loam', .34);
+swatch('field hay bale', 'straw', .32);
+swatch('plowed', 'loam', .36);
+swatch('desert', 'dunes', .255);
+swatch('desert_rim bank beach heap temple_sand', 'sand', .145, 0, hard);
+swatch('sea river mouth surf', 'water', .305);
+swatch('snow snow_roof cap ridge_snow snowball snow_ears', 'powder', .081, 0, hard);
+swatch('concrete pillars floors back_wall weight', 'aggregate', .195);
+swatch('stones rock steps steps_2 stairs doorstep lantern_top', 'granite', .205);
+swatch('mountain', 'granite', .11);
+swatch('cobbles', 'aggregate', .18);
+swatch('plaza house attic pediment columns', 'marble', .21);
+swatch('crown crown_top', 'foliage', .32);
+swatch('needles cactus', 'foliage', .225);
+swatch('bare_tree trunk mast barrel', 'timber', .32, 90);
+swatch('hut neighbor wall hall tower lighthouse cabin', 'plaster', .11, 0, hard);
+swatch('wing middle left_tower right_tower', 'aggregate', .14);
+swatch('agency bricks_left bricks_up chimney bands', 'clay', .295);
+swatch('cheese_roof cheeses hole', 'cheese', .22, 0, hard);
+swatch('pie', 'crumb', .35);
+swatch('boards rails front load balcony balcony_rail crate fence_rail hull', 'timber', .345);
+swatch('barn barn_door gate hall_door door hut_door fence gate_posts', 'timber', .385, 90);
+swatch('eaves hall_roof gable gate_beam gate_top', 'timber', .24);
+swatch('bridge', 'timber', .32, 74);
+swatch('agency_roof wing_roof spire neighbor_roof hut_roof', 'shingles', .405);
+swatch('temple_roof ear', 'clay', .235);
+swatch('awning stripes curtain valance carpet flag screens', 'linen', .18, 0, hard);
+swatch('body silo sign_pole bin pie_tin rim hub sign_coin ridge', 'brushed', .155, 0, hard);
+swatch('van van_tail van_ears van_band roof marquee sign mixer crane_cab lattice skis silo_top', 'enamel', .21);
+swatch('face tire', 'enamel', .185);
+swatch('window lit_window big_window round_window door_glass van_window crane_window', 'enamel', .085, -35, hard);
+swatch('quay', 'timber', .325, 90);
+swatch('shed', 'timber', .36);
+swatch('paint', 'enamel', .195);
+
+function texture(parent, { tile, strength, angle, mode, scale }, rim = null) {
+  if (!bitmaps.has(tile)) bitmaps.set(tile, Bitmap.loadFromFile(`${WORK}/map_tiles/${tile}.png`));
+  const image = bitmaps.get(tile);
+  const fill = BitmapFill.create(image, RasterExtendType.Wrap, RasterResamplerType.BilinearMipmap, false);
+  // The fill's unit square extends from -1 to 1. One texel per export pixel by default.
+  const matrix = new TransformBuilder().scaleXY(image.width * scale / 2, image.height * scale / 2)
+    .rotate(angle * Math.PI / 180).transform;
+  const desc = FillDescriptor.create(fill, true, matrix, BlendMode.Normal, false);
+  let def;
+  if (rim) {
+    // A clipped child stops at the fill boundary. The narrow beaches and banks are
+    // entirely stroke, so trace them with a slightly inset pen below the water.
+    def = PolyCurveNodeDefinition.create(path(rim.outline), brush(null), desc, LineStyleDescriptor.createDefault(rim.width - 1));
+  } else {
+    const b = parent.baseBox;
+    const box = path(rect(b.x - 3, b.y - 3, b.width + 6, b.height + 6));
+    def = PolyCurveNodeDefinition.create(box, desc, brush(null), LineStyleDescriptor.createDefault(0));
+  }
+  const child = add(def, 'texture_' + tile, parent);
+  run(DocumentCommand.createSetBlendMode(only(child), mode));
+  run(DocumentCommand.createSetOpacity(only(child), strength));
+  return child;
+}
+
 /** draw() in screen units at the current spot. */
-function put(name, text, { fill, pen, parent, effects } = {}) {
+function put(name, text, { fill, pen, parent, effects, material = name } = {}) {
+  parent = parent || region;
   const k = K * spot.s;
-  return draw(name, place(Array.isArray(text) ? text.join(' ') : text, spot.x * K, spot.y * K, 0, k), { fill, pen: pen && [pen[0], pen[1] * k], parent, effects: scaled(effects, k) });
+  const surface = fill && materials[material];
+  if (typeof fill === 'string' && !name.startsWith('texture_')) {
+    fill = rgb(fill);
+    fill.noise = name === 'road' ? .033 : surface ? .023 : .013;
+  }
+  if (pen && pen[1] >= 8 && typeof pen[0] === 'string') {
+    const edge = rgb(pen[0]);
+    edge.noise = .034;
+    pen = [edge, pen[1]];
+  }
+  const outline = place(Array.isArray(text) ? text.join(' ') : text, spot.x * K, spot.y * K, 0, k);
+  const node = draw(name, outline, { fill, pen: pen && [pen[0], pen[1] * k], parent, effects: scaled(effects, k) });
+  if (surface) {
+    if (['bank', 'beach', 'surf', 'temple_sand_rim', 'desert_rim'].includes(name)) {
+      texture(parent, surface, { outline, width: pen[1] * k });
+    } else surfaces.push([node, surface]);
+  }
+  return node;
 }
 /** Runs `paint` with 0, 0 moved to x, y and everything `s` times as large. */
 function on(x, y, s, paint) {
@@ -99,6 +203,74 @@ function lamp(x, y, s) {
 const STOPS = [[236, 880], [552, 926], [872, 866], [1196, 926], [1520, 872], [1560, 556], [1222, 516], [884, 566], [560, 522], [250, 566]];
 const ROAD = [[236, 880], [310, 862], [390, 884], [468, 922], [552, 926], [640, 900], [716, 862], [796, 850], [872, 866], [952, 900], [1034, 938], [1118, 944], [1196, 926], [1276, 890], [1352, 858], [1436, 856], [1520, 872], [1606, 878], [1676, 846], [1712, 776], [1700, 694], [1664, 620], [1622, 574], [1560, 556], [1482, 566], [1400, 580], [1310, 556], [1222, 516], [1138, 508], [1054, 540], [970, 574], [884, 566], [806, 534], [724, 500], [640, 502], [560, 522], [480, 556], [400, 590], [322, 590], [250, 566]];
 
+// Offset both effects toward the bottom right. The dark inner shadow falls into
+// the cut and the bright outer shadow catches the ground on the far side.
+function sinkRoad(road) {
+  const shade = style.inner.clone(), lip = style.outer.clone();
+  shade.enabled = true;
+  shade.angle = lip.angle = Math.PI / 4;
+  shade.offset = 3.5 * K;
+  shade.radius = 5 * K;
+  shade.intensity = 0;
+  shade.opacity = .42;
+  lip.enabled = true;
+  lip.offset = 1.65 * K;
+  lip.radius = 1.8 * K;
+  lip.intensity = 0;
+  lip.opacity = .32;
+  lip.colour = rgb('#fff7dc');
+  lip.blendMode = BlendMode.Screen;
+  run(DocumentCommand.createSetInnerShadowLayerEffect(only(road), shade, 0));
+  run(DocumentCommand.createSetOuterShadowLayerEffect(only(road), lip, 0));
+}
+
+/** Follow the same Catmull-Rom spine as tube(). Positive offset is to the right of travel. */
+function wearRoad(road) {
+  const roll = dice(938);
+  const at = (i) => ROAD[Math.max(0, Math.min(ROAD.length - 1, i))];
+  function sample(u, offset) {
+    const i = Math.floor(u), t = u - i;
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const point = [], tangent = [];
+    for (const axis of [0, 1]) {
+      const v = (c[axis] - a[axis]) / 2;
+      const w = a[axis] - 2.5*b[axis] + 2*c[axis] - d[axis]/2;
+      const z = (d[axis] - a[axis] + 3*(b[axis] - c[axis])) / 2;
+      point.push(b[axis] + t*(v + t*(w + t*z)));
+      tangent.push(v + t*(2*w + t*3*z));
+    }
+    const k = offset / Math.hypot(...tangent);
+    return [point[0] - tangent[1]*k, point[1] + tangent[0]*k];
+  }
+  const grit = [], stones = [], flints = [];
+  for (const side of [-1, 1]) {
+    // Sparse chips, with a little more gravel near the shoulders.
+    for (let j = 0; j < 215; j++) {
+      const t = roll()*(ROAD.length - 1), edge = roll() < .58;
+      const [x, y] = sample(t, side*(edge ? 13 + roll()*9 : roll()*13));
+      const r = .78 + roll()*(edge ? 1.64 : .86);
+      const item = blob(x, y, r, .63*r, roll()*160);
+      if (r < 1.5) grit.push(item);
+      else (roll() < .56 ? stones : flints).push(item);
+    }
+  }
+  put('texture_gravel', grit, { fill: rgb('#e1cb8f', 54), parent: road });
+  for (const [marks, color] of [[stones, '#89785a'], [flints, '#594935']]) {
+    put('texture_pebbles', marks, { fill: color, parent: road,
+      effects: { bevel: [1.25, .85, .48], outer: [1.55, 0, .39] } });
+  }
+}
+
+/** Small fans of bent grass with the same top-left light as the battle terrain. */
+function tufts(parent, box, seed, color) {
+  sow('texture_tufts', parent, box, 56, seed, (x, y, roll) => {
+    const angle = roll()*360;
+    return [-1, 0, 1].map((side) => place(
+      'M0 0 C-3 -4 -2 -9 3 -13 C0 -8 1 -5 0 0 Z',
+      x + side*1.6, y, angle + side*(36 + roll()*20), .52 + roll()*.53)).join(' ');
+  }, { fill: color, effects: { bevel: [1.2, 1, .34], outer: [2.7, 0, .35] } });
+}
+
 /** An uneven patch of land around cx, cy. */
 function patch(cx, cy, rx, ry, seed, rough = 0.12, n = 14) {
   const roll = dice(seed);
@@ -110,7 +282,6 @@ function sow(name, parent, [x, y, w, h], step, seed, mark, look) {
   for (let gy = y; gy < y + h; gy += step) for (let gx = x; gx < x + w; gx += step) marks.push(mark(gx + roll() * step, gy + roll() * step, roll));
   put(name, marks, { ...look, parent });
 }
-const blade = (x, y, roll) => { const a = roll() * 6.3, r = 5 + roll() * 6; return `M${x} ${y} C${x + Math.cos(a) * r * 0.5} ${y + Math.sin(a) * r * 0.5} ${x + Math.cos(a + 0.5) * r} ${y + Math.sin(a + 0.5) * r} ${x + Math.cos(a + 0.9) * r * 1.3} ${y + Math.sin(a + 0.9) * r * 1.3}`; };
 const wave = (x, y, r) => { const w = 7 + r() * 8; return `M${x} ${y} C${x + w * 0.3} ${y - 5} ${x + w * 0.7} ${y - 5} ${x + w} ${y} C${x + w * 1.3} ${y - 5} ${x + w * 1.7} ${y - 5} ${x + w * 2} ${y}`; };
 const stone = (x, y, r) => patch(x, y, 9 + r() * 3, 6 + r() * 2, Math.floor(r() * 9999), 0.12, 7);
 const SOFT = { bevel: [6, 6, 0.4], inner: [9, 0.3], outer: [5, 0, 0.3] };
@@ -121,16 +292,33 @@ function land(name, outline, rim, fill, effects = SOFT) {
   return put(name, outline, { fill, effects });
 }
 
+// Build in a few collapsed layers. This also keeps Affinity's Layers panel from
+// refreshing hundreds of top-level thumbnails while the script is running.
+let region = null;
 function ground() {
   canvas(WIDTH * K, HEIGHT * K);
+  const map = layer('map');
+  show(map, false);
+  region = layer('landscape', map);
+  drawGround(map);
+  region = null;
+  applyTextures();
+  show(map);
+  png('map_ground');
+  save('map_ground');
+}
+
+function drawGround(map) {
   const all = [-60, -60, WIDTH + 120, HEIGHT + 120];
   const grass = put('grass', rect(...all), { fill: '#1f7a2a' });
-  sow('blades', grass, [-20, 560, 1860, 740], 17, 1, blade, { pen: [rgb('#0d4a16', 105), 1.6] });
   for (const [i, [x, y, rx, ry]] of [[120, 1110, 170, 90], [420, 800, 90, 60], [660, 1040, 80, 50], [1050, 1130, 150, 70], [1010, 730, 80, 50], [1330, 1010, 70, 60]].entries()) put('meadow', patch(x, y, rx, ry, 40 + i), { fill: rgb('#3c9a3a', 150), parent: grass, effects: { bevel: [6, 6, 0.3] } });
+
+  tufts(grass, [-20, 560, 1860, 740], 47, '#26802c');
 
   // Evening falls over the northern half.
   const dusk = put('dusk', smooth([[-80, -80], [900, -100], [1900, -80], [1910, 640], [1800, 690], [1650, 700], [1500, 668], [1360, 690], [1210, 650], [1060, 668], [930, 652], [790, 676], [650, 640], [500, 676], [360, 690], [210, 664], [70, 690], [-80, 660]]), { fill: '#1a5a45', effects: { bevel: [10, 10, 0.35], outer: [14, 0, 0.35] } });
-  sow('dusk_blades', dusk, [-20, -40, 1860, 740], 17, 2, blade, { pen: [rgb('#0b3530', 120), 1.6] });
+
+  tufts(dusk, [-20, -40, 1860, 740], 48, '#205e49');
 
   // Coast in the northwest, with a beach.
   const coast = [[262, -90], [560, -110], [800, -90], [776, 40], [742, 140], [748, 240], [716, 330], [640, 372], [560, 366], [470, 392], [398, 372], [352, 300], [366, 190], [318, 90]];
@@ -141,6 +329,10 @@ function ground() {
 
   // Snow on the mountains in the middle of the north, with foothills.
   const snow = land('snow', smooth([[830, -80], [960, -100], [1080, -80], [1096, 60], [1062, 170], [1090, 280], [1052, 390], [1064, 480], [1010, 560], [930, 632], [850, 628], [780, 590], [740, 500], [768, 410], [790, 320], [800, 210], [840, 90]]), '#8fb0b4', '#d6e5f4');
+  sow('texture_ice', snow, [720, 0, 400, 640], 35, 22, (x, y, r) => {
+    const size = .6 + r()*.66;
+    return place('M0 -3 L.85 -.8 L3 0 L.85 .8 L0 3 L-.85 .8 L-3 0 L-.85 -.8 Z', x, y, 0, size);
+  }, { fill: rgb('#ffffff', 187) });
   sow('drifts', snow, [720, -40, 400, 690], 40, 6, (x, y, r) => { const w = 16 + r() * 16; return `M${x} ${y} C${x + w * 0.4} ${y - 6} ${x + w * 0.9} ${y - 5} ${x + w * 1.3} ${y + 1}`; }, { pen: [rgb('#93aece', 150), 2.2] });
 
   // The old town, where the agency is.
@@ -156,13 +348,21 @@ function ground() {
 
   // The manor's park, darker than the meadows.
   const manor = land('manor_lawn', patch(1590, 440, 210, 176, 21, 0.1, 16), '#184a42', '#123b3f');
-  sow('manor_blades', manor, [1360, 240, 480, 420], 16, 5, blade, { pen: [rgb('#2c6a66', 120), 1.5] });
+
+  tufts(manor, [1360, 240, 480, 420], 49, '#194648');
 
   // The quay: planks along the shore and a pier into the sea.
   const boards = (x, y, w, h, across) => {
-    const wood = put('boards', rect(x, y, w, h, 5), { fill: '#8b6b4b', effects: { bevel: [3, 2, 0.55], inner: [4, 0.35], outer: [8, 0, 0.5] } });
+    const wood = put('boards', rect(x, y, w, h, 5), { fill: '#8b6b4b', material: across ? 'quay' : 'boards', effects: { bevel: [3, 2, 0.55], inner: [4, 0.35], outer: [8, 0, 0.5] } });
     const gaps = [];
     if (across) for (let gx = x + 13; gx < x + w; gx += 13) gaps.push(line([[gx, y - 4], [gx, y + h + 4]])); else for (let gy = y + 13; gy < y + h; gy += 13) gaps.push(line([[x - 4, gy], [x + w + 4, gy]]));
+    const pegs = [];
+    for (let d = 6.5; d < (across ? w : h); d += 13) {
+      for (const inset of [5, (across ? h : w) - 5]) {
+        pegs.push(blob(x + (across ? d : inset), y + (across ? inset : d), 1.35, 1.35));
+      }
+    }
+    put('texture_pegs', pegs, { fill: '#634933', parent: wood, effects: { bevel: [1, .8, .4] } });
     put('gaps', gaps, { pen: [rgb('#4a3420', 190), 1.8], parent: wood });
   };
   boards(612, 208, 38, 200, false);
@@ -172,7 +372,7 @@ function ground() {
 
   // Fields around the farm, each worked in its own direction.
   const field = (points, fill, turn, gap, pen, seeds) => {
-    const f = put('field', poly(points), { fill, pen: [fill, 9], effects: SOFT });
+    const f = put('field', poly(points), { fill, material: seeds[2] ? 'plowed' : 'field', pen: [fill, 9], effects: SOFT });
     const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]), [cx, cy] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
     const rows = [], crop = [];
     for (let i = -14; i <= 14; i++) {
@@ -192,6 +392,7 @@ function ground() {
   const sand = land('temple_sand', patch(890, 800, 150, 122, 31, 0.07, 16), '#7f9a48', '#ddd1a8');
   const rake = [];
   for (const [cx, cy, n] of [[778, 806, 5], [1000, 800, 5], [830, 900, 3], [968, 706, 3]]) for (let i = 1; i <= n; i++) rake.push(blob(cx, cy, 10 + i * 10, 7 + i * 7.5));
+  put('texture_rake_ridges', place(rake.join(' '), 1.3, 1.6), { pen: [rgb('#fff8da', 145), 1.9], parent: sand });
   put('raked', rake, { pen: [rgb('#a3946a', 180), 2.2], parent: sand });
   for (const [i, [x, y, rx, ry]] of [[778, 806, 15, 10], [1000, 800, 16, 11], [830, 900, 14, 9], [968, 706, 13, 8]].entries()) put('moss', patch(x, y, rx, ry, 60 + i, 0.12, 9), { fill: '#6f9040', parent: sand, effects: { bevel: [4, 4, 0.5], inner: [4, 0.35], outer: [3, 0, 0.35] } });
 
@@ -201,12 +402,14 @@ function ground() {
   const joints = [];
   for (let x = 1064; x < 1360; x += 52) joints.push(line([[x, 740], [x + 4, 1000]]));
   for (let y = 768; y < 1000; y += 52) joints.push(line([[1050, y], [1360, y - 6]]));
+  put('texture_joint_edges', place(joints.join(' '), 1.5, 1.5), { pen: [rgb('#ede9de', 82), 1.8], parent: slab });
   put('joints', joints, { pen: [rgb('#5d6168', 140), 2], parent: slab });
 
   // The desert fills the southeast.
   const desert = land('desert', smooth([[1420, 700], [1500, 676], [1600, 716], [1720, 690], [1900, 716], [1900, 1340], [1290, 1340], [1330, 1230], [1420, 1150], [1396, 1050], [1420, 960], [1386, 870], [1404, 780]]), '#d9a566', '#cb6431');
   const dunes = [];
   for (let i = 0; i < 26; i++) { const x = 1380 + (i * 97) % 440, y = 700 + i * 25; dunes.push(`M${x} ${y} C${x + 22} ${y - 9} ${x + 50} ${y - 9} ${x + 76} ${y} C${x + 92} ${y + 5} ${x + 106} ${y + 4} ${x + 118} ${y - 1}`); }
+  put('texture_dune_crests', place(dunes.join(' '), 0, -2.8), { pen: [rgb('#ffbc66', 81), 3.4], parent: desert });
   put('dunes', dunes, { pen: [rgb('#8c3a17', 125), 2.6], parent: desert });
 
   // The river comes down from the snow, passes between the farm and the temple and ends in a lake.
@@ -217,7 +420,10 @@ function ground() {
   put('mouth', tube([[800, 1163], [850, 1220], [900, 1240]], 30, 40), { fill: '#2b87b5' });
   for (const [i, part] of water.entries()) sow('ripples', put('surface', part, { fill: rgb('#2b87b5', 1) }), [690, 620, 440, 680], 28, 7 + i, wave, { pen: [rgb('#d3f0fa', 170), 1.5] });
 
-  put('road', tube(ROAD, 44), { fill: '#5d5644', effects: { bevel: [3, 2, 0.4], inner: [9, 0.6], outer: [3, 0.1, 0.35] } });
+  region = layer('route', map);
+  const road = put('road', tube(ROAD, 44), { fill: '#5d5644' });
+  sinkRoad(road);
+  wearRoad(road);
   const prints = [];
   for (let i = 0; i < ROAD.length - 1; i++) {
     const [a, b] = [ROAD[i], ROAD[i + 1]], far = Math.hypot(b[0] - a[0], b[1] - a[1]), turn = Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -234,9 +440,8 @@ function ground() {
   put('bridge_gaps', [0, 1, 2, 3, 4].map((i) => line([[696 + i * 11, 836 - i * 3.6], [716 + i * 11, 906 - i * 3.6]])), { pen: [rgb('#4e3015', 200), 1.8], parent: planks });
   put('rails', [tube([[683, 850], [751, 827]], 7), tube([[697, 904], [765, 881]], 7)], { fill: '#7d5329', effects: SMALL });
 
+  region = layer('scenery', map);
   scenery();
-  png('map_ground');
-  save('map_ground');
 }
 
 /** A small house of the old town, with one lit window. */
@@ -337,10 +542,14 @@ function garden() {
 }
 
 function farm() {
-  put('silo', rect(66, -124, 42, 126, 6), { fill: '#c5cad3', pen: [DARK, 0.8], effects: WALL });
+  const silo = put('silo', rect(66, -124, 42, 126, 6), { fill: '#c5cad3', pen: [DARK, 0.8], effects: WALL });
+  clipped('texture_satin', silo, [rect(73, -125, 4, 130), rect(79, -125, 9, 130)], { fill: rgb('#ffffff', 82) });
+  clipped('texture_steel', silo, rect(97, -125, 6, 130), { fill: rgb('#445070', 39) });
   put('silo_bands', [-98, -72, -46, -20].map((y) => line([[67, y], [107, y]])), { pen: [rgb('#6d7482', 180), 2] });
   put('silo_top', 'M62 -120 C62 -152 112 -152 112 -120 Z', { fill: '#a83a32', effects: ROOF });
   const barn = put('barn', poly([[-74, 2], [-74, -62], [-56, -100], [-8, -128], [40, -100], [58, -62], [58, 2]]), { fill: '#bf342c', pen: [DARK, 0.8], effects: WALL });
+  clipped('texture_weathering', barn, [-55, -22, 0, 33].map((x) => rect(x, -138, 11, 144)), { fill: rgb('#ffb35a', 32) });
+  clipped('texture_plank_lips', barn, Array.from({ length: 12 }, (_, i) => rect(-65 + i*11, -138, 1.6, 144)), { fill: rgb('#ffdc9d', 39) });
   clipped('planks', barn, Array.from({ length: 12 }, (_, i) => line([[-66 + i * 11, -140], [-66 + i * 11, 6]])), { pen: [rgb('#6f1712', 130), 1.4] });
   put('eaves', tube([[-84, -54], [-62, -103], [-8, -135], [46, -103], [68, -54]].flatMap((p, i, l) => i ? [[(p[0] * 2 + l[i - 1][0]) / 3, (p[1] * 2 + l[i - 1][1]) / 3], p] : [p]), 13), { fill: '#5e3a34', effects: ROOF });
   put('loft', rect(-23, -98, 30, 24, 3), { fill: '#3d211b', pen: [CREAM, 3.2] });
@@ -360,6 +569,9 @@ function temple() {
   put('columns', [-68, -31, 25, 62].map((x) => rect(x, -68, 7, 48, 2)), { fill: '#c23a2c', effects: SMALL });
   const roof = (y, w, h, top) => {
     const r = put('temple_roof', `M${-w} ${y - 4} C${-w * 0.78} ${y - 6} ${-top * 1.25} ${y - h * 0.6} ${-top} ${y - h} L${top} ${y - h} C${top * 1.25} ${y - h * 0.6} ${w * 0.78} ${y - 6} ${w} ${y - 4} C${w * 1.03} ${y - 2} ${w} ${y + 5} ${w * 0.95} ${y + 4} C${w * 0.6} ${y + 1} ${-w * 0.6} ${y + 1} ${-w * 0.95} ${y + 4} C${-w} ${y + 5} ${-w * 1.03} ${y - 2} ${-w} ${y - 4} Z`, { fill: '#2f6f78', pen: [DARK, 0.8], effects: ROOF });
+    const courses = [9, 19, 28].map((d) => `M${-w} ${y-d-6} C${-w*.65} ${y-d+3} ${w*.65} ${y-d+3} ${w} ${y-d-6}`);
+    clipped('texture_tile_lips', r, courses, { pen: [rgb('#092435', 110), 1.5] });
+    clipped('texture_glaze', r, place(courses.join(' '), 0, -1.6), { pen: [rgb('#81e1de', 97), 1.6] });
     clipped('tiles', r, Array.from({ length: 19 }, (_, i) => { const u = (i - 9) / 9; return `M${u * top} ${y - h} C${u * top * 1.3} ${y - h * 0.5} ${u * w * 0.8} ${y - 4} ${u * w} ${y + 6}`; }), { pen: [rgb('#143c44', 150), 1.8] });
     put('ridge', rect(-top - 5, y - h - 5, top * 2 + 10, 7, 3), { fill: GOLD, pen: [GOLD_EDGE, 0.8], effects: SMALL });
   };
@@ -423,14 +635,18 @@ function diner() {
   put('sign_cup', ['M84 -151 L108 -151 L105 -136 C104 -133 88 -133 87 -136 Z', tube([[107, -148], [115, -147], [113, -139], [106, -139]], 3)], { fill: '#fff8ea' });
   // The pie on the roof
   put('pie_tin', 'M-64 -92 L36 -92 L26 -72 L-54 -72 Z', { fill: '#b9c1cb', pen: [DARK, 0.7], effects: WALL });
-  put('pie', smooth([[-68, -92], [-58, -106], [-36, -116], [-14, -119], [8, -116], [30, -106], [40, -92], [-14, -87]]), { fill: '#dc9a45', pen: ['#7a4a17', 0.9], effects: { bevel: [9, 7, 0.6], inner: [8, 0.4], outer: [6, 0, 0.5] } });
+  const pie = put('pie', smooth([[-68, -92], [-58, -106], [-36, -116], [-14, -119], [8, -116], [30, -106], [40, -92], [-14, -87]]), { fill: '#dc9a45', pen: ['#7a4a17', 0.9], effects: { bevel: [9, 7, 0.6], inner: [8, 0.4], outer: [6, 0, 0.5] } });
+  clipped('texture_crimp', pie, Array.from({ length: 16 }, (_, i) => blob(-66 + i*7, -93, 3.9, 2.6, -18)),
+    { fill: '#df9740', effects: { bevel: [1.75, 1, .55], outer: [1.5, 0, .39] } });
   put('cuts', [[-34, -104, 18], [-14, -106, 0], [6, -104, -18]].map(([x, y, a]) => blob(x, y, 2.6, 7, a)), { fill: '#a01f3a', effects: { inner: [2, 0.5] } });
   put('steam', [-34, -14, 6].map((x) => `M${x} -126 C${x - 8} -134 ${x + 8} -140 ${x} -150`), { pen: [rgb('#ffffff', 150), 3.2] });
-  put('roof', rect(-96, -76, 184, 14, 6), { fill: '#35b3ab', pen: [DARK, 0.8], effects: ROOF });
+  put('roof', rect(-96, -76, 184, 14, 6), { fill: '#35b3ab', material: 'paint', pen: [DARK, 0.8], effects: ROOF });
   const body = put('body', rect(-90, -64, 172, 66, 14), { fill: '#d3dae2', pen: [DARK, 0.9], effects: WALL });
+  clipped('texture_chrome', body, [rect(-94, -57, 182, 4), rect(-94, -30, 182, 6), rect(-94, -6, 182, 2)], { fill: rgb('#ffffff', 115) });
+  clipped('texture_horizon', body, rect(-94, -24, 182, 3), { fill: rgb('#596786', 92) });
   clipped('bands', body, [rect(-94, -20, 190, 5), rect(-94, -11, 190, 5)], { fill: '#e23f4a' });
   for (const x of [-80, -54, 26, 52]) put('window', rect(x, -54, 22, 26, 3), { fill: '#ffe9a0', pen: ['#5b6472', 2.2], effects: { inner: [4, 0.4] } });
-  put('door', rect(-22, -54, 38, 56, 3), { fill: '#35b3ab', pen: ['#5b6472', 2], effects: SMALL });
+  put('door', rect(-22, -54, 38, 56, 3), { fill: '#35b3ab', material: 'paint', pen: ['#5b6472', 2], effects: SMALL });
   put('door_glass', [rect(-17, -48, 12, 28, 2), rect(-1, -48, 12, 28, 2)], { fill: '#ffe9a0' });
   put('steps', rect(-28, 0, 50, 7, 2), { fill: '#9aa2ad', effects: SMALL });
   on(-122, 10, 1.15, () => cactus(0, 0, 1));
@@ -442,12 +658,36 @@ function manor() {
   const spire = (x, y, w, h) => { put('spire', `M${x - w} ${y} C${x - w * 0.4} ${y - h * 0.35} ${x - 3} ${y - h * 0.7} ${x} ${y - h} C${x + 3} ${y - h * 0.7} ${x + w * 0.4} ${y - h * 0.35} ${x + w} ${y} C${x + w * 0.4} ${y + 4} ${x - w * 0.4} ${y + 4} ${x - w} ${y} Z`, { fill: '#3a3558', pen: ['#17142a', 0.9], effects: ROOF }); put('weathervane', [rect(x - 0.9, y - h - 12, 1.8, 14), blob(x, y - h - 13, 2.6, 2.6)], { fill: '#8a7a4a' }); };
   const lit = (x, y, w = 13, h = 22) => put('lit_window', `M${x} ${y} L${x} ${y - h + 7} C${x} ${y - h - 2} ${x + w} ${y - h - 2} ${x + w} ${y - h + 7} L${x + w} ${y} Z`, { fill: NIGHT_WINDOW, pen: ['#2a2440', 2.2], effects: { outer: [2, 0, 0.3] } });
   glow(0, -46, 150, 96);
-  put('wing', rect(-84, -74, 168, 76, 2), { fill: '#6a6285', pen: ['#17142a', 0.8], effects: WALL });
+  // Stagger the courses on the same 9-unit rise as the tower cornerstones.
+  const roll = dice(625);
+  function courses(wall, from, to, rows) {
+    const pale = [], dark = [];
+    for (let j = 0; j < rows; j++) {
+      for (let x = from - (j % 2)*9; x < to; x += 18) {
+        const tone = roll();
+        if (tone < .28) continue;
+        (tone < .63 ? pale : dark).push(rect(x, -9*(j+1), 16.6, 7.6, 1.2));
+      }
+    }
+    clipped('texture_limestone', wall, pale, { fill: rgb('#d6d1f0', 23) });
+    clipped('texture_slate', wall, dark, { fill: rgb('#3b3059', 26) });
+  }
+  const wing = put('wing', rect(-84, -74, 168, 76, 2), { fill: '#6a6285', pen: ['#17142a', 0.8], effects: WALL });
+  courses(wing, -84, 84, 9);
   put('wing_roof', poly([[-92, -72], [92, -72], [74, -104], [-74, -104]]), { fill: '#3a3558', pen: ['#17142a', 1], effects: ROOF });
-  put('left_tower', rect(-98, -112, 38, 114, 2), { fill: '#776e94', pen: ['#17142a', 0.8], effects: WALL });
-  put('right_tower', rect(60, -112, 38, 114, 2), { fill: '#776e94', pen: ['#17142a', 0.8], effects: WALL });
+  const left = put('left_tower', rect(-98, -112, 38, 114, 2), { fill: '#776e94', pen: ['#17142a', 0.8], effects: WALL });
+  const right = put('right_tower', rect(60, -112, 38, 114, 2), { fill: '#776e94', pen: ['#17142a', 0.8], effects: WALL });
+  for (const [tower, x] of [[left, -98], [right, 60]]) {
+    courses(tower, x, x + 38, 13);
+    const blocks = Array.from({ length: 12 }, (_, i) => {
+      const width = i % 2 ? 8 : 12;
+      return [rect(x, -108 + 9*i, width, 7.6, 1), rect(x+38-width, -108 + 9*i, width, 7.6, 1)];
+    }).flat();
+    clipped('texture_cornerstones', tower, blocks, { fill: rgb('#c5bedc', 60), effects: { bevel: [1, 1, .32] } });
+  }
   spire(-79, -110, 27, 56); spire(79, -110, 27, 56);
-  put('middle', poly([[-34, 2], [-34, -112], [0, -144], [34, -112], [34, 2]]), { fill: '#7d749b', pen: ['#17142a', 0.8], effects: WALL });
+  const middle = put('middle', poly([[-34, 2], [-34, -112], [0, -144], [34, -112], [34, 2]]), { fill: '#7d749b', pen: ['#17142a', 0.8], effects: WALL });
+  courses(middle, -34, 34, 16);
   put('gable', tube([[-43, -106], [-21, -128], [0, -149], [21, -128], [43, -106]], 9), { fill: '#3a3558', effects: ROOF });
   put('round_window', blob(0, -112, 9, 9), { fill: NIGHT_WINDOW, pen: ['#2a2440', 2.2] });
   put('round_bars', [line([[0, -121], [0, -103]]), line([[-9, -112], [9, -112]])], { pen: ['#2a2440', 1.6] });
@@ -495,6 +735,8 @@ function lodge() {
   put('smoke', [blob(40, -168, 9, 8), blob(48, -184, 12, 10), blob(42, -204, 15, 12)], { fill: rgb('#f4f7fb', 170), effects: { bevel: [5, 5, 0.3] } });
   put('chimney', rect(30, -158, 20, 88, 2), { fill: '#8d8f98', pen: [DARK, 0.7], effects: WALL });
   const front = put('front', poly([[-78, 2], [0, -138], [78, 2]]), { fill: '#a96b38', pen: [DARK, 0.8], effects: WALL });
+  clipped('texture_log_lips', front, Array.from({ length: 12 }, (_, i) => rect(-90, -6.8 - i*11, 180, 2)),
+    { fill: rgb('#ffdf89', 58) });
   clipped('logs', front, Array.from({ length: 12 }, (_, i) => line([[-90, -8 - i * 11], [90, -8 - i * 11]])), { pen: [rgb('#5a3214', 150), 2] });
   put('big_window', poly([[-23, -62], [-23, -78], [0, -106], [23, -78], [23, -62]]), { fill: NIGHT_WINDOW, pen: ['#5a3214', 2.8] });
   put('window_bars', [line([[0, -104], [0, -62]]), line([[-23, -78], [23, -78]])], { pen: ['#5a3214', 2] });
@@ -526,7 +768,7 @@ function harbor() {
   put('lantern_top', 'M-107 -183 C-104 -196 -80 -196 -77 -183 Z', { fill: '#d23a36', effects: ROOF });
   door(-100, 2, 16, 26, '#5b3a26');
   // Fishermen's hall
-  const hall = put('hall', poly([[-44, 2], [-44, -66], [16, -106], [76, -66], [76, 2]]), { fill: '#3f7f9a', pen: [DARK, 0.8], effects: WALL });
+  const hall = put('hall', poly([[-44, 2], [-44, -66], [16, -106], [76, -66], [76, 2]]), { fill: '#3f7f9a', material: 'shed', pen: [DARK, 0.8], effects: WALL });
   clipped('boards', hall, Array.from({ length: 11 }, (_, i) => line([[-50, -6 - i * 10], [80, -6 - i * 10]])), { pen: [rgb('#1d4a60', 140), 1.6] });
   put('hall_roof', tube([[-55, -57], [-20, -82], [16, -109], [52, -82], [87, -57]], 13), { fill: '#54443c', effects: ROOF });
   on(16, -76, 1, () => {
@@ -580,9 +822,11 @@ function agency() {
 /** The agency's van, on its way to the next job. */
 function van() {
   put('van_ears', [-20, 12].map((x) => `M${x - 9} -47 L${x - 5} -64 L${x + 9} -49 Z`), { fill: '#e8912c', pen: [DARK, 0.8], effects: SMALL });
-  put('van', 'M-44 -6 L-44 -42 C-44 -48 -41 -51 -35 -51 L16 -51 C24 -51 28 -48 32 -41 L38 -30 C46 -28 50 -25 50 -18 L50 -6 Z', { fill: '#f0a030', pen: [DARK, 1], effects: { bevel: [7, 5, 0.6], inner: [6, 0.4], outer: [7, 0, 0.55] } });
+  const body = put('van', 'M-44 -6 L-44 -42 C-44 -48 -41 -51 -35 -51 L16 -51 C24 -51 28 -48 32 -41 L38 -30 C46 -28 50 -25 50 -18 L50 -6 Z', { fill: '#f0a030', pen: [DARK, 1], effects: { bevel: [7, 5, 0.6], inner: [6, 0.4], outer: [7, 0, 0.55] } });
+  clipped('texture_gloss', body, ['M-42 -46 L31 -46 L37 -36 C8 -41 -9 -37 -42 -41 Z', rect(-42, -24, 90, 2)], { fill: rgb('#fff3a0', 69) });
   put('van_band', 'M-44 -20 L50 -20 L50 -12 L-44 -12 Z', { fill: '#fbf0d8' });
-  put('van_window', 'M12 -45 L18 -45 C22 -45 24 -43 27 -38 L31 -30 L12 -30 Z', { fill: '#c9ecf8', pen: [DARK, 1.2], effects: { inner: [3, 0.4] } });
+  const glass = put('van_window', 'M12 -45 L18 -45 C22 -45 24 -43 27 -38 L31 -30 L12 -30 Z', { fill: '#c9ecf8', pen: [DARK, 1.2], effects: { inner: [3, 0.4] } });
+  clipped('texture_reflection', glass, ['M21 -46 L26 -46 L17 -29 L12 -29 Z', 'M28 -46 L30 -46 L21 -29 L19 -29 Z'], { fill: rgb('#ffffff', 158) });
   put('van_paw', [blob(-17, -31, 7, 5.6), blob(-26, -37, 2.8, 3.6, -20), blob(-20.5, -43, 2.8, 3.8), blob(-13.5, -43, 2.8, 3.8), blob(-8, -37, 2.8, 3.6, 20)], { fill: '#5a3a10' });
   put('van_light', blob(47, -21, 3, 4), { fill: '#fff3b8', pen: [DARK, 0.8] });
   put('van_whiskers', ['M44 -14 L58 -18', 'M44 -11 L59 -11', 'M44 -8 L58 -4'], { pen: ['#2a1c12', 1.3] });
@@ -597,6 +841,7 @@ function stop(name, rim, face, edge) {
     put('rim', blob(0, 0, 32, 32), { fill: rim, pen: [edge, 1.6], effects: { bevel: [5, 2, 0.75], inner: [4, 0.4], outer: [7, 0, 0.6] } });
     put('face', blob(0, 0, 23.5, 23.5), { fill: face, pen: [edge, 1.2], effects: { inner: [6, 0.55] } });
   });
+  applyTextures();
   png(name);
   save(name);
 }
@@ -604,6 +849,7 @@ function stop(name, rim, face, edge) {
 const place_ = (name, paint, w = PLACE_W, h = PLACE_H, x = PLACE_X, y = PLACE_Y) => () => {
   canvas(w * K, h * K);
   on(x, y, 1, paint);
+  applyTextures();
   png(`map_${name}`);
   save(`map_${name}`);
 };
@@ -614,4 +860,13 @@ const PLACES = {
   harbor: place_('09_harbor', harbor), agency: place_('10_agency', agency), van: place_('van', van, 130, 90, 62, 74),
   stops: () => { stop('map_stop', GOLD, '#3a2a4a', GOLD_EDGE); stop('map_stop_locked', '#9aa0ae', '#3c4050', '#2c3040'); },
 };
-for (const name of Object.keys(PLACES)) if (!ONLY.length || ONLY.includes(name)) PLACES[name]();
+for (const name of Object.keys(PLACES)) if (!ONLY.length || ONLY.includes(name)) {
+  doc = null;
+  try {
+    PLACES[name]();
+  } catch (error) {
+    if (doc) doc.close();
+    if (lender && lender !== doc) lender.close();
+    throw error;
+  }
+}

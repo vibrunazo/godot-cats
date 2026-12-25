@@ -78,6 +78,13 @@ def text_paths(source: str) -> dict[str, str]:
 
 def build(name: str, preview: bool, force: bool, only: list[str]) -> bool:
     source = (HERE / f"{name}.js").read_text(encoding="utf8")
+    if name == "level_map":
+        # Keep compact grayscale tiles in git. Affinity bitmap fills blend in the canvas RGB space.
+        tiles = WORK / "map_tiles"
+        tiles.mkdir(exist_ok=True)
+        for tile in (ROOT / "tools/map_art/textures").glob("*.png"):
+            with Image.open(tile) as image:
+                image.convert("RGB").save(tiles / tile.name)
     for template in re.findall(r"^// template: (\S+)", source, re.M):
         shutil.copy2(DESIGNS / f"{template}.afdesign", WORK / f"{template}.afdesign")
     out = WORK / "out"
