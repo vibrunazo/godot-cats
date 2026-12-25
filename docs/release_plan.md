@@ -42,10 +42,15 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   mouse trail runs through it with ten stops, one per level. Each stop shows whether it is locked, its stars and the cat
   it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already.
 - A picture of the map goes to the user for approval before the screen is built. Drawn on 2026-12-25. The user approved the
-  general direction and asked for textures as polish, which GPT-6.3 Astra added the same day at the user's request:
+  general direction and asked for textures as polish, which GPT-6.3 Astra added the same day at the user's request.
+  Then the user found it still too flat, so it got hills, large bevels and gradients like the cats have:
   `docs/level_map_tablet.jpg` and `docs/level_map_phone.jpg`. The bottom row is worked by day, the top row in
   the evening, and the last job is next door to the first. Cats that have not joined yet are silhouettes.
 - The back button pauses a battle and goes back a step in menus.
+- A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
+  a screen of its own inside the agency, opened by tapping the agency's building on the map, with the van staying the
+  marker for the next job. Leaving room for that tap on the map screen is enough for now. Lasting upgrades would need
+  something to pay with and a new look at the balance, since the levels are balanced without them.
 
 ### 2. Winning and losing
 - Winning counts up the stars, then reveals the new cat.

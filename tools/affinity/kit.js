@@ -161,7 +161,7 @@ function add(definition, name, parent, effects) {
   return node;
 }
 
-const brush = (fill) => (fill ? FillDescriptor.createSolid(typeof fill === 'string' ? rgb(fill) : fill) : FillDescriptor.createNone());
+const brush = (fill) => (fill instanceof FillDescriptor ? fill : fill ? FillDescriptor.createSolid(typeof fill === 'string' ? rgb(fill) : fill) : FillDescriptor.createNone());
 
 /** Adds a filled and/or stroked path. `pen` is [color, width]. */
 function draw(name, text, { fill, pen, parent, effects } = {}) {

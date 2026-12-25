@@ -15,7 +15,8 @@ const scaled = (fx, k) => fx && {
 // Each swatch is a clipped curve with an embedded bitmap fill. A layer's opacity controls
 // the relief independently of the colour and FX on its parent. Angles follow the grain.
 const { Bitmap, RasterExtendType, RasterResamplerType } = require('/rasterobject.js');
-const { BitmapFill } = require('/fills.js');
+const { BitmapFill, GradientFill, GradientFillType } = require('/fills.js');
+const { Gradient } = require('/colours.js');
 const { TransformBuilder } = require('/geometry.js');
 const { BlendMode } = require('affinity:common');
 const bitmaps = new Map();
@@ -33,8 +34,10 @@ function swatch(names, tile, strength, angle = 0, mode = BlendMode.Overlay, scal
   for (const name of names.split(' ')) materials[name] = { tile, strength, angle, mode, scale };
 }
 const hard = BlendMode.HardLight;
-swatch('grass', 'turf', .26);
-swatch('dusk', 'turf', .26, 14);
+swatch('hill', 'turf', .26);
+swatch('dusk_hill', 'turf', .26, 14);
+swatch('dune', 'dunes', .255);
+swatch('drift', 'powder', .081, 0, hard);
 swatch('manor_lawn', 'turf', .095, -18, hard, .86);
 swatch('meadow moss', 'moss', .21);
 swatch('temple_sand_rim', 'moss', .28);
@@ -98,12 +101,59 @@ function texture(parent, { tile, strength, angle, mode, scale }, rim = null) {
   return child;
 }
 
-/** draw() in screen units at the current spot. */
-function put(name, text, { fill, pen, parent, effects, material = name } = {}) {
+// Volume. The sprites look round because their bevel is a sixth as wide as the shape (Cat01: 8 on a body of 48) and
+// because they darken from top to bottom. put() gives every solid shape with effects both of these.
+const FLAT = new Set('window lit_window big_window round_window door_glass van_window crane_window cabin_window light lantern_light hole screens road'.split(' '));
+const WIDE = new Set('hill dusk_hill dune drift desert snow cobbles plaza manor_lawn temple_sand sea earth field concrete'.split(' '));
+
+const brightness = (hex) => [0.3, 0.59, 0.11].reduce((sum, part, i) => sum + part * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255, 0);
+/** A color as it looks in the light at the top of a shape, on its middle, and in the shade at its foot. */
+function shades(hex, depth = 1) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const light = brightness(hex);
+  // The shade is deeper in color, not only darker: yellow turns to amber and snow to blue. Plain darkening made
+  // cheese olive and cream gray. Pale things darken less than the others, or they would look dirty.
+  const low = 1 - (0.4 - 0.3 * light) * depth, rich = 1 + 0.6 * depth;
+  const to = (list) => '#' + list.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  const peak = Math.max(...c);
+  return [to(c.map((v) => v * (1 + 0.16 * depth) + 12 * depth)), hex, to(c.map((v) => peak * (v / peak) ** rich * low))];
+}
+/** A fill that runs through `colors` from y = `top` down to y = `foot`, both in pixels of the document. */
+function downward(colors, top, foot, noise = 0) {
+  const gradient = Gradient.create(colors.map((color, i) => ({ colour: typeof color === 'string' ? rgb(color) : color, position: [0, 0.42, 1][i], midpoint: 0.5 })));
+  gradient.noise = noise;
+  const matrix = new TransformBuilder().scaleXY(foot - top, foot - top).rotate(Math.PI / 2).translateXY(0, top).transform;
+  return FillDescriptor.create(GradientFill.create(gradient, GradientFillType.Linear), true, matrix, BlendMode.Normal, false);
+}
+function bounds(outline) {
+  const n = outline.match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2);
+  return { top: Math.min(...ys), foot: Math.max(...ys), size: Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) };
+}
+/** Effects as large as the shape asks for, in pixels of the document. */
+function swell(effects, size, most) {
+  const r = Math.min(size / 6, most * K);
+  return {
+    bevel: effects.bevel && (r > effects.bevel[0] ? [r, r * 0.9, effects.bevel[2]] : effects.bevel),
+    inner: effects.inner && [Math.max(effects.inner[0], r), effects.inner[1]],
+    outer: effects.outer && [Math.max(effects.outer[0], Math.min(r, 12 * K)), effects.outer[1], effects.outer[2]],
+  };
+}
+
+/** draw() in screen units at the current spot. `span` sets where the shading starts and ends, instead of the shape's own top and foot. */
+function put(name, text, { fill, pen, parent, effects, material = name, span, depth = 1 } = {}) {
   parent = parent || region;
   const k = K * spot.s;
   const surface = fill && materials[material];
-  if (typeof fill === 'string' && !name.startsWith('texture_')) {
+  const outline = place(Array.isArray(text) ? text.join(' ') : text, spot.x * K, spot.y * K, 0, k);
+  let look = scaled(effects, k);
+  if (typeof fill === 'string' && (span || effects && !FLAT.has(name) && !name.startsWith('texture_'))) {
+    const box = bounds(outline);
+    if ((outline.match(/M/g) || []).length === 1) look = swell(look, box.size, WIDE.has(name) ? 34 : 16);
+    // The white highlight of a wide bevel would lie on dark land like fog.
+    if (look && look.bevel && WIDE.has(name)) look.bevel[2] *= Math.min(1, 0.35 + 1.6 * brightness(fill));
+    const [top, foot] = span ? span.map((y) => (spot.y + y * spot.s) * K) : [box.top, box.foot];
+    fill = downward(shades(fill, depth), top, foot, surface ? .023 : .013);
+  } else if (typeof fill === 'string' && !name.startsWith('texture_')) {
     fill = rgb(fill);
     fill.noise = name === 'road' ? .033 : surface ? .023 : .013;
   }
@@ -112,8 +162,7 @@ function put(name, text, { fill, pen, parent, effects, material = name } = {}) {
     edge.noise = .034;
     pen = [edge, pen[1]];
   }
-  const outline = place(Array.isArray(text) ? text.join(' ') : text, spot.x * K, spot.y * K, 0, k);
-  const node = draw(name, outline, { fill, pen: pen && [pen[0], pen[1] * k], parent, effects: scaled(effects, k) });
+  const node = draw(name, outline, { fill, pen: pen && [pen[0], pen[1] * k], parent, effects: look });
   if (surface) {
     if (['bank', 'beach', 'surf', 'temple_sand_rim', 'desert_rim'].includes(name)) {
       texture(parent, surface, { outline, width: pen[1] * k });
@@ -209,15 +258,15 @@ function sinkRoad(road) {
   const shade = style.inner.clone(), lip = style.outer.clone();
   shade.enabled = true;
   shade.angle = lip.angle = Math.PI / 4;
-  shade.offset = 3.5 * K;
-  shade.radius = 5 * K;
+  shade.offset = 5 * K;
+  shade.radius = 8 * K;
   shade.intensity = 0;
-  shade.opacity = .42;
+  shade.opacity = .62;
   lip.enabled = true;
   lip.offset = 1.65 * K;
   lip.radius = 1.8 * K;
   lip.intensity = 0;
-  lip.opacity = .32;
+  lip.opacity = .45;
   lip.colour = rgb('#fff7dc');
   lip.blendMode = BlendMode.Screen;
   run(DocumentCommand.createSetInnerShadowLayerEffect(only(road), shade, 0));
@@ -262,13 +311,13 @@ function wearRoad(road) {
 }
 
 /** Small fans of bent grass with the same top-left light as the battle terrain. */
-function tufts(parent, box, seed, color) {
+function tufts(parent, box, seed, color, span) {
   sow('texture_tufts', parent, box, 56, seed, (x, y, roll) => {
     const angle = roll()*360;
     return [-1, 0, 1].map((side) => place(
       'M0 0 C-3 -4 -2 -9 3 -13 C0 -8 1 -5 0 0 Z',
       x + side*1.6, y, angle + side*(36 + roll()*20), .52 + roll()*.53)).join(' ');
-  }, { fill: color, effects: { bevel: [1.2, 1, .34], outer: [2.7, 0, .35] } });
+  }, { fill: color, span, effects: { bevel: [1.2, 1, .34], outer: [2.7, 0, .35] } });
 }
 
 /** An uneven patch of land around cx, cy. */
@@ -309,16 +358,23 @@ function ground() {
 }
 
 function drawGround(map) {
-  const all = [-60, -60, WIDTH + 120, HEIGHT + 120];
-  const grass = put('grass', rect(...all), { fill: '#1f7a2a' });
-  for (const [i, [x, y, rx, ry]] of [[120, 1110, 170, 90], [420, 800, 90, 60], [660, 1040, 80, 50], [1050, 1130, 150, 70], [1010, 730, 80, 50], [1330, 1010, 70, 60]].entries()) put('meadow', patch(x, y, rx, ry, 40 + i), { fill: rgb('#3c9a3a', 150), parent: grass, effects: { bevel: [6, 6, 0.3] } });
-
-  tufts(grass, [-20, 560, 1860, 740], 47, '#26802c');
-
-  // Evening falls over the northern half.
-  const dusk = put('dusk', smooth([[-80, -80], [900, -100], [1900, -80], [1910, 640], [1800, 690], [1650, 700], [1500, 668], [1360, 690], [1210, 650], [1060, 668], [930, 652], [790, 676], [650, 640], [500, 676], [360, 690], [210, 664], [70, 690], [-80, 660]]), { fill: '#1a5a45', effects: { bevel: [10, 10, 0.35], outer: [14, 0, 0.35] } });
-
-  tufts(dusk, [-20, -40, 1860, 740], 48, '#205e49');
+  // The land lies in long hills, one in front of the other from north to south. Each has a bright crest and grows dark
+  // toward its foot, where the next crest stands out against it. The crests run beside the road, not across it.
+  const hill = (name, crest, foot, color, seed, grass) => {
+    const top = Math.min(...crest.map((p) => p[1])), span = [top, foot];
+    const node = put(name, smooth([...crest, [2000, crest[crest.length - 1][1]], [2000, 1500], [-180, 1500], [-180, crest[0][1]]]), { fill: color, span, effects: { bevel: [9, 9, 0.65], inner: [12, 0.3], outer: [12, 0, 0.55] } });
+    tufts(node, [-20, top + 10, 1860, foot - top + 60], seed, grass, span);
+    return node;
+  };
+  // Evening in the north.
+  hill('dusk_hill', [[-80, -160], [900, -160], [1900, -160]], 170, '#1a5a45', 48, '#23674f');
+  hill('dusk_hill', [[-80, 60], [200, 84], [420, 60], [900, 90], [1130, 70], [1290, 112], [1460, 84], [1640, 40], [1900, 70]], 350, '#1a5a45', 38, '#23674f');
+  hill('dusk_hill', [[-80, 300], [160, 270], [420, 330], [700, 300], [960, 330], [1120, 262], [1260, 300], [1400, 250], [1600, 200], [1900, 240]], 600, '#1a5a45', 58, '#23674f');
+  hill('dusk_hill', [[-80, 650], [120, 662], [300, 640], [440, 616], [580, 572], [724, 552], [884, 618], [1000, 622], [1150, 560], [1260, 590], [1400, 632], [1560, 612], [1700, 640], [1900, 600]], 700, '#1a5a45', 68, '#23674f');
+  // Day in the south.
+  hill('hill', [[-80, 672], [70, 690], [210, 664], [360, 690], [500, 676], [650, 644], [790, 676], [930, 654], [1060, 670], [1210, 652], [1360, 690], [1500, 668], [1900, 690]], 985, '#1f7a2a', 47, '#2a8a30');
+  hill('hill', [[-80, 912], [90, 922], [236, 948], [390, 980], [552, 996], [716, 958], [872, 938], [1034, 1006], [1196, 1010], [1360, 960], [1900, 960]], 1170, '#1f7a2a', 57, '#2a8a30');
+  hill('hill', [[-80, 1130], [120, 1092], [330, 1132], [560, 1104], [760, 1134], [940, 1098], [1120, 1138], [1300, 1112], [1900, 1140]], 1330, '#1f7a2a', 67, '#2a8a30');
 
   // Coast in the northwest, with a beach.
   const coast = [[262, -90], [560, -110], [800, -90], [776, 40], [742, 140], [748, 240], [716, 330], [640, 372], [560, 366], [470, 392], [398, 372], [352, 300], [366, 190], [318, 90]];
@@ -329,6 +385,8 @@ function drawGround(map) {
 
   // Snow on the mountains in the middle of the north, with foothills.
   const snow = land('snow', smooth([[830, -80], [960, -100], [1080, -80], [1096, 60], [1062, 170], [1090, 280], [1052, 390], [1064, 480], [1010, 560], [930, 632], [850, 628], [780, 590], [740, 500], [768, 410], [790, 320], [800, 210], [840, 90]]), '#8fb0b4', '#d6e5f4');
+  const folds = (name, parent, color, crests) => crests.forEach(([foot, ...crest]) => put(name, smooth([...crest, [2000, crest[crest.length - 1][1]], [2000, 1500], [-180, 1500], [-180, crest[0][1]]]), { fill: color, parent, span: [Math.min(...crest.map((p) => p[1])), foot], effects: { bevel: [9, 9, 0.5], inner: [10, 0.2], outer: [10, 0, 0.35] } }));
+  folds('drift', snow, '#d6e5f4', [[420, [700, 250], [820, 268], [930, 236], [1040, 262], [1140, 240]], [660, [700, 470], [800, 440], [930, 452], [1040, 420], [1140, 440]]]);
   sow('texture_ice', snow, [720, 0, 400, 640], 35, 22, (x, y, r) => {
     const size = .6 + r()*.66;
     return place('M0 -3 L.85 -.8 L3 0 L.85 .8 L0 3 L-.85 .8 L-3 0 L-.85 -.8 Z', x, y, 0, size);
@@ -349,7 +407,7 @@ function drawGround(map) {
   // The manor's park, darker than the meadows.
   const manor = land('manor_lawn', patch(1590, 440, 210, 176, 21, 0.1, 16), '#184a42', '#123b3f');
 
-  tufts(manor, [1360, 240, 480, 420], 49, '#194648');
+  tufts(manor, [1360, 240, 480, 420], 49, '#1d4f50', [264, 616]);
 
   // The quay: planks along the shore and a pier into the sea.
   const boards = (x, y, w, h, across) => {
@@ -407,6 +465,7 @@ function drawGround(map) {
 
   // The desert fills the southeast.
   const desert = land('desert', smooth([[1420, 700], [1500, 676], [1600, 716], [1720, 690], [1900, 716], [1900, 1340], [1290, 1340], [1330, 1230], [1420, 1150], [1396, 1050], [1420, 960], [1386, 870], [1404, 780]]), '#d9a566', '#cb6431');
+  folds('dune', desert, '#cb6431', [[1120, [1300, 960], [1430, 925], [1560, 945], [1700, 915], [1900, 950]], [1330, [1200, 1130], [1400, 1105], [1560, 1140], [1720, 1100], [1900, 1130]]]);
   const dunes = [];
   for (let i = 0; i < 26; i++) { const x = 1380 + (i * 97) % 440, y = 700 + i * 25; dunes.push(`M${x} ${y} C${x + 22} ${y - 9} ${x + 50} ${y - 9} ${x + 76} ${y} C${x + 92} ${y + 5} ${x + 106} ${y + 4} ${x + 118} ${y - 1}`); }
   put('texture_dune_crests', place(dunes.join(' '), 0, -2.8), { pen: [rgb('#ffbc66', 81), 3.4], parent: desert });
@@ -696,7 +755,7 @@ function manor() {
   put('stairs', [rect(-22, 0, 44, 6, 2), rect(-28, 5, 56, 6, 2)], { fill: '#8f8aa3', effects: SMALL });
   const iron = [];
   for (const side of [-1, 1]) for (let i = 0; i < 8; i++) { const x = side * (44 + i * 13); iron.push(`M${x - 1.6} 16 L${x - 1.6} -8 L${x} -13 L${x + 1.6} -8 L${x + 1.6} 16 Z`); }
-  put('railing', [...iron, rect(-138, -4, 97, 2.4), rect(41, -4, 97, 2.4), rect(-138, 9, 97, 2.4), rect(41, 9, 97, 2.4)], { fill: '#1d2030', effects: { outer: [2, 0, 0.5] } });
+  put('railing', [...iron, rect(-138, -4, 97, 2.4), rect(41, -4, 97, 2.4), rect(-138, 9, 97, 2.4), rect(41, 9, 97, 2.4)], { fill: '#565c86', effects: { outer: [2, 0, 0.5] } });
   // Fog
   for (const [x, y, rx, ry, a] of [[-96, 8, 60, 13, 60], [-60, 20, 74, 12, 70], [70, 12, 72, 13, 60], [104, 22, 56, 11, 70], [10, 26, 90, 9, 55], [-110, -46, 46, 9, 40], [104, -56, 50, 9, 40]]) { put('fog', blob(x, y, rx, ry), { fill: rgb('#c9dcea', a * 0.55) }); put('fog', blob(x, y, rx * 0.75, ry * 0.65), { fill: rgb('#dbe9f3', a * 0.7) }); }
 }
@@ -846,13 +905,23 @@ function stop(name, rim, face, edge) {
   save(name);
 }
 
+/** The soft shadow a place throws on the ground, away from the light in the top left. */
+function footing(half) {
+  const [x, y] = [(spot.x + 7) * K, (spot.y + 3) * K];
+  const gradient = Gradient.create([150, 96, 0].map((alpha, i) => ({ colour: rgb('#0c1020', alpha), position: [0, 0.55, 1][i], midpoint: 0.5 })));
+  const matrix = new TransformBuilder().scaleXY((half + 20) * K, 21 * K).translateXY(x, y).transform;
+  draw('ground_shadow', place(blob(7, 3, half + 20, 21), spot.x * K, spot.y * K, 0, K), { fill: FillDescriptor.create(GradientFill.create(gradient, GradientFillType.Elliptical), true, matrix, BlendMode.Normal, false) });
+}
+
 const place_ = (name, paint, w = PLACE_W, h = PLACE_H, x = PLACE_X, y = PLACE_Y) => () => {
   canvas(w * K, h * K);
-  on(x, y, 1, paint);
+  on(x, y, 1, () => { if (FOOT[name]) footing(FOOT[name]); paint(); });
   applyTextures();
   png(`map_${name}`);
   save(`map_${name}`);
 };
+// Half the width of each place where it meets the ground.
+const FOOT = { '01_garden': 74, '02_farm': 96, '03_temple': 96, '04_site': 92, '05_diner': 88, '06_manor': 102, '07_theater': 90, '08_lodge': 92, '09_harbor': 74, '10_agency': 130, van: 46 };
 const PLACES = {
   ground,
   garden: place_('01_garden', garden), farm: place_('02_farm', farm), temple: place_('03_temple', temple), site: place_('04_site', site),
