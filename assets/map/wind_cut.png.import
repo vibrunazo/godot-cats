@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pwnk6kuc1ut0"
-path="res://.godot/imported/wind.png-4088c15f49f05a375026fa58584ade3b.ctex"
+uid="uid://cuhpjunuylpwk"
+path="res://.godot/imported/wind_cut.png-bd030a09f85de90cd6cb8b35cb8d23e0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/map/wind.png"
-dest_files=["res://.godot/imported/wind.png-4088c15f49f05a375026fa58584ade3b.ctex"]
+source_file="res://assets/map/wind_cut.png"
+dest_files=["res://.godot/imported/wind_cut.png-bd030a09f85de90cd6cb8b35cb8d23e0.ctex"]
 
 [params]
 

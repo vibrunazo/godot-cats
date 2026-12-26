@@ -20,7 +20,8 @@
 [ext_resource type="Texture2D" path="res://assets/map/start_button.png" id="18"]
 [ext_resource type="FontFile" path="res://assets/fonts/PermanentMarker-Regular.ttf" id="19"]
 [ext_resource type="Shader" path="res://resources/map/wind.gdshader" id="20"]
-[ext_resource type="Texture2D" path="res://assets/map/wind.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/map/wind_moves.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/map/wind_cut.png" id="23"]
 [ext_resource type="PackedScene" path="res://scenes/UI/MapBirds.tscn" id="22"]
 
 [sub_resource type="Curve2D" id="road"]
@@ -37,6 +38,7 @@ events = [SubResource("cancel")]
 
 [sub_resource type="ShaderMaterial" id="wind"]
 shader = ExtResource("20")
+shader_parameter/cut = ExtResource("23")
 shader_parameter/moves = ExtResource("21")
 shader_parameter/noise = ExtResource("16")
 

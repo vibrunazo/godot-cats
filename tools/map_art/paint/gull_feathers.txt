@@ -1,0 +1,7 @@
+The first picture shows one seagull with its wings spread wide, twice: on the left seen from straight above, on the right seen from straight below. It decides where each gull is, how large it is, and its outline. Keep all of that exactly, down to the edges of the wings, the tail and the beak.
+
+Give both gulls real plumage. From above: a snow white head, neck, body and tail; silver gray wings with rows of overlapping feathers, small rounded coverts along the front of the wing and long flight feathers behind them, each with a fine pale edge; black wing tips with small white spots; an orange beak. From below: white and cream underwings with soft long flight feathers, a white belly with fine downy feathers, black wing tips. The feathers are large and easy to see, since the bird is shown small.
+
+It is a bird from a cozy, high quality 3D game with real materials and hand painted textures, like the landscape of the second picture. Even, soft light without strong shadows, since the picture will be wrapped around a 3D model.
+
+Keep the plain flat green background. No shadow on the background, no drawn outlines, no text, no extra objects, no legs. Exactly two gulls, side by side.

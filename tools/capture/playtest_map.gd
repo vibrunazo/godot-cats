@@ -102,7 +102,8 @@ func _test_wind_water_and_smoke() -> void:
 	for what: String in moving:
 		var moved: float = _difference(before, after, moving[what], map)
 		_check(moved > 0.1, "%s moves (%.2f)" % [what, moved])
-	var still: Dictionary[String, Rect2] = {"the lower bridge": Rect2(730.0, 890.0, 60.0, 35.0), "the barn": Rect2(560.0, 760.0, 60.0, 60.0), "the road": Rect2(1100.0, 925.0, 60.0, 15.0)}
+	var still: Dictionary[String, Rect2] = {"the lower bridge": Rect2(730.0, 890.0, 60.0, 35.0), "the barn": Rect2(560.0, 760.0, 60.0, 60.0), "the road": Rect2(1100.0, 925.0, 60.0, 15.0),
+		"the grass beside a tree": Rect2(880.0, 1020.0, 16.0, 30.0), "the grass beside the wheat": Rect2(600.0, 622.0, 100.0, 14.0)}
 	for what: String in still:
 		var moved: float = _difference(before, after, still[what], map)
 		_check(moved < 0.01, "%s stands still (%.2f)" % [what, moved])
