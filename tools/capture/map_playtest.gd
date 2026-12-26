@@ -52,6 +52,8 @@ func _open_map() -> Node:
 	return main.get("el_map")
 
 
+## Presses and lets go within one frame. With a frame in between, the click got lost now and then while other tests opened
+## their windows, since Windows then tells this one about its focus and the real mouse.
 func _click(point: Vector2) -> void:
 	for down: bool in [true, false]:
 		var event: InputEventMouseButton = InputEventMouseButton.new()
@@ -59,7 +61,8 @@ func _click(point: Vector2) -> void:
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
 		root.push_input(event, true)
-		await process_frame
+	await process_frame
+	await process_frame
 
 
 ## Where a stop's medallion is on the screen, with its stars.

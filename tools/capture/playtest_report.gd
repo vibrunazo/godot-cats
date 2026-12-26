@@ -44,15 +44,30 @@ func _wait(seconds: float) -> void:
 	await create_timer(seconds, true, false, true).timeout
 
 
+## Presses and lets go within one frame. With a frame in between, the click got lost now and then while other tests opened
+## their windows, since Windows then tells this one about its focus and the real mouse.
 func _click(button: Control) -> void:
 	for down: bool in [true, false]:
 		var event: InputEventMouseButton = InputEventMouseButton.new()
-		event.position = root.get_final_transform() * button.get_global_rect().get_center()
+		event.position = button.get_global_rect().get_center()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
-		Input.parse_input_event(event)
-		Input.flush_buffered_events()
+		root.push_input(event, true)
+	await process_frame
+	await process_frame
+
+
+## Gives the window another size and waits until pictures of it have that size too, which takes a while on a busy
+## computer. Gives up after three seconds, as a window can be larger than the screen allows.
+func _resize(size: Vector2i) -> void:
+	root.size = size
+	var since: int = Time.get_ticks_msec()
+	var steady: int = 0
+	while steady < 8 and Time.get_ticks_msec() - since < 3000:
 		await process_frame
+		await RenderingServer.frame_post_draw
+		var picture: Image = root.get_texture().get_image()
+		steady = steady + 1 if picture == null or picture.get_size() == size else 0
 
 
 func _open(level: String) -> Node:
@@ -161,12 +176,10 @@ func _test_win() -> void:
 	_check(report.el_review.visible_ratio == 1.0 and report.el_note.modulate.a == 1.0 and report.el_figure.modulate == Color.WHITE, "the review is written and the cat in the light")
 	_check(report.el_score.text.contains(str(int(current_scene.max_life))) and not report.el_goal.text.is_empty(), "it tells how much cheese was saved")
 	for shape: String in SHAPES:
-		root.size = SHAPES[shape]
-		await process_frame
-		await process_frame
+		await _resize(SHAPES[shape])
 		_check(_is_on_screen(report), "everything fits on a %s" % shape)
 		await _shoot("report_won_%s" % shape)
-	root.size = SHAPES["phone"]
+	await _resize(SHAPES["phone"])
 	await _click(report.el_side_button)
 	await process_frame
 	await process_frame
@@ -206,12 +219,10 @@ func _test_loss() -> void:
 	_check(not report.won and report.el_name.text == "mouse_kangaroo" and report.el_text.text == "tip_kangaroo", "losing names them, with a tip")
 	_check(report.el_figure.modulate == Color.WHITE and report.el_note.modulate.a == 1.0, "and shows them")
 	for shape: String in SHAPES:
-		root.size = SHAPES[shape]
-		await process_frame
-		await process_frame
+		await _resize(SHAPES[shape])
 		_check(_is_on_screen(report), "everything fits on a %s" % shape)
 		await _shoot("report_lost_%s" % shape)
-	root.size = SHAPES["phone"]
+	await _resize(SHAPES["phone"])
 	await _click(report.el_button)
 	await process_frame
 	await process_frame
@@ -222,7 +233,7 @@ func _run() -> void:
 	_progress = root.get_node("Progress")
 	_game_data = root.get_node("GameData")
 	TranslationServer.set_locale("en")
-	root.size = SHAPES["phone"]
+	await _resize(SHAPES["phone"])
 	await _test_texts()
 	await _test_win()
 	await _test_loss()
