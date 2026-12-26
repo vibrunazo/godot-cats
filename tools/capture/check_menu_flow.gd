@@ -85,7 +85,8 @@ func _run() -> void:
 	assert(scene.get("state") == 1 and not play.is_visible_in_tree(), "Tapping Play did not open the map")
 	print("PASS: a tap opens the map")
 	var stops: Control = scene.get_node("CanvasLayer/LevelMap/Stage/Stops") as Control
-	assert(root.gui_get_focus_owner() == stops.get_node("Map01"), "The map did not choose the next level")
+	var start: Button = scene.get_node("CanvasLayer/LevelMap/Stage/StartButton") as Button
+	assert(root.gui_get_focus_owner() == start and scene.get("el_map").get("ready_level") == "Map01", "The map did not offer the next level")
 	await _key(KEY_RIGHT)
 	assert(root.gui_get_focus_owner() == stops.get_node("Map02"), "The right arrow did not lead to level 2")
 	for argument: String in OS.get_cmdline_user_args():
@@ -104,13 +105,20 @@ func _run() -> void:
 	await _key(KEY_DOWN)
 	assert(root.gui_get_focus_owner() == stops.get_node("Map03"), "The down arrow did not lead back")
 	await _key(KEY_ENTER)
-	# The van drives there first.
+	# The van drives there, then the start button waits for another Enter.
 	await create_timer(2.0).timeout
-	if current_scene == null or current_scene.scene_file_path != "res://scenes/maps/Map03.tscn":
-		push_error("MENU TEST FAILED: Enter did not play the focused level")
+	if current_scene != scene or root.gui_get_focus_owner() != start:
+		push_error("MENU TEST FAILED: Enter did not bring the van and the start button")
 		quit(1)
 		return
-	print("PASS: Enter plays the focused level")
+	print("PASS: Enter sends the van to the focused level")
+	await _key(KEY_ENTER)
+	await create_timer(0.5).timeout
+	if current_scene == null or current_scene.scene_file_path != "res://scenes/maps/Map03.tscn":
+		push_error("MENU TEST FAILED: Enter did not start the level")
+		quit(1)
+		return
+	print("PASS: Enter on the start button plays the level")
 	current_scene.queue_free()
 	current_scene = null
 	await process_frame

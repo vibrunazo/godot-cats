@@ -55,14 +55,9 @@ func _run() -> void:
 		stage.position = goal if frame == 0 else stage.position.lerp(goal, 0.25)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg("%s/%03d.jpg" % [_out, frame], 0.93)
-		if _to > 0:
-			if frame == 15:
-				map.call("travel", levels[_to - 1])
-			# The level starts now.
-			if frame > 15 and (map.get("chosen") as String).is_empty():
-				break
-			continue
-		after += 1 if (map.get("arriving") as String).is_empty() else 0
+		if _to > 0 and frame == 15:
+			map.call("travel", levels[_to - 1])
+		after += 1 if frame > 15 and map.get("ready_level") == map.get("van_level") else 0
 		if after > 75:
 			break
 	quit(0)

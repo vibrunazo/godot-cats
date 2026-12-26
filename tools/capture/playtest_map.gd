@@ -43,9 +43,9 @@ func _test_stops() -> void:
 	_win(2)
 	var map: Node = await _open_map()
 	var next: Control = map.get_stop(_levels[2])
-	_check(root.gui_get_focus_owner() == next, "the map opens with the next job chosen")
+	_check(root.gui_get_focus_owner() == map.el_start and map.ready_level == _levels[2], "the map opens with the next job ready to start")
 	await create_timer(0.8).timeout
-	_check(next.el_glow.modulate.a > 0.3 and map.get_stop(_levels[0]).el_glow.modulate.a < 0.1, "only the chosen stop shines")
+	_check(next.el_glow.modulate.a > 0.3 and map.get_stop(_levels[0]).el_glow.modulate.a < 0.1, "only the stop where the van waits shines")
 	var wrong: Array[String] = []
 	var in_order: bool = true
 	var seen: Array[String] = []
@@ -127,8 +127,12 @@ func _test_taps() -> void:
 	map.modulate.a = 1.0
 	# The building stands above the medallion.
 	await _click(_medal(map.get_stop(_levels[1])).get_center() - Vector2(0.0, 110.0))
-	await create_timer(1.8).timeout
-	_check(current_scene != null and current_scene.scene_file_path.contains(_levels[1]), "a tap on an open stop's building starts its level")
+	await create_timer(2.0).timeout
+	_check(current_scene.scene_file_path == MAIN and map.ready_level == _levels[1], "a tap on an open stop's building brings the van, but does not start the level")
+	await _click(map.el_start.get_global_transform() * (map.el_start.size / 2.0))
+	await process_frame
+	await process_frame
+	_check(current_scene != null and current_scene.scene_file_path.contains(_levels[1]), "a tap on the start button does")
 
 
 func _test() -> void:

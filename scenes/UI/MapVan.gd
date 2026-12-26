@@ -34,6 +34,20 @@ const SPIN: float = 0.55
 ## The van leans at most this far, in radians, where the road climbs a bridge.
 const STEEPEST: float = 0.3
 
+## The body rides on springs. A push now and then sets it rocking, and it swings slowly until it has settled.
+## How fast it swings, in radians per second, and how fast it settles, in shares per second.
+const SPRING: float = 4.6
+const SETTLING: float = 1.1
+## Seconds between two pushes, the shortest and the longest time, while the van waits and while it drives.
+const PUSHES_PARKED: Vector2 = Vector2(0.9, 3.8)
+const PUSHES_DRIVING: Vector2 = Vector2(0.25, 0.8)
+## How hard a push is, in pixels per second for the whole body and in radians per second for its nose.
+const PUSH: Vector2 = Vector2(6.0, 13.0)
+const PUSH_NOSE: float = 0.1
+## The body stays within these heights, in pixels, so it neither leaves its wheels nor sits on the road.
+const LOWEST: float = -3.0
+const HIGHEST: float = 3.5
+
 ## Pixels the body is lifted off its wheels.
 @export var bounce: float = 0.0
 ## Radians the nose is lifted.
@@ -50,6 +64,14 @@ var heading: float = 0.0
 var slope: float = 0.0
 ## How far the van has driven, in pixels.
 var driven: float = 0.0
+## Whether the road shakes the van now.
+var driving: bool = false
+## What the springs add to `bounce` and `lean`, how fast that changes, and the seconds until the next push.
+var ride: float = 0.0
+var ride_speed: float = 0.0
+var pitch: float = 0.0
+var pitch_speed: float = 0.0
+var next_push: float = 1.0
 
 @onready var el_shadow: Sprite2D = $Shadow
 @onready var el_wheels: Sprite2D = $Wheels
@@ -67,8 +89,26 @@ func _ready() -> void:
 	park()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_ride(minf(delta, 0.05))
 	_pose()
+
+
+## Moves the body on its springs and gives it a push every now and then.
+func _ride(delta: float) -> void:
+	next_push -= delta
+	if next_push <= 0.0:
+		var pause: Vector2 = PUSHES_DRIVING if driving else PUSHES_PARKED
+		next_push = randf_range(pause.x, pause.y)
+		ride_speed += randf_range(PUSH.x, PUSH.y) * (1.0 if randf() < 0.5 else -1.0)
+		pitch_speed += randf_range(-PUSH_NOSE, PUSH_NOSE)
+	ride_speed -= (SPRING * SPRING * ride + 2.0 * SETTLING * ride_speed) * delta
+	ride += ride_speed * delta
+	if ride < LOWEST or ride > HIGHEST:
+		ride = clampf(ride, LOWEST, HIGHEST)
+		ride_speed = 0.0
+	pitch_speed -= (SPRING * SPRING * pitch + 2.0 * SETTLING * pitch_speed) * delta
+	pitch += pitch_speed * delta
 
 
 ## Turns the van. `tilt` is how much steeper the road is on the screen than a flat road that way, in radians.
@@ -82,6 +122,7 @@ func depart() -> void:
 	el_anim.play("start")
 	el_anim.queue("drive")
 	el_dust.emitting = true
+	driving = true
 
 
 ## Comes to a stop, a moment before the van stands still.
@@ -89,11 +130,13 @@ func brake() -> void:
 	el_anim.clear_queue()
 	el_anim.play("stop")
 	el_dust.emitting = false
+	driving = false
 
 
 ## Honks and stays.
 func arrive() -> void:
 	el_dust.emitting = false
+	driving = false
 	el_anim.clear_queue()
 	el_anim.play("honk")
 	el_anim.queue("parked")
@@ -102,6 +145,7 @@ func arrive() -> void:
 ## Stands still from one moment to the next.
 func park() -> void:
 	el_dust.emitting = false
+	driving = false
 	el_anim.clear_queue()
 	el_anim.play("parked")
 
@@ -138,8 +182,8 @@ func _pose() -> void:
 	el_tail.rotation = sway * (side if absf(side) > 0.3 else 1.0)
 	el_ear_left.rotation = -perk
 	el_ear_right.rotation = perk
-	el_body.position = Vector2(0.0, -bounce)
-	el_body.rotation = -lean * side
+	el_body.position = Vector2(0.0, -bounce - ride)
+	el_body.rotation = -(lean + pitch) * side
 	el_body.scale = Vector2(1.0 + (1.0 - squash) * 0.6, squash)
 	for i: int in range(2):
 		var near: float = -HUB_SIDE if side >= 0.0 else HUB_SIDE

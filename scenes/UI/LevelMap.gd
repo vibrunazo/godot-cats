@@ -3,7 +3,8 @@ extends Control
 class_name LevelMap
 
 ## The map of all jobs: a painting with a stop for every level. The agency's van drives to the next job once the job before
-## is done. One tap on an open stop sends the van there and starts the level, a second tap skips the drive. The painting comes from
+## is done. A tap on an open stop sends the van there, a second one skips the drive. Where the van waits, the stop lights up
+## and shows a button, which starts the level. The painting comes from
 ## `tools/map_art/map_final.jpg`, the places of the stops and the road from `tools/map_art/paint/guide_stand.json`.
 
 ## The player wants to go back to the title. Scenes that use this map connect to this signal, since the export drops
@@ -17,12 +18,15 @@ const VAN_GAP: float = 96.0
 ## Speed of the van in pixels per second, and the longest drive in seconds.
 const VAN_SPEED: float = 260.0
 const LONGEST_DRIVE: float = 3.0
-## The same for a drive to a stop the player tapped, who wants to play and not to wait.
+## The same for a drive to a stop the player tapped, who does not want to wait.
 const HURRY_SPEED: float = 480.0
 const SHORTEST_HURRY: float = 0.5
 const LONGEST_HURRY: float = 1.3
 ## How long the van takes to turn around, in seconds.
 const TURNING: float = 0.25
+## The tip of the start button, in its own pixels, and how far above the middle of the medallion it points.
+const START_TIP: Vector2 = Vector2(110.0, 110.0)
+const START_HEIGHT: float = 50.0
 ## How far the map has faded in before it takes taps, so the second half of a double tap on Play starts no level.
 const SHOWN_ENOUGH: float = 0.6
 
@@ -42,9 +46,12 @@ static var newest_level: String = ""
 
 ## New job the van is on its way to. Its padlock comes off when the van arrives.
 var arriving: String = ""
-## Level that starts as soon as the van is there, since the player tapped it.
+## Level the van is on its way to because the player tapped it.
 var chosen: String = ""
+## Level where the van waits, which the start button starts. Empty while the van drives.
+var ready_level: String = ""
 var van_tween: Tween = null
+var start_tween: Tween = null
 ## Where the van is along the road, and how far it is turned away from the way the road runs, in degrees: 0 when it
 ## drives to later levels, half a turn either way when it drives back.
 var van_place: float = 0.0
@@ -60,6 +67,7 @@ var road_places: PackedFloat32Array = []
 ## `tools/map_art/cut_front.py` cut out of the ground picture.
 @onready var el_front: Control = $Stage/Front
 @onready var el_diner_sign: Sprite2D = $Stage/Front/DinerSign
+@onready var el_start: Button = $Stage/StartButton
 @onready var el_total: Label = $Total/Label
 @onready var el_unlock: Button = $UnlockButton
 @onready var el_drive_audio: AudioStreamPlayer = $AudioDrive
@@ -124,23 +132,34 @@ func open() -> void:
 ## Starts a level, if it is open.
 func play_level(level: String) -> void:
 	if Progress.is_unlocked(level):
-		van_level = level
 		get_tree().change_scene_to_file("res://scenes/maps/%s.tscn" % level)
 
 
-## Sends the van to an open level, which starts when the van is there. Doing it again skips the drive.
+## Sends the van to an open level. Doing it again skips the drive.
 func travel(level: String) -> void:
-	var way: float = _get_van_place(level) - van_place
-	if chosen == level or arriving == level or absf(way) < 1.0:
+	if ready_level == level:
+		# The van is here already, so all that is left is the button.
+		_pop_start(0.85)
+		el_start.grab_focus()
+		return
+	if arriving == level:
 		_stop_van()
-		play_level(level)
+		_put_van(_get_van_place(level))
+		_arrive()
+		return
+	if chosen == level:
+		_stop_van()
+		_put_van(_get_van_place(level))
+		_wait_at(level)
 		return
 	if not arriving.is_empty():
 		arriving = ""
 		refresh()
 	_stop_van()
+	_hide_start()
 	chosen = level
 	van_tween = create_tween()
+	var way: float = _get_van_place(level) - van_place
 	if (way > 0.0) != (absf(van_turn) < 90.0):
 		van_tween.tween_method(_turn_van, van_turn, _get_turn_back() if way < 0.0 else 0.0, TURNING)
 	var time: float = clampf(absf(way) / HURRY_SPEED, SHORTEST_HURRY, LONGEST_HURRY)
@@ -148,15 +167,62 @@ func travel(level: String) -> void:
 	el_van.depart()
 	van_tween.tween_method(_put_van, van_place, van_place + way, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	van_tween.parallel().tween_callback(el_van.brake).set_delay(maxf(time - BRAKING, 0.0))
-	van_tween.tween_callback(_start_chosen)
+	van_tween.tween_callback(_wait_at.bind(level))
 
 
-## Starts the level the van was sent to, unless the player has left the map meanwhile.
-func _start_chosen() -> void:
-	var level: String = chosen
+## The van has come to the level the player tapped: it honks, faces the stop and the level can start.
+func _wait_at(level: String) -> void:
 	_stop_van()
-	if is_visible_in_tree() and modulate.a >= SHOWN_ENOUGH:
-		play_level(level)
+	van_level = level
+	el_van.arrive()
+	el_honk_audio.play()
+	if not is_zero_approx(van_turn):
+		van_tween = create_tween()
+		van_tween.tween_method(_turn_van, van_turn, 0.0, TURNING)
+	_show_start(level)
+
+
+## Lights up the stop where the van waits and shows the button that starts its level.
+func _show_start(level: String) -> void:
+	_hide_start()
+	ready_level = level
+	var stop: MapStop = get_stop(level)
+	stop.light_up(true)
+	el_start.position = stop.get_point() - START_TIP - Vector2(0.0, START_HEIGHT)
+	# The arrow keys lead on to where they would from the stop.
+	for side: String in ["left", "top", "right", "bottom"]:
+		var neighbor: NodePath = stop.get("focus_neighbor_" + side)
+		el_start.set("focus_neighbor_" + side, el_start.get_path_to(stop.get_node(neighbor)) if not neighbor.is_empty() else NodePath("."))
+	el_start.show()
+	_pop_start(0.0)
+	if stop.has_focus():
+		el_start.grab_focus()
+
+
+func _hide_start() -> void:
+	if ready_level.is_empty():
+		return
+	get_stop(ready_level).light_up(false)
+	if el_start.has_focus():
+		get_stop(ready_level).grab_focus()
+	ready_level = ""
+	el_start.hide()
+
+
+## Lets the start button spring up from its tip, which points at the stop, and then breathe until it is pressed.
+func _pop_start(from: float) -> void:
+	if start_tween != null:
+		start_tween.kill()
+	el_start.scale = Vector2.ONE * from
+	start_tween = create_tween()
+	start_tween.tween_property(el_start, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	start_tween.tween_callback(_breathe)
+
+
+func _breathe() -> void:
+	start_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	start_tween.tween_property(el_start, "scale", Vector2.ONE * 1.05, 0.6)
+	start_tween.tween_property(el_start, "scale", Vector2.ONE, 0.6)
 
 
 ## Where the van waits for a level, as a distance along the road.
@@ -177,10 +243,12 @@ func _park(level: String) -> void:
 	van_turn = 0.0
 	_put_van(_get_van_place(level))
 	el_van.park()
+	_show_start(level)
 
 
 func _drive(start: String, goal: String) -> void:
 	_stop_van()
+	_hide_start()
 	var from: float = _get_van_place(start)
 	var to: float = _get_van_place(goal)
 	var time: float = clampf(absf(to - from) / VAN_SPEED, 0.5, LONGEST_DRIVE)
@@ -204,6 +272,9 @@ func _arrive() -> void:
 	van_tween.tween_property(el_drive_audio, "volume_linear", 0.0, 0.3)
 	van_tween.tween_callback(el_drive_audio.stop)
 	van_tween.tween_callback(_open_arrived)
+	# The padlock comes off first.
+	van_tween.tween_interval(0.0 if arriving.is_empty() else 0.45)
+	van_tween.tween_callback(_show_start.bind(van_level))
 
 
 ## Opens the job the van came for, unless the switch for test builds has done that already.
@@ -258,8 +329,12 @@ func _on_stop_pressed(level: String) -> void:
 		get_stop(level).rattle()
 
 
+func _on_StartButton_pressed() -> void:
+	if modulate.a >= SHOWN_ENOUGH:
+		play_level(ready_level)
+
+
 func _on_BackButton_pressed() -> void:
-	# Otherwise the level would start behind the title.
 	_stop_van()
 	back_pressed.emit()
 
@@ -269,6 +344,8 @@ func _on_UnlockButton_pressed() -> void:
 	arriving = ""
 	refresh()
 	get_stop(Progress.get_current_level()).grab_focus()
+	if ready_level == Progress.get_current_level():
+		el_start.grab_focus()
 	if not Progress.is_unlocked(van_level if chosen.is_empty() else chosen):
 		van_level = Progress.get_current_level()
 		_park(van_level)

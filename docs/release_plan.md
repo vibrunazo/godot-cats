@@ -39,7 +39,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Done on 2026-12-24: levels unlock one by one, with up to three stars for the cheese saved. Progress and the language
   are saved, and Play opens the map on the next level to beat.
 - Done on 2026-12-25: the level map replaced the list. A road leads through ten stops, one per level. Each shows its stars or
-  a padlock and the cat that joins there. One tap sends the van there and plays the level. After a win the van drives to the next job and
+  a padlock and the cat that joins there. One tap sends the van there, and a start button appears when it arrives. After a win the van drives to the next job and
   its padlock comes off.
 - A picture of the map goes to the user for approval before the screen is built. Drawn on 2026-12-25. The user approved the
   general direction and asked for textures as polish, which GPT-6.3 Astra added the same day at the user's request.

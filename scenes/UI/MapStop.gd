@@ -13,14 +13,20 @@ const CAT_SIZE: float = 66.0
 ## Distance of the first cat from the medallion, and of the others from the one before.
 const CAT_GAP: float = 60.0
 const CAT_STEP: float = 44.0
+## Size of the medallion and of its glow while the van waits here.
+const LIT_SIZE: float = 1.2
+const LIT_GLOW: float = 1.35
 
 ## Cats that join on this level, by `GameData.cat_data` key.
 @export var cats: Array[String] = []
 ## Puts the cats on the left of the medallion. The van waits on the other side.
 @export var cats_left: bool = false
 
+## Whether the van waits here, so the level can start. The medallion is larger then and shines brighter.
+var lit: bool = false
 var glow_tween: Tween = null
 var move_tween: Tween = null
+var size_tween: Tween = null
 
 @onready var el_medal: Control = $Medal
 @onready var el_glow: TextureRect = $Medal/Glow
@@ -112,15 +118,34 @@ func _restart_move() -> Tween:
 	return move_tween
 
 
-## Lets the chosen stop shine.
+## Shows that the level can start here, or ends that.
+func light_up(on: bool) -> void:
+	if lit == on:
+		return
+	lit = on
+	_glow(on or has_focus())
+	if size_tween != null:
+		size_tween.kill()
+	size_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT)
+	if on:
+		size_tween.set_trans(Tween.TRANS_BACK)
+		size_tween.tween_property(el_medal, "scale", Vector2.ONE * LIT_SIZE, 0.4)
+		# The light flares up and settles.
+		size_tween.tween_property(el_glow, "scale", Vector2.ONE * LIT_GLOW, 0.6).from(Vector2.ONE * 2.2).set_trans(Tween.TRANS_CUBIC)
+	else:
+		size_tween.tween_property(el_medal, "scale", Vector2.ONE, 0.2)
+		size_tween.tween_property(el_glow, "scale", Vector2.ONE, 0.2)
+
+
+## Lets the chosen stop shine, and the one where the van waits even more.
 func _glow(on: bool) -> void:
 	if glow_tween != null:
 		glow_tween.kill()
 	glow_tween = create_tween()
-	if on:
+	if on or lit:
 		glow_tween.set_loops().set_trans(Tween.TRANS_SINE)
-		glow_tween.tween_property(el_glow, "modulate:a", 1.0, 0.7)
-		glow_tween.tween_property(el_glow, "modulate:a", 0.45, 0.7)
+		glow_tween.tween_property(el_glow, "modulate:a", 1.0, 0.25 if lit else 0.7)
+		glow_tween.tween_property(el_glow, "modulate:a", 0.7 if lit else 0.45, 0.9 if lit else 0.7)
 	else:
 		glow_tween.tween_property(el_glow, "modulate:a", 0.0, 0.2)
 

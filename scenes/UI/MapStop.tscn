@@ -45,6 +45,7 @@ offset_left = -58.0
 offset_top = -58.0
 offset_right = 58.0
 offset_bottom = 58.0
+pivot_offset = Vector2(58, 58)
 mouse_filter = 2
 texture = SubResource("glow_texture")
 expand_mode = 1

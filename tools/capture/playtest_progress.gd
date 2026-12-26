@@ -158,7 +158,7 @@ func _test_map() -> void:
 	var map: Node = await _open_level_map()
 	var next: Button = map.get_stop(_levels[2])
 	var locked: Button = map.get_stop(_levels[3])
-	_check(root.gui_get_focus_owner() == next, "the map opens on the first level not won")
+	_check(root.gui_get_focus_owner() == map.el_start and map.ready_level == _levels[2], "the map opens on the first level not won")
 	_check(_filled(map.get_stop(_levels[0]).el_stars) == 3 and _filled(map.get_stop(_levels[1]).el_stars) == 1, "won levels show their stars")
 	_check(map.el_total.text == "4/%d" % (_levels.size() * _progress.MAX_STARS), "and the map counts all of them")
 	_check(locked.el_lock.visible and not locked.el_stars.visible and locked.focus_mode == Control.FOCUS_NONE, "a locked level shows a padlock")
@@ -177,7 +177,7 @@ func _test_map() -> void:
 	_check(not locked.el_lock.visible and _open_levels() == _levels, "the switch opens every level")
 	map.get_stop(_levels[-1]).grab_focus()
 	await _click(map.el_unlock)
-	_check(locked.el_lock.visible and root.gui_get_focus_owner() == next, "locking them again goes back to the reached level")
+	_check(locked.el_lock.visible and root.gui_get_focus_owner() == map.el_start and map.ready_level == _levels[2], "locking them again goes back to the reached level")
 
 
 func _test_win(level: String, share: float) -> void:

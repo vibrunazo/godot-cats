@@ -1,7 +1,7 @@
 extends "res://tools/capture/map_playtest.gd"
 
 ## Gameplay test harness (not shipped): checks that the van on the level map drives to a new job once and opens it, that
-## it drives to a stop the player taps before the level starts, and that it looks right on the way.
+## it drives to a stop the player taps and brings the start button there, and that it looks right on the way.
 
 
 func _test_van() -> void:
@@ -110,60 +110,103 @@ func _test_van_view() -> void:
 	_check(cats_in_front, "it drives behind the cats beside the road")
 
 
-## A tap on an open stop sends the van there, and the level starts when it is there.
+## Whether the start button waits at a level, and at no other.
+func _offers(map: Node, level: String) -> bool:
+	var tip: Vector2 = map.el_start.position + map.START_TIP
+	var alone: bool = true
+	for other: String in _levels:
+		alone = alone and map.get_stop(other).lit == (other == level)
+	return map.ready_level == level and map.el_start.visible and tip.distance_to(map.get_stop(level).get_point()) < 70.0 and alone
+
+
+## A tap on an open stop sends the van there. It lights up the stop and brings the start button, which starts the level.
 func _test_travel() -> void:
 	_win(5)
 	(load("res://scenes/UI/LevelMap.gd") as Script).set("newest_level", "")
 	var map: Node = await _open_map()
+	_check(_offers(map, _levels[5]), "the level where the van waits can start")
 	var home: Vector2 = map.el_van.position
 	# Back around the corner.
 	map.get_stop(_levels[2]).pressed.emit()
+	_check(map.ready_level.is_empty() and not map.el_start.visible and not map.get_stop(_levels[5]).lit, "a tap on another stop takes the start button away")
 	var off_road: float = 0.0
 	var backwards: int = 0
 	var moved: float = 0.0
 	var waited: float = 0.0
-	var arrived_at: Vector2 = home
-	while is_instance_valid(map) and map.is_inside_tree() and map.chosen == _levels[2] and waited < 5.0:
+	while map.ready_level.is_empty() and waited < 5.0:
 		var place: Vector2 = map.el_van.position
 		await process_frame
-		if not is_instance_valid(map) or not map.is_inside_tree():
-			break
 		var step: Vector2 = map.el_van.position - place
-		arrived_at = map.el_van.position
-		off_road = maxf(off_road, arrived_at.distance_to(map.el_road.curve.get_closest_point(arrived_at)))
+		off_road = maxf(off_road, map.el_van.position.distance_to(map.el_road.curve.get_closest_point(map.el_van.position)))
 		var looks: Vector2 = Vector2(cos(deg_to_rad(map.el_van.heading)), -sin(deg_to_rad(map.el_van.heading)) * sin(map.el_van.ELEVATION))
 		backwards += 1 if step.length() > 1.0 and looks.dot(step) < 0.0 else 0
 		moved += step.length()
 		waited += root.get_process_delta_time()
-	_check(moved > home.distance_to(arrived_at) and off_road < 1.0, "a tap on an earlier stop sends the van there along the road")
+	_check(moved > home.distance_to(map.el_van.position) and off_road < 1.0, "the van drives there along the road")
 	_check(backwards == 0, "it turns around instead of driving backwards (%d)" % backwards)
 	_check(waited > 0.4 and waited < 2.0, "without a long wait (%.1f s)" % waited)
+	_check(_offers(map, _levels[2]), "its arrival lights up the stop and brings the start button")
+	await create_timer(0.8).timeout
+	await _shoot("map_ready")
+	_check(current_scene.scene_file_path == MAIN, "the level does not start by itself")
+	_check(is_zero_approx(map.van_turn) and map.get_stop(_levels[2]).el_medal.scale.x > 1.05, "the van faces the stop, which has grown")
+	map.get_stop(_levels[2]).pressed.emit()
 	await process_frame
 	await process_frame
-	_check(current_scene != null and current_scene.scene_file_path.contains(_levels[2]), "and then the level starts")
+	_check(current_scene.scene_file_path == MAIN and _offers(map, _levels[2]), "nor by a tap on the stop")
+	map.el_start.pressed.emit()
+	await process_frame
+	await process_frame
+	_check(current_scene != null and current_scene.scene_file_path.contains(_levels[2]), "the start button starts it")
 	map = await _open_map()
-	_check(map.van_tween == null and map.el_van.position.distance_to(map.get_stop(_levels[2]).get_point()) < map.VAN_GAP + 10.0, "after the battle the van is still there")
+	_check(_offers(map, _levels[2]) and map.el_van.position.distance_to(map.get_stop(_levels[2]).get_point()) < map.VAN_GAP + 10.0, "after the battle the van is still there")
 	# The player changes their mind on the way.
 	map.get_stop(_levels[4]).pressed.emit()
 	await create_timer(0.3).timeout
 	map.get_stop(_levels[1]).pressed.emit()
 	await create_timer(0.3).timeout
-	_check(current_scene.scene_file_path == MAIN and map.chosen == _levels[1], "another stop on the way changes where it goes")
+	_check(map.chosen == _levels[1] and map.ready_level.is_empty(), "another stop on the way changes where it goes")
+	# Too impatient for the drive.
+	map.get_stop(_levels[1]).pressed.emit()
+	_check(_offers(map, _levels[1]), "a second tap skips the drive")
+	map.get_stop(_levels[4]).pressed.emit()
 	map.call("_on_BackButton_pressed")
 	await create_timer(1.8).timeout
-	_check(current_scene.scene_file_path == MAIN and not map.visible, "leaving the map stops it")
-	# Too impatient for a drive.
-	map = await _open_map()
-	map.get_stop(_levels[0]).pressed.emit()
-	await process_frame
-	map.get_stop(_levels[0]).pressed.emit()
-	await process_frame
-	await process_frame
-	_check(current_scene != null and current_scene.scene_file_path.contains(_levels[0]), "a second tap skips the drive")
+	_check(current_scene.scene_file_path == MAIN and not map.visible and map.ready_level.is_empty(), "leaving the map stops the van")
 	# A level won for the first time still leads to the next one.
 	_progress.record_win(_levels[5], 1)
 	map = await _open_map()
-	_check(map.arriving == _levels[6], "a new job calls the van from wherever it is")
+	_check(map.arriving == _levels[6] and not map.el_start.visible, "a new job calls the van from wherever it is")
+	map.get_stop(_levels[6]).pressed.emit()
+	await create_timer(1.0).timeout
+	_check(_offers(map, _levels[6]) and not map.get_stop(_levels[6]).el_lock.visible, "its padlock comes off before the start button comes")
+
+
+## The body rocks on its springs, slowly and never in step, while the wheels stay on the road.
+func _test_springs() -> void:
+	_win(2)
+	var map: Node = await _open_map()
+	var van: Node = map.el_van
+	for driving: bool in [false, true]:
+		van.driving = driving
+		var heights: Array[float] = []
+		var turns: Array[float] = []
+		var fastest: float = 0.0
+		# A minute, without waiting for it.
+		for i: int in range(3600):
+			var before: float = van.ride_speed
+			van.call("_ride", 1.0 / 60.0)
+			heights.append(van.ride)
+			fastest = maxf(fastest, absf(van.ride_speed))
+			if before > 0.0 and van.ride_speed <= 0.0:
+				turns.append(i / 60.0)
+		var pauses: Array[float] = []
+		for i: int in range(1, turns.size()):
+			pauses.append(turns[i] - turns[i - 1])
+		var what: String = "driving" if driving else "parked"
+		_check(heights.max() - heights.min() > 2.0 and heights.max() <= van.HIGHEST and heights.min() >= van.LOWEST, "%s: the body moves up and down, but not off its wheels (%.1f to %.1f)" % [what, heights.min(), heights.max()])
+		_check(pauses.max() > 1.3 * pauses.min(), "%s: it is not in step (%.1f to %.1f s)" % [what, pauses.min(), pauses.max()])
+		_check(fastest < 40.0, "%s: it is slow (%.0f pixels a second at most)" % [what, fastest])
 
 
 ## Takes pictures of the diner's sign with the van behind it, since the order of the nodes does not tell what is seen.
@@ -197,4 +240,5 @@ func _test() -> void:
 	await _test_van()
 	await _test_van_view()
 	await _test_travel()
+	await _test_springs()
 	await _test_sign()
