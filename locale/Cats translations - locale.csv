@@ -221,3 +221,22 @@ review_Map10_3,We hired ourselves and we were excellent. The form only goes up t
 review_Map10_2,"Good work, us. The pantry will recover.","Bom trabalho, nós. A despensa se recupera."
 review_Map10_1,"We are never hiring ourselves again. Fine, maybe once.","Nunca mais nos contratamos. Tá bom, talvez uma vez."
 review_Map10_0,We are writing our own bad review. The King is dictating it.,Estamos escrevendo a nossa própria crítica ruim. O Rei está ditando.
+options_title,Settings,Configurações
+options_music,Music,Música
+options_sound,Sounds,Sons
+options_language,Language,Idioma
+options_confirm,Ask before buying upgrades,Confirmar cada melhoria
+options_credits,Credits,Créditos
+options_start_over,Start over,Recomeçar
+options_done,Done,Pronto
+options_back,Back,Voltar
+options_ask,Start over?,Recomeçar?
+options_question,"All your stars ({0}) will be gone and only the first job stays open. This can't be undone.","Todas as suas estrelas ({0}) somem e só o primeiro serviço continua aberto. Não dá para desfazer."
+options_erase,Erase them,Apagar
+options_keep,Keep them,Manter
+credits_game,A game by,Um jogo de
+credits_music,Music,Música
+credits_sounds,Sounds,Sons
+credits_fonts,Fonts,Fontes
+credits_engine,Made with,Feito com
+credits_parts,Parts of the engine and their licenses,Partes do motor e suas licenças

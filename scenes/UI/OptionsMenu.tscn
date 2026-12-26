@@ -1,0 +1,564 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/UI/OptionsMenu.gd" id="script"]
+[ext_resource type="Script" path="res://scenes/UI/PawSlider.gd" id="slider"]
+[ext_resource type="Script" path="res://scenes/UI/PawSwitch.gd" id="switch"]
+[ext_resource type="Script" path="res://scenes/UI/CreditsList.gd" id="credits"]
+[ext_resource type="Theme" path="res://resources/cats_theme.tres" id="theme"]
+[ext_resource type="FontFile" path="res://assets/fonts/PermanentMarker-Regular.ttf" id="marker"]
+[ext_resource type="FontFile" path="res://assets/fonts/Merienda-Regular.ttf" id="hand"]
+[ext_resource type="AudioStream" path="res://assets/audio/meow01.wav" id="meow"]
+[ext_resource type="Texture2D" path="res://assets/options/options_board.png" id="options_board"]
+[ext_resource type="Texture2D" path="res://assets/options/options_choice.png" id="options_choice"]
+[ext_resource type="Texture2D" path="res://assets/options/options_choice_on.png" id="options_choice_on"]
+[ext_resource type="Texture2D" path="res://assets/options/options_button_red.png" id="options_button_red"]
+[ext_resource type="Texture2D" path="res://assets/options/options_music.png" id="options_music"]
+[ext_resource type="Texture2D" path="res://assets/options/options_sound.png" id="options_sound"]
+[ext_resource type="Texture2D" path="res://assets/options/options_language.png" id="options_language"]
+[ext_resource type="Texture2D" path="res://assets/options/options_confirm.png" id="options_confirm"]
+[ext_resource type="Texture2D" path="res://assets/report/report_sign_won.png" id="report_sign_won"]
+[ext_resource type="Texture2D" path="res://assets/report/report_button.png" id="report_button"]
+[ext_resource type="Texture2D" path="res://assets/report/report_button_side.png" id="report_button_side"]
+[ext_resource type="Texture2D" path="res://assets/us.png" id="us"]
+[ext_resource type="Texture2D" path="res://assets/brazil.png" id="brazil"]
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(1, 1, 1, 0)
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.98, 0.85, 0)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+expand_margin_left = -4.0
+expand_margin_top = -2.0
+expand_margin_right = -4.0
+expand_margin_bottom = -6.0
+shadow_color = Color(0.3, 0.17, 0.05, 0)
+
+[sub_resource type="Gradient" id="paper"]
+colors = PackedColorArray(0.97, 0.91, 0.78, 0, 0.97, 0.91, 0.78, 1)
+
+[sub_resource type="GradientTexture2D" id="fade"]
+gradient = SubResource("paper")
+width = 8
+height = 58
+fill_to = Vector2(0, 1)
+
+[sub_resource type="ButtonGroup" id="languages"]
+
+[sub_resource type="StyleBoxTexture" id="main_normal"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="main_hover"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button")
+modulate_color = Color(1.1, 1.1, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="main_pressed"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button")
+modulate_color = Color(0.82, 0.82, 0.82, 1)
+
+[sub_resource type="StyleBoxTexture" id="side_normal"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button_side")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="side_hover"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button_side")
+modulate_color = Color(1.1, 1.1, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="side_pressed"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button_side")
+modulate_color = Color(0.82, 0.82, 0.82, 1)
+
+[sub_resource type="StyleBoxTexture" id="red_normal"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_button_red")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="red_hover"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_button_red")
+modulate_color = Color(1.1, 1.1, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="red_pressed"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_button_red")
+modulate_color = Color(0.82, 0.82, 0.82, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice_normal"]
+content_margin_left = 34.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_choice")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice_hover"]
+content_margin_left = 34.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_choice")
+modulate_color = Color(1.1, 1.1, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="choice_pressed"]
+content_margin_left = 34.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_choice")
+modulate_color = Color(0.82, 0.82, 0.82, 1)
+
+[sub_resource type="StyleBoxTexture" id="chosen_normal"]
+content_margin_left = 34.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_choice_on")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="chosen_hover"]
+content_margin_left = 34.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_choice_on")
+modulate_color = Color(1.1, 1.1, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="chosen_pressed"]
+content_margin_left = 34.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+texture = ExtResource("options_choice_on")
+modulate_color = Color(0.82, 0.82, 0.82, 1)
+
+[node name="OptionsMenu" type="Control"]
+process_mode = 3
+texture_filter = 4
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.06, 0.16, 0.74)
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -832.0
+offset_top = -384.0
+offset_right = 832.0
+offset_bottom = 384.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Board" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 282.0
+offset_top = 84.0
+offset_right = 1382.0
+offset_bottom = 764.0
+mouse_filter = 2
+texture = ExtResource("options_board")
+expand_mode = 1
+
+[node name="Options" type="Control" parent="Stage/Board"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="MusicIcon" type="TextureRect" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 110.0
+offset_right = 160.0
+offset_bottom = 190.0
+mouse_filter = 2
+texture = ExtResource("options_music")
+expand_mode = 1
+
+[node name="MusicLabel" type="Label" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 178.0
+offset_top = 110.0
+offset_right = 478.0
+offset_bottom = 190.0
+theme_override_colors/font_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 34
+text = "options_music"
+vertical_alignment = 1
+
+[node name="SoundIcon" type="TextureRect" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 198.0
+offset_right = 160.0
+offset_bottom = 278.0
+mouse_filter = 2
+texture = ExtResource("options_sound")
+expand_mode = 1
+
+[node name="SoundLabel" type="Label" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 178.0
+offset_top = 198.0
+offset_right = 478.0
+offset_bottom = 278.0
+theme_override_colors/font_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 34
+text = "options_sound"
+vertical_alignment = 1
+
+[node name="LanguageIcon" type="TextureRect" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 286.0
+offset_right = 160.0
+offset_bottom = 366.0
+mouse_filter = 2
+texture = ExtResource("options_language")
+expand_mode = 1
+
+[node name="LanguageLabel" type="Label" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 178.0
+offset_top = 286.0
+offset_right = 458.0
+offset_bottom = 366.0
+theme_override_colors/font_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 34
+text = "options_language"
+vertical_alignment = 1
+
+[node name="ConfirmIcon" type="TextureRect" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 374.0
+offset_right = 160.0
+offset_bottom = 454.0
+mouse_filter = 2
+texture = ExtResource("options_confirm")
+expand_mode = 1
+
+[node name="ConfirmLabel" type="Label" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 178.0
+offset_top = 374.0
+offset_right = 798.0
+offset_bottom = 454.0
+theme_override_colors/font_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 34
+text = "options_confirm"
+vertical_alignment = 1
+
+[node name="MusicSlider" type="HSlider" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 106.0
+offset_right = 1020.0
+offset_bottom = 194.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+script = ExtResource("slider")
+focus_frame = SubResource("focus")
+
+[node name="SoundSlider" type="HSlider" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 194.0
+offset_right = 1020.0
+offset_bottom = 282.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+script = ExtResource("slider")
+focus_frame = SubResource("focus")
+
+[node name="English" type="Button" parent="Stage/Board/Options"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 482.0
+offset_top = 282.0
+offset_right = 752.0
+offset_bottom = 370.0
+theme_override_colors/font_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.45, 0.27, 0.1, 1)
+theme_override_colors/font_focus_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.98, 0.88, 1)
+theme_override_constants/h_separation = 12
+theme_override_constants/outline_size = 0
+theme_override_constants/icon_max_width = 46
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("choice_normal")
+theme_override_styles/hover = SubResource("choice_hover")
+theme_override_styles/pressed = SubResource("chosen_normal")
+theme_override_styles/hover_pressed = SubResource("chosen_hover")
+theme_override_styles/focus = SubResource("focus")
+toggle_mode = true
+button_group = SubResource("languages")
+text = "English"
+icon = ExtResource("us")
+
+[node name="Portuguese" type="Button" parent="Stage/Board/Options"]
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 756.0
+offset_top = 282.0
+offset_right = 1026.0
+offset_bottom = 370.0
+theme_override_colors/font_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.45, 0.27, 0.1, 1)
+theme_override_colors/font_focus_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.98, 0.88, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 0.98, 0.88, 1)
+theme_override_constants/h_separation = 12
+theme_override_constants/outline_size = 0
+theme_override_constants/icon_max_width = 46
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("choice_normal")
+theme_override_styles/hover = SubResource("choice_hover")
+theme_override_styles/pressed = SubResource("chosen_normal")
+theme_override_styles/hover_pressed = SubResource("chosen_hover")
+theme_override_styles/focus = SubResource("focus")
+toggle_mode = true
+button_group = SubResource("languages")
+text = "Português"
+icon = ExtResource("brazil")
+
+[node name="ConfirmSwitch" type="Button" parent="Stage/Board/Options"]
+layout_mode = 0
+offset_left = 862.0
+offset_top = 374.0
+offset_right = 1026.0
+offset_bottom = 454.0
+toggle_mode = true
+button_pressed = true
+script = ExtResource("switch")
+focus_frame = SubResource("focus")
+
+[node name="Credits" type="ScrollContainer" parent="Stage/Board"]
+visible = false
+layout_mode = 0
+offset_left = 76.0
+offset_top = 104.0
+offset_right = 1030.0
+offset_bottom = 480.0
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Stage/Board/Credits"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+script = ExtResource("credits")
+heading_font = ExtResource("marker")
+text_font = ExtResource("hand")
+
+[node name="Fade" type="TextureRect" parent="Stage/Board"]
+visible = false
+layout_mode = 0
+offset_left = 76.0
+offset_top = 424.0
+offset_right = 1010.0
+offset_bottom = 482.0
+mouse_filter = 2
+texture = SubResource("fade")
+
+[node name="Question" type="Label" parent="Stage/Board"]
+visible = false
+layout_mode = 0
+offset_left = 150.0
+offset_top = 120.0
+offset_right = 950.0
+offset_bottom = 460.0
+theme_override_colors/font_color = Color(0.31, 0.18, 0.08, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("hand")
+theme_override_font_sizes/font_size = 38
+text = "options_question"
+vertical_alignment = 1
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Stage/Board"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 492.0
+offset_right = 1040.0
+offset_bottom = 604.0
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="RedButton" type="Button" parent="Stage/Board/Buttons"]
+custom_minimum_size = Vector2(290, 100)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.94, 1)
+theme_override_colors/font_focus_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_outline_color = Color(0.29, 0.06, 0.05, 1)
+theme_override_constants/outline_size = 9
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("red_normal")
+theme_override_styles/hover = SubResource("red_hover")
+theme_override_styles/pressed = SubResource("red_pressed")
+theme_override_styles/hover_pressed = SubResource("red_pressed")
+theme_override_styles/disabled = SubResource("red_normal")
+theme_override_styles/focus = SubResource("focus")
+text = "options_start_over"
+
+[node name="CreditsButton" type="Button" parent="Stage/Board/Buttons"]
+custom_minimum_size = Vector2(290, 100)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.94, 1)
+theme_override_colors/font_focus_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.09, 0.23, 1)
+theme_override_constants/outline_size = 9
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("side_normal")
+theme_override_styles/hover = SubResource("side_hover")
+theme_override_styles/pressed = SubResource("side_pressed")
+theme_override_styles/hover_pressed = SubResource("side_pressed")
+theme_override_styles/disabled = SubResource("side_normal")
+theme_override_styles/focus = SubResource("focus")
+text = "options_credits"
+
+[node name="MainButton" type="Button" parent="Stage/Board/Buttons"]
+custom_minimum_size = Vector2(330, 112)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.94, 1)
+theme_override_colors/font_focus_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.27, 0.07, 1)
+theme_override_constants/outline_size = 9
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("main_normal")
+theme_override_styles/hover = SubResource("main_hover")
+theme_override_styles/pressed = SubResource("main_pressed")
+theme_override_styles/hover_pressed = SubResource("main_pressed")
+theme_override_styles/disabled = SubResource("main_normal")
+theme_override_styles/focus = SubResource("focus")
+text = "options_done"
+
+[node name="Sign" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 512.0
+offset_top = 6.0
+offset_right = 1152.0
+offset_bottom = 196.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+mouse_filter = 2
+texture = ExtResource("report_sign_won")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Stage/Sign"]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 66.0
+offset_right = 604.0
+offset_bottom = 162.0
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.27, 0.07, 1)
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 54
+text = "options_title"
+vertical_alignment = 1
+horizontal_alignment = 1
+
+[node name="AudioSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("meow")
+volume_db = -6.0
+bus = &"ui"
+
+[connection signal="value_changed" from="Stage/Board/Options/MusicSlider" to="." method="_on_MusicSlider_value_changed"]
+[connection signal="drag_ended" from="Stage/Board/Options/MusicSlider" to="." method="_on_MusicSlider_drag_ended"]
+[connection signal="value_changed" from="Stage/Board/Options/SoundSlider" to="." method="_on_SoundSlider_value_changed"]
+[connection signal="drag_ended" from="Stage/Board/Options/SoundSlider" to="." method="_on_SoundSlider_drag_ended"]
+[connection signal="toggled" from="Stage/Board/Options/ConfirmSwitch" to="." method="_on_ConfirmSwitch_toggled"]
+[connection signal="pressed" from="Stage/Board/Buttons/RedButton" to="." method="_on_RedButton_pressed"]
+[connection signal="pressed" from="Stage/Board/Buttons/CreditsButton" to="." method="_on_CreditsButton_pressed"]
+[connection signal="pressed" from="Stage/Board/Buttons/MainButton" to="." method="_on_MainButton_pressed"]

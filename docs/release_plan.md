@@ -1,7 +1,7 @@
 # Release plan: everything around the battles
 
 Status: proposed 2026-12-23 and written down at the user's request. Done so far: the story, the title screen, saved
-progress, the level map, and the win and lose screens. The battles are considered polished; options and music are still to do.
+progress, the level map, the win and lose screens, and the options. The battles are considered polished; music is still to do.
 
 Suggested focus: hold new cats, mice and active abilities until these rounds are done. The ten levels take about
 40 minutes at normal speed without retries, which is enough for a first release if stars give a reason to replay.
@@ -10,16 +10,13 @@ Suggested focus: hold new cats, mice and active abilities until these rounds are
 
 - **Progress:** `scripts/Progress.gd` saves the best stars of every level. Winning a level opens the next one.
 - **Level map:** `scenes/UI/LevelMap.tscn` shows the ten jobs, their stars and padlocks, the cats that join and the van.
-- **Title:** `scenes/maps/MainScene.tscn` holds the title and the level map. The Settings button in `MainMenu.tscn` has
-  no signal connected. The language choice is remembered.
+- **Title:** `scenes/maps/MainScene.tscn` holds the title and the level map. Settings opens the options.
 - **After a battle:** `scenes/UI/JobReport.tscn` shows the client's review, the stars and the next cat, or the mice that got through and a tip.
 - **Pause:** still plain text over a tinted battle.
-- **Options:** `scripts/Config.gd` has one setting, `confirm`, which no screen can change. The volume is fixed in
-  `Global.master_volume`; the buses for music, sfx and ui already exist.
-- **Android:** no `quit_on_go_back` setting, so by Godot's default the back button closes the game mid-battle (not
-  tested on a device). The launcher icons in `export_presets.cfg` are empty and the splash is Godot's.
-- **Missing:** a story, credits, tutorial, introductions of new mice. No text in the game says why cats guard cheese, who the
-  mice are or where any of it happens.
+- **Options:** `scenes/UI/OptionsMenu.tscn` has the volume of music and sounds, the language, whether upgrades ask first, the
+  credits and starting over. `scripts/Config.gd` saves them.
+- **Android:** the back button goes back a step everywhere (tested in the emulator). The launcher icons in `export_presets.cfg` are empty and the splash is Godot's.
+- **Missing:** a story, a tutorial, introductions of new mice. Only the clients' reviews tell what the cats do and for whom.
 
 ## Rounds
 
@@ -57,7 +54,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   as shares of the 1344x756 painting that lies at (110, 154) of a 1564x1042 canvas.
 - Movement on the map, to try out one by one (user, 2026-12-25). Smoke from both chimneys, running water, wind in flowers, wheat and trees, and passing gulls are in
   (2026-12-26). The painting leaves these out on purpose, so the game can add them.
-- The back button pauses a battle and goes back a step in menus.
+- Done on 2026-12-26: the back button pauses a battle, goes back a step in menus and leaves the game only from the title.
 - A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
   a screen of its own inside the agency, opened by tapping the agency's building on the map, with the van staying the
   marker for the next job. Leaving room for that tap on the map screen is enough for now. The user could not
@@ -78,7 +75,9 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   Done on 2026-12-24: the "Storm" picture, Play in the middle, Settings and Exit beside it.
   The painting moves (user, 2026-12-24: "it should be animated"): the fighters breathe and threaten each other,
   lightning strikes, clouds roll, rain and embers fly. The title is set in Permanent Marker, which the user picked.
-- Options: music and sound volume, language, upgrade confirmation, credits, reset progress.
+- Done on 2026-12-26: options with music and sound volume, language, upgrade confirmation, credits and starting over. The title
+  and the pause menu open them. The flag on the title moved there.
+- The pause menu is still plain text. It could get the look of the options and the report.
 
 ### 4. Music
 - One matching set: title, map, calm battle, tense battle, Rat King, win and lose.
@@ -98,11 +97,14 @@ Read from search results on 2026-12-23, except where noted; the license pages we
 | Track | Used in | What was found |
 |---|---|---|
 | "Distance", Anno Domini Beats | Levels 2 and 4 | No license found that covers games. If it came from the YouTube Audio Library, that license reportedly covers only YouTube videos. Worth replacing before any release |
-| "Happy Memories" and the stingers, One Man Symphony | Menu, pause, win, game over | Commercial use allowed with credit |
-| "Mall", Komiku | Default for levels | Another track of the same album is CC0; this one is not confirmed |
+| "Happy Memories" and the stingers, One Man Symphony | Menu, pause, win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
+| "Mall", Komiku | Default for levels | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers |
 
-Some original sound effects carry credits too (qubodup's punches and Tito9's crunches from opengameart.org), and the origin
-of the others is unknown. The credits screen is a good moment to sort that out. `tools/sfx/takes/manifest.json` records
+Sound effects by others, from the tags in the files and search results of 2026-12-26: qubodup's punches and magic, rubberduck's
+breaking glass and the crunches of StarNinjas (recorded by their brother Tito) are CC0. The van's engine comes from
+a CC0 recording of the Happy Soul Music Library. The origin of the meows, the kick and the flags is unknown. The credits in
+`scenes/UI/CreditsList.gd` name the known ones. No scene uses `electric_high_tempo2.wav` (made from a recording by InspectorJ
+on Freesound, who usually asks for credit) and `forceField_003.wav`, yet both are in the APK, so removing them is simplest. `tools/sfx/takes/manifest.json` records
 the generated ones.
 
 ## Google Play rules

@@ -5,6 +5,8 @@ class_name MainMenu
 ## The Play button was pressed. Scenes that use this menu connect to this signal, since the export
 ## drops connections made straight to a button inside an instanced scene.
 signal play_pressed
+## The Settings button was pressed.
+signal settings_pressed
 
 ## Name of the button that receives focus when the menu opens.
 @export var focus_name: String = "PlayButton"
@@ -42,6 +44,10 @@ func set_focus() -> void:
 
 func _on_PlayButton_pressed() -> void:
 	play_pressed.emit()
+
+
+func _on_SettingsButton_pressed() -> void:
+	settings_pressed.emit()
 
 
 func _on_ExitButton_pressed() -> void:

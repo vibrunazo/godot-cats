@@ -10,7 +10,7 @@ Desktop, so templates are copied to a working folder there and the results are c
 hold hand edits, unless --force is given). A script names its template in a
 first line such as `// template: cat01`. A line such as `// crop: mouse04_body = mouse04 36 34 89 60` cuts an
 image (x, y, width, height) out of an exported one, for sheets and for sprites smaller than their document.
-A line such as `// folder: report` puts the images into that folder of assets/.
+A line such as `// uses: panel` puts panel.js in front of the script. A line such as `// folder: report` puts the images into that folder of assets/.
 A line such as `// text: Merienda-Regular HIRED CLAWS` offers each word as path text in `TEXT.HIRED`, 100 units tall
 and centered on 0, 0. `--only witch king` fills the list `ONLY`, for scripts that can draw a part of their images.
 """
@@ -93,7 +93,8 @@ def build(name: str, preview: bool, force: bool, only: list[str]) -> bool:
     for old in out.iterdir():
         old.unlink()
     script = WORK / f"{name}.run.js"
-    kit = (HERE / "kit.js").read_text(encoding="utf8")
+    shared = ["kit", *re.findall(r"^// uses: (\S+)", source, re.M)]
+    kit = "\n".join((HERE / f"{part}.js").read_text(encoding="utf8") for part in shared)
     values = f"const WORK = '{WORK.as_posix()}', ONLY = {json.dumps(only)};\n"
     if "// text: " in source:
         values += f"const TEXT = {json.dumps(text_paths(source))};\n"

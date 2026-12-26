@@ -139,8 +139,12 @@ func show_lost(level: String, done: float, thief: String, cats: Array[String]) -
 		_introduce(REVIEW_TIME + 0.5)
 
 
-## The first key gives a button the focus. Until then none has the frame of a focused one, since most play by touch.
+## Going back leads to the map. The first other key gives a button the focus. Until then none has the frame of a focused one, since most play by touch.
 func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		leave()
+		return
 	if not is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null:
 		return
 	for action: StringName in [&"ui_accept", &"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_focus_next"]:

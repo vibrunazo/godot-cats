@@ -5,6 +5,9 @@ class_name PauseMenu
 ## Name of the button that receives focus when the menu opens.
 @export var focus_name: String = 'ResumeButton'
 
+@onready var el_buttons: Control = $HBoxContainer
+@onready var el_options: OptionsMenu = $OptionsMenu
+
 
 ## Grabs focus for the default button so keyboard/gamepad works.
 func set_focus() -> void:
@@ -62,6 +65,16 @@ func _on_ResumeButton_pressed() -> void:
 func _on_RestartButton_pressed() -> void:
 	pause(false)
 	get_tree().reload_current_scene()
+
+
+func _on_SettingsButton_pressed() -> void:
+	el_buttons.hide()
+	el_options.open()
+
+
+func _on_OptionsMenu_closed() -> void:
+	el_buttons.show()
+	($HBoxContainer/SettingsButton as Button).grab_focus()
 
 
 func _on_ExitButton_pressed() -> void:

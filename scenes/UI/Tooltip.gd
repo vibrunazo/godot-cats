@@ -93,6 +93,8 @@ func adjust_position() -> void:
 ## Named show_tooltip/hide_tooltip: native CanvasItem.show/hide cannot be
 ## overridden (static calls bind to the native), so shadowing them crashes.
 func show_tooltip(duration: float = -1.0) -> void:
+	# The text may have become shorter since the last time, after a change of the language.
+	reset_size()
 	adjust_position()
 	visible = true
 	if duration != 0.0:

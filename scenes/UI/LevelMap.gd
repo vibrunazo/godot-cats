@@ -346,6 +346,18 @@ func _on_StartButton_pressed() -> void:
 		play_level(ready_level)
 
 
+## Forgets where the van was, for a game that starts over.
+static func forget() -> void:
+	van_level = ""
+	newest_level = ""
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_on_BackButton_pressed()
+
+
 func _on_BackButton_pressed() -> void:
 	_stop_van()
 	back_pressed.emit()

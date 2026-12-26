@@ -119,14 +119,12 @@ func _ready() -> void:
 	start_time = Time.get_ticks_msec()
 	el_path = $Path2D
 	_hide_unavailable_cats()
+	_describe_cats()
 	for b: Node in action_buttons:
 		var button: CircleButton = b as CircleButton
 		button.focus_mode = Control.FOCUS_NONE
 		var cat_data: Dictionary = data[button.name]
 		var cost: int = cat_data.cost
-		var cat_name: String = cat_data.full_name
-		var desc: String = tr(cat_data.description)
-		b.el_tooltip.set_label(cat_name, desc)
 		b.connect("pressed", Callable(self, "action_pressed").bind(b.get_name(), b))
 		b.connect("button_up", Callable(self, "action_released").bind(b.get_name(), b))
 		button.update_cost(cost)
@@ -139,6 +137,20 @@ func _ready() -> void:
 	update_life()
 	pause_game(false)
 	play_music()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_describe_cats()
+		for cat: Cat in get_cats():
+			cat.describe()
+
+
+## Writes the tooltips of the build buttons, in the language of the game.
+func _describe_cats() -> void:
+	for b: Node in action_buttons:
+		var cat_data: Dictionary = data[b.name]
+		(b as CircleButton).el_tooltip.set_label(cat_data.full_name, tr(cat_data.description))
 
 
 ## Keeps only the build buttons for `available_cats` and hides the rest.
@@ -477,8 +489,9 @@ func update_coins() -> void:
 		cat_selected.on_map_coins_changed(coins)
 	
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		toggle_pause()
+		get_viewport().set_input_as_handled()
 		return
 	var is_pointer_release: bool = (
 		(event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not event.is_pressed() and event.device != -1)

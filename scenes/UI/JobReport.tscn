@@ -524,7 +524,7 @@ scale_amount_max = 15.0
 color_initial_ramp = SubResource("paper")
 
 [node name="AudioMusic" type="AudioStreamPlayer" parent="."]
-bus = &"ui"
+bus = &"jingles"
 
 [node name="AudioHello" type="AudioStreamPlayer" parent="."]
 bus = &"ui"

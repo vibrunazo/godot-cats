@@ -4,6 +4,7 @@
 [ext_resource path="res://scenes/UI/PauseMenu.gd" type="Script" id="2"]
 [ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="3"]
 [ext_resource path="res://scenes/UI/MenuToolButton.tscn" type="PackedScene" id="5"]
+[ext_resource path="res://scenes/UI/OptionsMenu.tscn" type="PackedScene" id="6"]
 
 [sub_resource type="Gradient" id="1"]
 interpolation_mode = 2
@@ -164,9 +165,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 1.5
 offset_left = -193.0
-offset_top = -182.5
+offset_top = -218.0
 offset_right = 209.0
-offset_bottom = 182.5
+offset_bottom = 218.0
 custom_minimum_size = Vector2( 300, 0 )
 mouse_filter = 2
 
@@ -202,12 +203,20 @@ offset_right = 402.0
 offset_bottom = 294.0
 text = "menu_restart"
 
+[node name="SettingsButton" parent="HBoxContainer" groups=["button"] instance=ExtResource("5")]
+layout_mode = 2
+text = "menu_settings"
+
 [node name="ExitButton" parent="HBoxContainer" groups=["button"] instance=ExtResource("5")]
 layout_mode = 2
 offset_top = 298.0
 offset_right = 402.0
 offset_bottom = 365.0
 text = "menu_exit"
+
+[node name="OptionsMenu" parent="." instance=ExtResource("6")]
+visible = false
+in_battle = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 anims/RESET = SubResource("4")
@@ -219,4 +228,6 @@ bus = "ui"
 
 [connection signal="pressed" from="HBoxContainer/ResumeButton" to="." method="_on_ResumeButton_pressed"]
 [connection signal="pressed" from="HBoxContainer/RestartButton" to="." method="_on_RestartButton_pressed"]
+[connection signal="pressed" from="HBoxContainer/SettingsButton" to="." method="_on_SettingsButton_pressed"]
+[connection signal="closed" from="OptionsMenu" to="." method="_on_OptionsMenu_closed"]
 [connection signal="pressed" from="HBoxContainer/ExitButton" to="." method="_on_ExitButton_pressed"]

@@ -316,6 +316,16 @@ func register_action_buttons() -> void:
 	el_cat_tooltip.register_tooltip()
 	update_tooltip()
 
+## Writes the tooltips of this cat and its buttons, in the language of the game.
+func describe() -> void:
+	for button: CircleButton in buttons:
+		if button.action != null:
+			_describe_button(button)
+	update_tooltip()
+
+func _describe_button(button: CircleButton) -> void:
+	button.el_tooltip.set_label(button.action.action_name, button.action.description)
+
 func register_action_to_button(action: Action, button: CircleButton) -> void:
 	button.action = action
 	button.update_icon(action.icon, action.icon_size, action.icon_tint)
@@ -323,7 +333,7 @@ func register_action_to_button(action: Action, button: CircleButton) -> void:
 		button.update_cost(action.cost)
 	else:
 		button.update_cost(-get_delete_coins())
-	button.el_tooltip.set_label(action.action_name, action.description)
+	_describe_button(button)
 	button.register_tooltip()
 
 func update_aggro_labels() -> void:
