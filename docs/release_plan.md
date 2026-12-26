@@ -96,9 +96,9 @@ Read from search results on 2026-12-23, except where noted; the license pages we
 
 | Track | Used in | What was found |
 |---|---|---|
-| "Distance", Anno Domini Beats | Levels 2 and 4 | No license found that covers games. If it came from the YouTube Audio Library, that license reportedly covers only YouTube videos. Worth replacing before any release |
+| "Distance", Anno Domini Beats | Levels 2 and 4 | CC0 according to the user (2026-12-26). A placeholder that will be replaced |
 | "Happy Memories" and the stingers, One Man Symphony | Menu, pause, win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
-| "Mall", Komiku | Default for levels | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers |
+| "Mall", Komiku | Default for levels | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. A placeholder that will be replaced |
 
 Sound effects by others, from the tags in the files and search results of 2026-12-26: qubodup's punches and magic, rubberduck's
 breaking glass and the crunches of StarNinjas (recorded by their brother Tito) are CC0. The van's engine comes from
