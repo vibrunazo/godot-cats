@@ -43,22 +43,19 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already.
 - A picture of the map goes to the user for approval before the screen is built. Drawn on 2026-12-25. The user approved the
   general direction and asked for textures as polish, which GPT-6.3 Astra added the same day at the user's request.
-  Then the user found it still too flat, so it got hills, large bevels and gradients like the cats have:
-  `docs/level_map_tablet.jpg` and `docs/level_map_phone.jpg`. The bottom row is worked by day, the top row in
+  Then the user found it still too flat, so it got hills, large bevels and gradients like the cats have.
+  The bottom row is worked by day, the top row in
   the evening, and the last job is next door to the first. Cats that have not joined yet are silhouettes.
 - The user rejected that layout on 2026-12-25: the buildings are good on their own, but fronts of houses on land seen
   straight from above look amateurish, building corners hang over the road, and the farmland is a crude polygon.
   Agreeing on a rough layout before drawing any detail saves a lot of rework.
-- The user then had Nano Banana repaint the map as a cozy 3D game, liked that far better, and asked for the viewpoint of the
-  cat stands, and for the isometric look of an earlier test beside it. Both were painted over a 3D blueprint on 2026-12-25:
-  `docs/level_map_stand.jpg` and `docs/level_map_corner.jpg`. The user prefers the cat stand view ("99% there") but found it
-  too painterly, and made a version with more real textures from the same blueprint in the Gemini app. `docs/level_map_stand.jpg`
-  was then painted again in that look. The user picked ours (2026-12-25), and the river, which came out from under
-  a small mountain, now flows out of the lake: `tools/map_art/paint/takes/stand_river.png`. Three more
-  versions were painted from the corrected blueprint: the user is comparing `takes/option_a.jpg` (2) and `takes/option_b.jpg` (3)
-  and likes the metal silo of 3. Versions 1 (`takes/stand_wide.png`) and 3 (`takes/option_b_wide.jpg`) have the extra land for
-  tablets and wide phones, 1935x1290 in the game's pixels with the 1664x768 screen in the middle. The picked one can come
-  from the paid API in 4K, sharp enough for tablets. Next: build the screen with medallions, stars, cats and the van on top.
+- **Final picture (user, 2026-12-25): `tools/map_art/map_final.jpg`**, 4992x3328, shown with stops, stars, cats and the van in
+  `docs/level_map_phone.jpg` and `docs/level_map_tablet.jpg`. Nano Banana painted it over a 3D blueprint in the viewpoint of
+  the cat stands. The river runs out of the lake, and the user likes the metal silo. It covers 1935x1290 of the game's pixels
+  with the 1664x768 screen in the middle, for tablets and wide phones. The stops are in `tools/map_art/paint/guide_stand.json`,
+  as shares of the 1344x756 painting that lies at (110, 154) of a 1564x1042 canvas; `screens.py` there shows the sum.
+- Next: build the screen, with the picture at 3870x2580 or less in `assets/` (some phones stop at 4096), and medallions,
+  stars, cats and the van on top.
 - Movement on the map, to try out one by one (user, 2026-12-25): smoke from the chimneys, birds, a water shader for the river
   and the lake, flowers swaying in the wind. The painting leaves these out on purpose, so the game can add them.
 - The back button pauses a battle and goes back a step in menus.

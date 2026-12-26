@@ -1,0 +1,7 @@
+Image 1 is the finished background of a cozy 3D game map. Render the same picture again at a much higher resolution, with one small change.
+
+The change: at the top edge, right of the middle and above the theater, there is a wide rocky mountain with snow that is cut off by the edge of the picture. Take only that one mountain away and continue the green hills with fir trees there, like the hills beside it. No sky.
+
+Everything else stays exactly as it is, at the same place, size, shape, color and light: the three pointed snowy mountains behind the ski lodge, the small gray mountain with the snowy tip between the temple and the crane, every building with its signs and windows, the metal silo with the red dome, the lighthouse, the lake, the river, both wooden bridges, the road with its stone edges, all ten pale round clearings, the fields, the desert, every tree and rock, and the camera. Do not crop, zoom, move, add or drop anything.
+
+Use the higher resolution for fine, crisp, natural texture: single blades of grass, wood grain, separate roof tiles, brick, stone and clear water. The same look as image 1, a cozy 3D game with real materials: no drawn outlines, no brush strokes. No text, no interface, no animals, no people, no vehicles, no smoke, no birds, no clouds.
