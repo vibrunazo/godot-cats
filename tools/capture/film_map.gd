@@ -3,7 +3,7 @@ extends SceneTree
 ## Films a part of the level map with a still camera, to see its water, smoke and other small movements. Run it through
 ## film_map.py, which fixes the frame rate and makes a video of the pictures.
 ##
-##     godot --path . --fixed-fps 30 -s res://tools/capture/film_map.gd -- area=<x,y,width,height> frames=<number> out=<folder>
+##     godot --path . --fixed-fps 30 -s res://tools/capture/film_map.gd -- area=<x,y,width,height> frames=<number> out=<folder> [birds]
 
 const WIDTH: float = 960.0
 
@@ -25,6 +25,7 @@ func _run() -> void:
 			frames = argument.trim_prefix("frames=").to_int()
 		elif argument.begins_with("out="):
 			out = argument.trim_prefix("out=")
+	var birds: bool = "birds" in OS.get_cmdline_user_args()
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	# Videos need even sizes.
 	root.size = Vector2i(int(WIDTH), roundi(WIDTH * area.size.y / area.size.x / 2.0) * 2)
@@ -37,6 +38,8 @@ func _run() -> void:
 	var stage: Control = map.get("el_stage")
 	stage.scale = Vector2.ONE * WIDTH / area.size.x
 	stage.position = -area.position * stage.scale.x
+	if birds:
+		map.get("el_birds").call("launch")
 	for frame: int in range(frames):
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_jpg("%s/%03d.jpg" % [out, frame], 0.93)

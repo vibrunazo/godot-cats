@@ -2,6 +2,7 @@
 
     python tools/capture/film_map.py river smoke_cabin             # areas from the list below
     python tools/capture/film_map.py 400,280,460,300 --seconds 8   # x, y, width, height in pixels of the map
+    python tools/capture/film_map.py phone --seconds 18 --birds    # with a flock of birds from the start
 """
 import argparse
 import shutil
@@ -14,6 +15,9 @@ from run_godot import run_godot
 ROOT = Path(__file__).resolve().parents[2]
 AREAS = {
     "all": "0,0,1935,1290",
+    "phone": "135,261,1664,768",
+    "wheat": "400,630,360,240",
+    "flowers": "740,960,460,307",
     "lake": "450,290,420,280",
     "river": "580,570,420,280",
     "river_end": "480,900,420,280",
@@ -22,12 +26,12 @@ AREAS = {
 }
 
 
-def film(area: str, seconds: float, out: Path) -> None:
+def film(area: str, seconds: float, out: Path, birds: bool = False) -> None:
     name = area.replace(",", "_")
     frames = out / f"frames_{name}"
     shutil.rmtree(frames, ignore_errors=True)
     frames.mkdir(parents=True)
-    result = run_godot(["--path", str(ROOT), "--fixed-fps", "30", "-s", "res://tools/capture/film_map.gd", "--", f"area={AREAS.get(area, area)}", f"frames={round(seconds * 30)}", f"out={frames.as_posix()}"], timeout=60)
+    result = run_godot(["--path", str(ROOT), "--fixed-fps", "30", "-s", "res://tools/capture/film_map.gd", "--", f"area={AREAS.get(area, area)}", f"frames={round(seconds * 30)}", f"out={frames.as_posix()}", *(["birds"] if birds else [])], timeout=60)
     for line in (result.stdout + result.stderr).splitlines():
         if "ERROR" in line or "error" in line:
             print(line)
@@ -40,7 +44,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("area", nargs="+", help=f"{', '.join(AREAS)}, or x,y,width,height")
     parser.add_argument("--seconds", type=float, default=5.0)
+    parser.add_argument("--birds", action="store_true", help="send a flock right away")
     parser.add_argument("--out", type=Path, default=ROOT / "captures/map")
     args = parser.parse_args()
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(lambda area: film(area, args.seconds, args.out), args.area))
+        list(pool.map(lambda area: film(area, args.seconds, args.out, args.birds), args.area))

@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/UI/MapBirds.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/map/bird.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/map/bird_shadow.png" id="3"]
+
+[node name="MapBirds" type="Node2D"]
+texture_filter = 4
+script = ExtResource("1")
+picture = ExtResource("2")
+shadow_picture = ExtResource("3")

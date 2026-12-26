@@ -77,12 +77,18 @@ func _test_stops() -> void:
 
 
 ## Water and smoke move while the land stands still, and neither hides anything that matters.
-func _test_water_and_smoke() -> void:
+func _test_wind_water_and_smoke() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	_win(5)
 	var map: Node = await _open_map()
 	map.call("_park", _levels[5])
+	# The strongest gust blows everywhere, so the check does not depend on when it looks.
+	var wind: ShaderMaterial = (map.get_node("Stage/Ground") as TextureRect).material as ShaderMaterial
+	var gust: Image = Image.create_empty(4, 4, false, Image.FORMAT_RGB8)
+	gust.fill(Color.WHITE)
+	var noise: Texture2D = wind.get_shader_parameter("noise")
+	wind.set_shader_parameter("noise", ImageTexture.create_from_image(gust))
 	var before: Image = await _look()
 	await create_timer(0.6).timeout
 	var after: Image = await _look()
@@ -91,14 +97,16 @@ func _test_water_and_smoke() -> void:
 		var mouth: Vector2 = smoke.position + Vector2(smoke.size.x / 2.0, smoke.size.y)
 		chimneys.append(Rect2(mouth - Vector2(12.0, 40.0), Vector2(24.0, 30.0)))
 	var moving: Dictionary[String, Rect2] = {"the lake": Rect2(610.0, 360.0, 60.0, 60.0), "the river": Rect2(790.0, 650.0, 30.0, 50.0),
+		"the wheat": Rect2(600.0, 660.0, 100.0, 25.0), "a tree": Rect2(925.0, 1000.0, 40.0, 25.0), "a flower": Rect2(872.0, 974.0, 18.0, 14.0),
 		"the smoke of the cheese shop": chimneys[0], "the smoke of the cabin": chimneys[1]}
 	for what: String in moving:
 		var moved: float = _difference(before, after, moving[what], map)
 		_check(moved > 0.1, "%s moves (%.2f)" % [what, moved])
-	var still: Dictionary[String, Rect2] = {"the lower bridge": Rect2(730.0, 890.0, 60.0, 35.0), "the meadow": Rect2(900.0, 605.0, 50.0, 30.0)}
+	var still: Dictionary[String, Rect2] = {"the lower bridge": Rect2(730.0, 890.0, 60.0, 35.0), "the barn": Rect2(560.0, 760.0, 60.0, 60.0), "the road": Rect2(1100.0, 925.0, 60.0, 15.0)}
 	for what: String in still:
 		var moved: float = _difference(before, after, still[what], map)
 		_check(moved < 0.01, "%s stands still (%.2f)" % [what, moved])
+	wind.set_shader_parameter("noise", noise)
 	for smoke: Control in [map.get_node("Stage/SmokeCheese"), map.get_node("Stage/SmokeCabin")]:
 		var area: Rect2 = Rect2(smoke.position, smoke.size)
 		var covered: Array[String] = []
@@ -138,5 +146,5 @@ func _test_taps() -> void:
 func _test() -> void:
 	await _test_shapes()
 	await _test_stops()
-	await _test_water_and_smoke()
+	await _test_wind_water_and_smoke()
 	await _test_taps()

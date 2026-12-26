@@ -1,0 +1,191 @@
+"""A seagull as a 3D model, seen by the camera of the level map: every wing position in every direction, in one picture.
+
+    python tools/map_art/bird.py            # assets/map/bird.png and bird_shadow.png
+    python tools/map_art/bird.py --keep     # leaves the big renders in captures/birds/
+
+It runs itself in Blender. The pictures have a row for each of 24 headings, 15 degrees apart: 0 flies right, 90 away
+from the camera, 180 left, 270 toward it. Columns are ten moments of a wing beat, from wings up to wings up, then the
+pose for gliding. Camera and light are those of van.py. The shadow is the bird pressed flat onto the ground by the sun,
+in the same cells, so the game can draw it at the place on the ground where the sun throws it.
+"""
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "captures/birds"
+HEADINGS, BEATS = 24, 10
+POSES = BEATS + 1
+CELL, SHADOW_CELL, FINER = 96, 48, 3  # pixels of a cell in the game's pictures, and how much bigger it is rendered
+FRAME = 2.75  # width of a cell in lengths of a bird
+ELEVATION, SUN = 35, (0.75, -0.55, -1.1)
+
+
+def model() -> None:
+    import bpy
+    from mathutils import Matrix, Vector
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+
+    def paint(color, rough=0.6):
+        m = bpy.data.materials.new(color)
+        shader = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        shader.inputs["Base Color"].default_value = tuple((int(color[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5)) + (1.0,)
+        shader.inputs["Roughness"].default_value = rough
+        return m
+
+    def flat():
+        m = bpy.data.materials.new("flat")
+        nodes = m.node_tree.nodes
+        glow = nodes.new("ShaderNodeEmission")
+        glow.inputs["Color"].default_value = (0, 0, 0, 1)
+        m.node_tree.links.new(glow.outputs[0], next(n for n in nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+        return m
+
+    WHITE, GRAY, BLACK, BEAK, EYE = range(5)
+    looks = [paint("#fbf8f0"), paint("#a9b6c6"), paint("#2c2f3a"), paint("#f39a1e", 0.4), paint("#1c1a20", 0.2)]
+
+    def tube(sections, look, points, faces, steps=14):
+        """A body of ovals along x: (x, middle z, half width, half height)."""
+        first = len(points)
+        for x, z, wide, high in sections:
+            points += [(x, wide * math.cos(a), z + high * math.sin(a)) for a in (2 * math.pi * k / steps for k in range(steps))]
+        for ring in range(len(sections) - 1):
+            for k in range(steps):
+                a, b = first + ring * steps + k, first + ring * steps + (k + 1) % steps
+                faces.append(((a, b, b + steps, a + steps), look))
+
+    def sheet(rows, looks_of, points, faces, thick):
+        """A wing or a tail: rows of points from front to back, with a little thickness."""
+        first, wide = len(points), len(rows[0])
+        for up in (0.5, -0.5):
+            for row in rows:
+                for k, p in enumerate(row):
+                    share = k / (wide - 1)
+                    points.append(tuple(Vector(p) + Vector((0, 0, up * thick * (0.25 + 1.5 * math.sin(math.pi * min(share * 1.4, 1.0)))))))
+        under = len(rows) * wide
+        for i in range(len(rows) - 1):
+            for k in range(wide - 1):
+                a = first + i * wide + k
+                quad = (a, a + 1, a + wide + 1, a + wide)
+                faces.append((quad, looks_of(i, k, True)))
+                faces.append((tuple(q + under for q in reversed(quad)), looks_of(i, k, False)))
+        edge = [first + k for k in range(wide)] + [first + i * wide + wide - 1 for i in range(1, len(rows))]
+        edge += [first + (len(rows) - 1) * wide + k for k in range(wide - 2, -1, -1)] + [first + i * wide for i in range(len(rows) - 2, 0, -1)]
+        for a, b in zip(edge, edge[1:] + edge[:1]):
+            faces.append(((a, b, b + under, a + under), looks_of(min((a - first) // wide, len(rows) - 2), 0, True)))
+
+    def bird(pose):
+        points, faces = [], []
+        # Wings: how steep the arm and the hand stand. The hand follows late, which makes the beat look soft.
+        if pose < BEATS:
+            beat = 2 * math.pi * pose / BEATS
+            arm, hand, lift = 8 + 36 * math.cos(beat), 34 * math.cos(beat - 1.15) - 6, -0.05 * math.cos(beat)
+            fold = max(0.0, -math.sin(beat - 0.35))  # the wing is drawn in on its way up
+        else:
+            arm, hand, lift, fold = 13, -15, 0.0, 0.0
+        tube([(-0.5, 0.03, 0.02, 0.02), (-0.4, 0.02, 0.07, 0.05), (-0.2, 0.0, 0.125, 0.11), (0.0, -0.01, 0.15, 0.135), (0.18, 0.0, 0.135, 0.125),
+              (0.3, 0.035, 0.1, 0.1), (0.38, 0.06, 0.098, 0.1), (0.47, 0.065, 0.085, 0.085), (0.54, 0.055, 0.045, 0.045), (0.555, 0.052, 0.01, 0.01)], WHITE, points, faces)
+        tube([(0.52, 0.045, 0.034, 0.034), (0.6, 0.035, 0.026, 0.028), (0.68, 0.015, 0.012, 0.018), (0.7, 0.005, 0.003, 0.003)], BEAK, points, faces, 8)
+        for side in (-1, 1):
+            tube([(0.455, 0.09, 0.0, 0.0), (0.463, 0.09, 0.016, 0.016), (0.487, 0.09, 0.016, 0.016), (0.495, 0.09, 0.0, 0.0)], EYE, points, faces, 8)
+            points[-32:] = [(x, y + side * 0.078, z) for x, y, z in points[-32:]]
+        sheet([[(-0.34 - 0.3 * s, w * (0.055 + 0.14 * s), 0.03) for w in (-1, -0.5, 0, 0.5, 1)] for s in (0, 0.35, 0.7, 1)], lambda i, k, top: WHITE, points, faces, 0.02)
+        stations = 16
+        for side in (-1, 1):
+            rows, y, z = [], 0.06, 0.05
+            for i in range(stations + 1):
+                s = i / stations
+                if i:
+                    bent = min(max((s - 0.3) / 0.3, 0.0), 1.0)
+                    steep = math.radians(arm + hand * bent * bent * (3 - 2 * bent))
+                    step = 1.12 / stations * (1.0 - 0.22 * fold)
+                    y, z = y + step * math.cos(steep), z + step * math.sin(steep)
+                front = 0.2 + 0.16 * math.sin(math.pi * min(s / 0.62, 1.0) * 0.85) - max(0.0, s - 0.42) ** 1.35 * (0.95 + 0.7 * fold)
+                chord = 0.36 * (1 - s ** 2.6) ** 0.72 * (1 - 0.18 * s) + 0.012
+                rows.append([(front - chord * c, side * y, z + 0.035 * math.sin(math.pi * c)) for c in (0, 0.12, 0.3, 0.55, 0.8, 1.0)])
+            if side > 0:
+                rows = [list(row) for row in rows]
+            sheet(rows, lambda i, k, top: BLACK if i >= stations - 3 else GRAY if top and k < 4 else WHITE, points, faces, 0.022)
+        return [Vector(p) + Vector((-0.02, 0, lift)) for p in points], faces
+
+    # Every bird stands in its own cell of one big picture. The rows also stand one behind the other along the light, so
+    # no bird throws its shadow on another.
+    tilt = math.radians(ELEVATION)
+    right, up, away = Vector((1, 0, 0)), Vector((0, math.sin(tilt), math.cos(tilt))), Vector((0, math.cos(tilt), -math.sin(tilt)))
+    sun = Vector(SUN).normalized()
+    along = Vector((sun.dot(right), sun.dot(up)))
+    meshes = [bird(pose) for pose in range(POSES)]
+    layers = {"bird": [], "shadow": []}
+    dark = flat()
+    for row in range(HEADINGS):
+        turn = Matrix.Rotation(math.radians(row * 360 / HEADINGS), 3, "Z")
+        for column in range(POSES):
+            place = Vector(((column + 0.5 - POSES / 2) * FRAME, (HEADINGS / 2 - row - 0.5) * FRAME))
+            middle = right * place.x + up * place.y - away * 3 * place.dot(along)
+            points, faces = meshes[column]
+            turned = [turn @ p for p in points]
+            for name, shape in (("bird", turned), ("shadow", [p + sun * (-p.z / sun.z) for p in turned])):
+                data = bpy.data.meshes.new(name)
+                data.from_pydata([middle + p for p in shape], [], [f for f, _ in faces])
+                for look in looks if name == "bird" else [dark]:
+                    data.materials.append(look)
+                if name == "bird":
+                    data.polygons.foreach_set("material_index", [look for _, look in faces])
+                    data.polygons.foreach_set("use_smooth", [True] * len(faces))
+                thing = bpy.data.objects.new(name, data)
+                bpy.context.collection.objects.link(thing)
+                layers[name].append(thing)
+
+    for energy, angle, direction in ((3.1, 0.25, sun), (1.35, 1.2, Vector((0.45, 0.9, -0.75)))):
+        lamp = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+        lamp.data.energy, lamp.data.angle = energy, angle
+        lamp.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+        bpy.context.collection.objects.link(lamp)
+    scene.world = bpy.data.worlds.new("sky")
+    sky = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
+    sky.inputs[0].default_value, sky.inputs[1].default_value = (0.66, 0.75, 0.9, 1), 0.7
+    eye = scene.camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    eye.data.type, eye.data.ortho_scale, eye.data.clip_end = "ORTHO", HEADINGS * FRAME, 2000
+    eye.location = away * -800
+    eye.rotation_euler = away.to_track_quat("-Z", "Y").to_euler()
+    bpy.context.collection.objects.link(eye)
+    scene.render.engine = "CYCLES"
+    scene.render.film_transparent = True
+    scene.view_settings.view_transform = "Standard"
+    scene.cycles.samples, scene.cycles.use_denoising = 48, False
+    for name, cell in (("bird", CELL * FINER), ("shadow", SHADOW_CELL * FINER)):
+        for layer, things in layers.items():
+            for thing in things:
+                thing.hide_render = layer != name
+        scene.render.resolution_x, scene.render.resolution_y = POSES * cell, HEADINGS * cell
+        scene.render.filepath = str(OUT / f"{name}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def main() -> None:
+    from PIL import Image, ImageFilter
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    blender = max(Path("C:/Program Files/Blender Foundation").glob("Blender */blender.exe"))
+    result = subprocess.run([str(blender), "-b", "--factory-startup", "-P", __file__, "--", "model"], capture_output=True, text=True, timeout=110)
+    for line in (result.stdout + result.stderr).splitlines():
+        if "Error" in line or "Traceback" in line or "line " in line:
+            print(line)
+    for name, cell in (("bird", CELL), ("shadow", SHADOW_CELL)):
+        picture = Image.open(OUT / f"{name}.png").convert("RGBa").resize((POSES * cell, HEADINGS * cell), Image.LANCZOS).convert("RGBA")
+        if name == "shadow":
+            picture = picture.filter(ImageFilter.GaussianBlur(0.8))
+        target = ROOT / "assets/map" / ("bird.png" if name == "bird" else "bird_shadow.png")
+        picture.save(target, optimize=True)
+        touching = [side for side in range(0, cell * HEADINGS, cell) if picture.crop((0, side, POSES * cell, side + 1)).getbbox()]
+        print(target, picture.size, "rows cut off:", len(touching))
+    if "--keep" not in sys.argv:
+        for name in ("bird", "shadow"):
+            (OUT / f"{name}.png").unlink()
+
+
+if __name__ == "__main__":
+    model() if "--" in sys.argv else main()

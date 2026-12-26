@@ -67,6 +67,7 @@ var road_places: PackedFloat32Array = []
 ## `tools/map_art/cut_front.py` cut out of the ground picture.
 @onready var el_front: Control = $Stage/Front
 @onready var el_diner_sign: Sprite2D = $Stage/Front/DinerSign
+@onready var el_birds: MapBirds = $Stage/Birds
 @onready var el_start: Button = $Stage/StartButton
 @onready var el_total: Label = $Total/Label
 @onready var el_unlock: Button = $UnlockButton
@@ -166,8 +167,15 @@ func travel(level: String) -> void:
 	el_drive_audio.play()
 	el_van.depart()
 	van_tween.tween_method(_put_van, van_place, van_place + way, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	van_tween.parallel().tween_callback(el_van.brake).set_delay(maxf(time - BRAKING, 0.0))
+	_brake_at(time)
 	van_tween.tween_callback(_wait_at.bind(level))
+
+
+## Lets the van brake and its engine die down at the end of a drive that takes `time` seconds.
+func _brake_at(time: float) -> void:
+	var start: float = maxf(time - BRAKING, 0.0)
+	van_tween.parallel().tween_callback(el_van.brake).set_delay(start)
+	van_tween.parallel().tween_property(el_drive_audio, "volume_linear", 0.0, BRAKING).set_delay(start)
 
 
 ## The van has come to the level the player tapped: it honks, faces the stop and the level can start.
@@ -234,6 +242,10 @@ func _stop_van() -> void:
 	chosen = ""
 	if van_tween != null:
 		van_tween.kill()
+	_stop_engine()
+
+
+func _stop_engine() -> void:
 	el_drive_audio.stop()
 	el_drive_audio.volume_db = drive_volume
 
@@ -261,16 +273,16 @@ func _drive(start: String, goal: String) -> void:
 	van_tween.tween_callback(el_drive_audio.play)
 	van_tween.tween_callback(el_van.depart)
 	van_tween.tween_method(_put_van, from, to, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	van_tween.parallel().tween_callback(el_van.brake).set_delay(time - BRAKING)
+	_brake_at(time)
 	van_tween.tween_callback(_arrive)
 
 
 func _arrive() -> void:
 	el_van.arrive()
+	_stop_engine()
 	el_honk_audio.play()
 	van_tween = create_tween()
-	van_tween.tween_property(el_drive_audio, "volume_linear", 0.0, 0.3)
-	van_tween.tween_callback(el_drive_audio.stop)
+	van_tween.tween_interval(0.3)
 	van_tween.tween_callback(_open_arrived)
 	# The padlock comes off first.
 	van_tween.tween_interval(0.0 if arriving.is_empty() else 0.45)

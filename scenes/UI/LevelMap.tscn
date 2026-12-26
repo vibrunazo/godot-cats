@@ -19,6 +19,9 @@
 [ext_resource type="Shader" path="res://resources/map/smoke.gdshader" id="17"]
 [ext_resource type="Texture2D" path="res://assets/map/start_button.png" id="18"]
 [ext_resource type="FontFile" path="res://assets/fonts/PermanentMarker-Regular.ttf" id="19"]
+[ext_resource type="Shader" path="res://resources/map/wind.gdshader" id="20"]
+[ext_resource type="Texture2D" path="res://assets/map/wind.png" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/UI/MapBirds.tscn" id="22"]
 
 [sub_resource type="Curve2D" id="road"]
 _data = {
@@ -31,6 +34,11 @@ action = &"ui_cancel"
 
 [sub_resource type="Shortcut" id="back"]
 events = [SubResource("cancel")]
+
+[sub_resource type="ShaderMaterial" id="wind"]
+shader = ExtResource("20")
+shader_parameter/moves = ExtResource("21")
+shader_parameter/noise = ExtResource("16")
 
 [sub_resource type="ShaderMaterial" id="water"]
 shader = ExtResource("12")
@@ -97,6 +105,7 @@ offset_bottom = 1290.0
 mouse_filter = 2
 
 [node name="Ground" type="TextureRect" parent="Stage"]
+material = SubResource("wind")
 texture_filter = 4
 layout_mode = 0
 offset_right = 1935.0
@@ -119,6 +128,10 @@ expand_mode = 1
 [node name="Road" type="Path2D" parent="Stage"]
 visible = false
 curve = SubResource("road")
+
+[node name="BirdShadows" type="Node2D" parent="Stage"]
+modulate = Color(1, 1, 1, 0.42)
+texture_filter = 4
 
 [node name="Stops" type="Control" parent="Stage"]
 layout_mode = 0
@@ -269,6 +282,9 @@ offset_right = 1054
 offset_bottom = 348.9
 mouse_filter = 2
 
+[node name="Birds" parent="Stage" node_paths=PackedStringArray("ground") instance=ExtResource("22")]
+ground = NodePath("../BirdShadows")
+
 [node name="StartButton" type="Button" parent="Stage"]
 visible = false
 texture_filter = 4
@@ -355,12 +371,12 @@ flat = true
 
 [node name="AudioDrive" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("7")
-volume_db = -6.0
+volume_db = -14.0
 bus = &"ui"
 
 [node name="AudioHonk" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("8")
-volume_db = -6.0
+volume_db = -14.0
 bus = &"ui"
 
 [node name="AudioOpen" type="AudioStreamPlayer" parent="."]
