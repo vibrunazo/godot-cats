@@ -28,7 +28,9 @@ ELEVATION, LENS, TURN = (42, 110, math.radians(32)) if "corner" in ARGS else (35
 STOPS = [(-10.2, -6.0), (-5.3, -6.6), (0.3, -6.0), (5.5, -6.6), (10.2, -6.0), (10.9, 2.6), (5.7, 2.1), (0.2, 2.6), (-5.4, 2.1), (-11.0, 2.6)]
 ROAD = [(-10.2, -6.0), (-7.8, -6.1), (-5.3, -6.6), (-2.6, -6.2), (0.3, -6.0), (2.9, -6.3), (5.5, -6.6), (7.9, -6.3), (10.2, -6.0), (12.3, -4.9), (13.3, -2.6),
         (13.0, 0.4), (10.9, 2.6), (8.3, 2.5), (5.7, 2.1), (2.9, 2.4), (0.2, 2.6), (-2.6, 2.3), (-5.4, 2.1), (-8.2, 2.4), (-11.0, 2.6)]
-RIVER = [(-1.7, 0.2), (-2.3, -1.4), (-2.9, -3.0), (-2.5, -4.6), (-2.6, -6.2), (-3.0, -7.8), (-2.6, -9.6), (-3.0, -13.0)]
+# The river runs out of the lake and passes under both roads.
+RIVER = [(-3.3, 7.4), (-2.6, 5.6), (-2.5, 4.0), (-2.7, 2.3), (-2.0, 0.4), (-2.3, -1.4), (-2.9, -3.0), (-2.5, -4.6), (-2.6, -6.2), (-3.0, -7.8), (-2.6, -9.6), (-3.0, -13.0)]
+BRIDGES = [(-2.6, -6.2, -0.1), (-2.7, 2.3, 0.0)]  # middle, and how much the road falls along it
 BEHIND = 3.2 if "corner" in ARGS else 2.5  # how far a building's middle is behind its stop
 LAKE = (-5.6, 9.6, 4.0, 3.4)
 
@@ -57,7 +59,7 @@ def height(x, y):
     bumps = 0.55 * math.sin(x * 0.55 + 1.3) * math.sin(y * 0.75 + x * 0.12) + 0.25 * math.sin(x * 1.1 - y * 0.6)
     flat = min(min(math.hypot(x - a, y - b - BEHIND) - 2.4 for a, b in STOPS), near(x, y, road[::4]) - 0.7)
     z = base + bumps * ease(flat, 0, 2.2)
-    z -= 0.45 * (1 - ease(near(x, y, river[::4]), 0.35, 1.0)) if y < 0.6 else 0
+    z -= 0.45 * (1 - ease(near(x, y, river[::4]), 0.35, 1.0))
     lake = math.hypot((x - LAKE[0]) / LAKE[2], (y - LAKE[1]) / LAKE[3])
     return z + (1.35 - z) * (1 - ease(lake, 0.9, 1.1))
 
@@ -287,7 +289,7 @@ def harbor():
     gable(0.6, 0, 1.2, 2.5, 2.1, 0.85, "#5b473c")
     gable(0.6, -0.12, 1.2, 1.9, 1.75, 0.65, "#3f86a3", 0.02)
     box(0.6, -0.92, 0, 1.0, 0.1, 0.95, "#22303c")
-    for x, y in ((2.1, -0.7), (2.5, -0.45), (0.45, -1.1)):
+    for x, y in ((2.1, -0.7), (1.75, -1.15), (0.45, -1.1)):
         box(x, y, 0, 0.5, 0.4, 0.38, "#c08a4c")
 
 
@@ -364,10 +366,10 @@ def build():
     site = (LAKE[0], LAKE[1], 1.42)
     v = [(LAKE[2] * 1.02 * math.cos(math.tau * i / 48), LAKE[3] * 1.02 * math.sin(math.tau * i / 48), 0) for i in range(48)]
     mesh(v, [tuple(range(48))], "#2f86b8", 0)
-    # Bridge: planks on an arch
-    for i in range(11):
+    # Bridges: planks on an arch
+    for bx, by, fall, i in ((*bridge, i) for bridge in BRIDGES for i in range(11)):
         t = i / 10 - 0.5
-        site = (-2.6 + t * 1.9, -6.2 - t * 0.1, 0.12 + 0.34 * math.cos(t * math.pi) + height(-1.4, -6.1))
+        site = (bx + t * 1.9, by + t * fall, 0.12 + 0.34 * math.cos(t * math.pi) + height(bx + 1.2, by + 0.1))
         box(0, 0, 0, 0.17, 1.35, 0.1, "#a8733f", 0.02)
         for y in (-0.62, 0.62):
             box(0, y, 0.1, 0.19, 0.1, 0.24, "#7d5329", 0.02)
@@ -378,14 +380,14 @@ def build():
     turn = 0.0
 
     roll = random.Random(7)
-    for x, y, s in ((-1.7, 0.75, 0.75), (2.6, -0.3, 0.62), (-2.0, 8.6, 1.3), (2.2, 9.4, 1.6), (0.2, 11.5, 1.8)):
+    for x, y, s in ((2.6, -0.3, 0.62), (-2.0, 8.6, 1.3), (2.2, 9.4, 1.6), (0.2, 11.5, 1.8)):
         site = (x, y, height(x, y))
         mountain(s)
     taken = []
     for _ in range(900):
         x, y = roll.uniform(-17, 17), roll.uniform(-11, 14)
         # A tree also hides what lies behind it on the picture.
-        if min(near(x, y + back, road[::3]) for back in (0, 1.1, 2.0)) < 1.3 or (y < 0.8 and near(x, y, river[::3]) < 0.95) or math.hypot((x - LAKE[0]) / LAKE[2], (y - LAKE[1]) / LAKE[3]) < 1.2:
+        if min(near(x, y + back, road[::3]) for back in (0, 1.1, 2.0)) < 1.3 or near(x, y, river[::3]) < 0.95 or math.hypot((x - LAKE[0]) / LAKE[2], (y - LAKE[1]) / LAKE[3]) < 1.2:
             continue
         if any(abs(x - a) < 2.9 and -0.2 < y - b < 4.4 for a, b in STOPS) or any(math.hypot(x - a, y - b) < 1.15 for a, b in taken):
             continue

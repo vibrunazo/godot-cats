@@ -1,0 +1,7 @@
+Edit image 1, the level select map of a cozy 3D game. Change one thing only: where the river comes from.
+
+Now the river begins under a small gray mountain with a snowy tip that stands alone in the middle of the picture, just below the upper road, between the wheat field and the pagoda temple. That looks wrong. Take that one small mountain away completely.
+
+Instead the river flows out of the blue lake behind the harbor. It leaves the lake at its lower right corner, runs down the slope through the gap between the wooden crates of the blue fish shed and the snow of the ski lodge, passes under the upper dirt road through a small arched wooden bridge that looks like the bridge on the lower road, and then runs on in a gentle curve through the grass into the river that is already there above the temple. It is one unbroken river of the same width, with the same blue water, the same brown earth banks and the same grass edges as the lower part. The new bridge lies on the road halfway between the two pale round clearings in front of the harbor and in front of the ski lodge, and touches neither of them.
+
+Keep everything else exactly as it is, in the same place, size, color and light: every building, the lighthouse, the shed, the crates, the snowman, the other mountains, the wheat field, the temple, the road, all ten pale round clearings, the lower bridge, the trees, the grass and the camera. No text, no interface, no animals, no people, no vehicles.

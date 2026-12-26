@@ -53,8 +53,11 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   cat stands, and for the isometric look of an earlier test beside it. Both were painted over a 3D blueprint on 2026-12-25:
   `docs/level_map_stand.jpg` and `docs/level_map_corner.jpg`. The user prefers the cat stand view ("99% there") but found it
   too painterly, and made a version with more real textures from the same blueprint in the Gemini app. `docs/level_map_stand.jpg`
-  was then painted again in that look. The user picks between the two pictures. After that: paint more land around it
+  was then painted again in that look. The user picked ours (2026-12-25), and the river, which came out from under
+  a small mountain, now flows out of the lake: `tools/map_art/paint/takes/stand_river.png`. Next: paint more land around it
   for tablets and wide phones, enlarge it, and build the screen with medallions, stars, cats and the van on top.
+- Movement on the map, to try out one by one (user, 2026-12-25): smoke from the chimneys, birds, a water shader for the river
+  and the lake, flowers swaying in the wind. The painting leaves these out on purpose, so the game can add them.
 - The back button pauses a battle and goes back a step in menus.
 - A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
   a screen of its own inside the agency, opened by tapping the agency's building on the map, with the van staying the
