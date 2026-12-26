@@ -51,7 +51,9 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   Agreeing on a rough layout before drawing any detail saves a lot of rework.
 - The user then had Nano Banana repaint the map as a cozy 3D game, liked that far better, and asked for the viewpoint of the
   cat stands, and for the isometric look of an earlier test beside it. Both were painted over a 3D blueprint on 2026-12-25:
-  `docs/level_map_stand.jpg` and `docs/level_map_corner.jpg`. The user picks one. After that: paint more land around it
+  `docs/level_map_stand.jpg` and `docs/level_map_corner.jpg`. The user prefers the cat stand view ("99% there") but found it
+  too painterly, and made a version with more real textures from the same blueprint in the Gemini app. `docs/level_map_stand.jpg`
+  was then painted again in that look. The user picks between the two pictures. After that: paint more land around it
   for tablets and wide phones, enlarge it, and build the screen with medallions, stars, cats and the van on top.
 - The back button pauses a battle and goes back a step in menus.
 - A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
