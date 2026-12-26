@@ -5,10 +5,11 @@
 `guide` renders pictures for an image model to paint over: full_<heading>.png is the whole van, bare_<heading>.png the body
 without tail, ears and wheels. `parts` renders what cuts the painting apart: every part alone, a map of which part is seen
 where, and the shadow, which `shadow` renders on its own. `van_sheet.py` puts all of it together. Headings are in degrees: 0 drives right, 90 away from the
-camera, 180 left. Units are meters, the van drives along x and stands on z = 0. The light is the one of blockout.py, so the
+camera, 180 left, 270 toward it. Units are meters, the van drives along x and stands on z = 0. The light is the one of blockout.py, so the
 van matches the painted map.
 """
 import math
+import os
 import sys
 
 import bmesh
@@ -16,7 +17,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
-OUT, MODE, HEADINGS = ARGS[0], ARGS[1], [int(a) for a in ARGS[2:]] or list(range(-15, 196, 15))
+# Blender would take a relative folder as one on its own drive.
+OUT, MODE, HEADINGS = os.path.abspath(ARGS[0]), ARGS[1], [int(a) for a in ARGS[2:]] or list(range(-15, 331, 15))
 ELEVATION, SIZE, FRAME = 35, 520, 5.2  # degrees above the horizon, pixels, meters across the picture
 # What van_sheet.py cuts out, and the color of each part in the map of parts
 PARTS = {"body": (1, 0, 0), "inside": (0, 0, 0), "wheels": (0, 1, 0), "tail": (0, 0, 1), "ear_left": (1, 1, 0), "ear_right": (0, 1, 1)}

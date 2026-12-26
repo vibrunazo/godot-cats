@@ -4,4 +4,4 @@ Take off: both cat ears on the roof, the cat tail at the back, and all wheels. W
 
 The second picture is a simple 3D model of the van without these parts. It decides where each van is, its size, its angle and its outline. Keep all of that exactly, for all eight vans.
 
-Everything else stays exactly as in the first picture: the paint, the colors, the stripes, the paw badge, the whiskers, the chrome, the windows, the lights, the light from the top left, and the plain flat green background. No text, no extra objects. Exactly eight vans in two rows of four.
+Everything else stays exactly as in the first picture: the paint, the colors, the stripes, the paw badge, the whiskers, the nose, the chrome, the windows, the lights, the light from the top left, and the plain flat green background. No text, no extra objects. Exactly eight vans in two rows of four.

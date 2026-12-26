@@ -104,7 +104,8 @@ func _run() -> void:
 	await _key(KEY_DOWN)
 	assert(root.gui_get_focus_owner() == stops.get_node("Map03"), "The down arrow did not lead back")
 	await _key(KEY_ENTER)
-	await create_timer(0.5).timeout
+	# The van drives there first.
+	await create_timer(2.0).timeout
 	if current_scene == null or current_scene.scene_file_path != "res://scenes/maps/Map03.tscn":
 		push_error("MENU TEST FAILED: Enter did not play the focused level")
 		quit(1)

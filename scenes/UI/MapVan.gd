@@ -2,13 +2,16 @@ extends Node2D
 
 class_name MapVan
 
-## The agency's van on the level map. It is painted from fifteen directions and cut into parts, which one set of
+## The agency's van on the level map. It is painted from 24 directions and cut into parts, which one set of
 ## animations moves in all of them: the AnimationPlayer changes `bounce`, `lean`, `sway`, `perk` and `squash`, and this
 ## script shows them for the direction the van faces. The pictures come from `tools/map_art/van.py` and `van_sheet.py`.
 
-## Heading of the first column of the pictures and the step to the next one, in degrees. 0 drives right, 90 away, 180 left.
+## Heading of the first picture and the step to the next one, in degrees. 0 drives right, 90 away, 180 left, 270 closer.
 const FIRST_HEADING: float = -15.0
 const HEADING_STEP: float = 15.0
+const HEADINGS: int = 24
+## Rows of the pictures that belong together, one for each part. The second half of the headings is below the first.
+const PARTS: int = 6
 ## Size of one picture, and how many of its pixels are a meter of the model.
 const CELL: float = 240.0
 const TEXELS: float = CELL / 5.2
@@ -111,27 +114,27 @@ func _project(point: Vector3, angle: float) -> Vector2:
 
 
 ## Shows a part so that it turns around `point`, although all pictures share one frame.
-func _place(part: Sprite2D, column: int, point: Vector3, angle: float) -> void:
+func _place(part: Sprite2D, picture: int, point: Vector3, angle: float) -> void:
 	var pivot: Vector2 = _project(point, angle) * TEXELS
-	part.frame_coords.x = column
+	part.frame_coords = Vector2i(picture % part.hframes, part.frame_coords.y % PARTS + picture / part.hframes * PARTS)
 	part.position = pivot
 	part.offset = Vector2(0.0, -MIDDLE * cos(ELEVATION) * TEXELS) - pivot
 
 
 func _pose() -> void:
-	var column: int = clampi(roundi((heading - FIRST_HEADING) / HEADING_STEP), 0, el_paint.hframes - 1)
+	var picture: int = posmod(roundi((heading - FIRST_HEADING) / HEADING_STEP), HEADINGS)
 	# The parts are attached where the picture shows them, which is not quite where the exact heading would.
-	var angle: float = deg_to_rad(FIRST_HEADING + column * HEADING_STEP)
-	# 1 driving right, -1 driving left, 0 driving away
+	var angle: float = deg_to_rad(FIRST_HEADING + picture * HEADING_STEP)
+	# 1 driving right, -1 driving left, 0 driving away or closer
 	var side: float = cos(angle)
 	rotation = slope * side * side
 	for part: Sprite2D in [el_shadow, el_wheels, el_paint] as Array[Sprite2D]:
-		_place(part, column, Vector3.ZERO, angle)
-	_place(el_tail, column, TAIL, angle)
-	_place(el_ear_left, column, EAR_LEFT, angle)
-	_place(el_ear_right, column, EAR_RIGHT, angle)
-	# From the side the tail is behind the van, from behind it is in front of it.
-	el_tail.show_behind_parent = absf(side) > 0.8
+		_place(part, picture, Vector3.ZERO, angle)
+	_place(el_tail, picture, TAIL, angle)
+	_place(el_ear_left, picture, EAR_LEFT, angle)
+	_place(el_ear_right, picture, EAR_RIGHT, angle)
+	# From the side and from the front the tail is behind the van, from behind it is in front of it.
+	el_tail.show_behind_parent = absf(side) > 0.8 or sin(angle) < 0.0
 	el_tail.rotation = sway * (side if absf(side) > 0.3 else 1.0)
 	el_ear_left.rotation = -perk
 	el_ear_right.rotation = perk
