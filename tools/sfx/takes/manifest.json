@@ -439,6 +439,75 @@
    "channels": 2,
    "peak_dbfs": -1.0,
    "rms_dbfs": -24.36
+  },
+  "van_drive_01.wav": {
+   "tool": "sfx.generate.stable-audio",
+   "model": "stabilityai/stable-audio-open-1.0",
+   "license": "stabilityai-community",
+   "created": "2026-12-25T23:32:03",
+   "params": {
+    "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb, crash",
+    "duration": 2.6,
+    "steps": 100,
+    "cfg": 7.0,
+    "samples": 4,
+    "trim": true,
+    "seed": 86001,
+    "prompt": "small old cartoon delivery van starting and driving a short way, friendly puttering engine, light rattle, close, dry, cute game sound effect",
+    "jobs": "D:\\docs\\godot\\cats\\tools\\sfx\\map.json"
+   },
+   "seed": 86001,
+   "duration_seconds": 2.435,
+   "sample_rate": 44100,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -21.34
+  },
+  "van_honk_01.wav": {
+   "tool": "sfx.generate.stable-audio",
+   "model": "stabilityai/stable-audio-open-1.0",
+   "license": "stabilityai-community",
+   "created": "2026-12-25T23:33:03",
+   "params": {
+    "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb, crash",
+    "duration": 1.0,
+    "steps": 100,
+    "cfg": 7.0,
+    "samples": 3,
+    "trim": true,
+    "seed": 86101,
+    "prompt": "tiny toy car horn, two quick friendly beeps, close, dry, very short game sound effect",
+    "jobs": "D:\\docs\\godot\\cats\\tools\\sfx\\map.json"
+   },
+   "seed": 86101,
+   "duration_seconds": 0.168,
+   "sample_rate": 44100,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -13.51
+  },
+  "lock_open_01.wav": {
+   "tool": "sfx.generate.stable-audio",
+   "model": "stabilityai/stable-audio-open-1.0",
+   "license": "stabilityai-community",
+   "created": "2026-12-25T23:33:50",
+   "params": {
+    "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb, crash",
+    "duration": 1.0,
+    "steps": 100,
+    "cfg": 7.0,
+    "samples": 3,
+    "trim": true,
+    "seed": 86201,
+    "prompt": "small metal padlock clicking open, crisp click and light rattle, close, dry, very short game sound effect",
+    "jobs": "D:\\docs\\godot\\cats\\tools\\sfx\\map.json"
+   },
+   "seed": 86201,
+   "duration_seconds": 0.132,
+   "sample_rate": 44100,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -27.25
   }
  }
 }

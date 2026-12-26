@@ -1,8 +1,8 @@
 extends SceneTree
 ## End-to-end menu input test: drives real viewport input and asserts that
-## Enter opens level select, clicking keeps the focus highlight owner, and
-## Enter plays the focused level. Pass capture=<absolute PNG path> to also
-## save a screenshot right after the mouse click.
+## Enter opens the level map, a tap does too, the arrow keys move between
+## its stops and Enter plays the chosen level. Pass capture=<absolute PNG path> to also
+## save a screenshot of the map.
 
 func _init() -> void:
 	call_deferred("_run")
@@ -71,10 +71,10 @@ func _run() -> void:
 	assert(root.gui_get_focus_owner() == play, "Main menu did not focus its play button")
 	await _key(KEY_ENTER)
 	await create_timer(0.7).timeout
-	assert(scene.get("state") == 1, "Enter on the play button did not open level select")
-	print("PASS: Enter opens level select")
-	assert(not play.is_visible_in_tree(), "The title's buttons can still be clicked behind the level list")
-	var back: Button = scene.get_node("CanvasLayer/LevelSelectMenu/Margin/BackButton") as Button
+	assert(scene.get("state") == 1, "Enter on the play button did not open the map")
+	print("PASS: Enter opens the map")
+	assert(not play.is_visible_in_tree(), "The title's buttons can still be clicked behind the map")
+	var back: Button = scene.get_node("CanvasLayer/LevelMap/BackButton") as Button
 	await _click(back.get_global_rect().get_center())
 	await create_timer(0.7).timeout
 	assert(scene.get("state") == 0 and play.is_visible_in_tree(), "Back did not return to the title")
@@ -82,13 +82,12 @@ func _run() -> void:
 	print("PASS: Back returns to the title")
 	await _tap(play)
 	await create_timer(0.7).timeout
-	assert(scene.get("state") == 1 and not play.is_visible_in_tree(), "Tapping Play did not open level select")
-	print("PASS: a tap opens level select")
-	var menu: Control = scene.get_node("CanvasLayer/LevelSelectMenu") as Control
-	var button: Button = menu.get_node("VBox/ScrollContainer/VBoxContainer/Map02") as Button
-	await _click(button.get_global_rect().get_center())
-	assert(root.gui_get_focus_owner() == button, "Clicking a level did not focus it")
-	assert(button.has_focus() and menu.get("selected") == "Map02")
+	assert(scene.get("state") == 1 and not play.is_visible_in_tree(), "Tapping Play did not open the map")
+	print("PASS: a tap opens the map")
+	var stops: Control = scene.get_node("CanvasLayer/LevelMap/Stage/Stops") as Control
+	assert(root.gui_get_focus_owner() == stops.get_node("Map01"), "The map did not choose the next level")
+	await _key(KEY_RIGHT)
+	assert(root.gui_get_focus_owner() == stops.get_node("Map02"), "The right arrow did not lead to level 2")
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("capture="):
 			await RenderingServer.frame_post_draw
@@ -98,9 +97,12 @@ func _run() -> void:
 				quit(1)
 				return
 			print("CAPTURE saved")
+	await _key(KEY_RIGHT)
+	assert(root.gui_get_focus_owner() == stops.get_node("Map03"), "The right arrow did not lead to level 3")
+	await _key(KEY_UP)
+	assert(root.gui_get_focus_owner() == stops.get_node("Map08"), "The up arrow did not lead to the upper road")
 	await _key(KEY_DOWN)
-	var moved: Button = menu.get_node("VBox/ScrollContainer/VBoxContainer/Map03") as Button
-	assert(root.gui_get_focus_owner() == moved, "Arrow keys did not move focus after a click")
+	assert(root.gui_get_focus_owner() == stops.get_node("Map03"), "The down arrow did not lead back")
 	await _key(KEY_ENTER)
 	await create_timer(0.5).timeout
 	if current_scene == null or current_scene.scene_file_path != "res://scenes/maps/Map03.tscn":

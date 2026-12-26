@@ -1,10 +1,19 @@
 extends Node2D
 
+class_name MainScene
+
+## The title and the level map behind it.
+
+const SCENE: String = "res://scenes/maps/MainScene.tscn"
+
+## The next time this scene opens, it shows the map instead of the title.
+static var starts_on_map: bool = false
+
 @onready var el_mainmenu: MainMenu = $"%MainMenu"
 @onready var el_lang: OptionButton = $"%LangOption"
-@onready var el_levels: LevelSelectMenu = $CanvasLayer/LevelSelectMenu
+@onready var el_map: LevelMap = $CanvasLayer/LevelMap
 @onready var el_painting: TitlePainting = $CanvasLayer/Painting
-enum State {START, LEVEL_SELECT}
+enum State {START, MAP}
 var state: int = State.START
 
 # Called when the node enters the scene tree for the first time.
@@ -13,7 +22,20 @@ func _ready() -> void:
 #	el_mainmenu.set_focus()
 	ini_lang_options()
 	update_lang_from_locale()
-	reset_focus()
+	if starts_on_map:
+		starts_on_map = false
+		_show_map()
+		# Only the end of the fade is left, so the map is there at once.
+		$Anim.advance($Anim.current_animation_length)
+	else:
+		reset_focus()
+
+
+## Leaves a battle for the level map.
+static func open_map(tree: SceneTree) -> void:
+	starts_on_map = true
+	tree.change_scene_to_file(SCENE)
+
 
 func ini_lang_options() -> void:
 	el_lang.clear()
@@ -35,36 +57,39 @@ func update_lang_from_locale() -> void:
 		el_lang.select(1)
 		
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") and state == State.LEVEL_SELECT:
-		var focus: Control = el_mainmenu.get_viewport().gui_get_focus_owner()
-		if focus and focus.is_in_group('level'):
-			el_levels.play_selected()
-	elif event.is_action_pressed("ui_accept") and !el_mainmenu.get_viewport().gui_get_focus_owner():
+	if state == State.START and event.is_action_pressed("ui_accept") and get_viewport().gui_get_focus_owner() == null:
 		el_mainmenu.set_focus()
 
 func _on_MainMenu_play_pressed() -> void:
+	_show_map()
+
+func _show_map() -> void:
 	$Anim.play("out")
-	state = State.LEVEL_SELECT
+	state = State.MAP
 	el_painting.calm = true
-	el_levels.open()
+	el_map.show()
+	el_map.open()
 
-func _on_PlayLevelButton_pressed() -> void:
-	el_levels.play_selected()
-
-func _on_LevelBackButton_pressed() -> void:
+func _on_LevelMap_back_pressed() -> void:
 	$Anim.play_backwards("out")
 	state = State.START
 	el_painting.calm = false
-	el_mainmenu.visible = true
+	_show_title(true)
 	el_mainmenu.set_focus()
 
 ## The lightning brings in the title.
 func _on_Painting_struck(power: float) -> void:
 	el_mainmenu.strike_title(power)
 
-## Hides the title behind the level list, so its faded buttons can be neither clicked nor focused.
 func _on_Anim_animation_finished(_anim_name: StringName) -> void:
-	el_mainmenu.visible = state == State.START
+	_show_title(state == State.START)
+	el_map.visible = state == State.MAP
+
+## Hides the title behind the map, so its buttons can be neither clicked nor focused and the painting costs nothing.
+func _show_title(shown: bool) -> void:
+	el_mainmenu.visible = shown
+	el_painting.visible = shown
+	el_lang.visible = shown
 
 func reset_focus() -> void:
 	await get_tree().create_timer(0.3).timeout

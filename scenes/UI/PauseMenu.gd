@@ -80,4 +80,4 @@ func _on_RestartButton_pressed() -> void:
 
 func _on_ExitButton_pressed() -> void:
 	pause(false)
-	get_tree().change_scene_to_file("res://scenes/maps/MainScene.tscn")
+	MainScene.open_map(get_tree())

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pause / cancel input test: asserts P toggles pause through the gear
 ## button's shortcut, gear clicks do the same, Escape exits the pause menu,
-## Escape leaves the level select screen, and Escape is inert on the main menu.
+## Escape leaves the level map, and Escape is inert on the main menu.
 
 func _init() -> void:
 	call_deferred("_run")
@@ -87,13 +87,12 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 
-	# --- menus: Escape leaves level select and is inert on the main menu
+	# --- menus: Escape leaves the level map and is inert on the main menu
 	var main: Node = load("res://scenes/maps/MainScene.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
 	await create_timer(0.7).timeout
-	var menu: Control = main.get_node("CanvasLayer/LevelSelectMenu") as Control
-	var back: Button = menu.get_node("Margin/BackButton") as Button
+	var back: Button = main.get_node("CanvasLayer/LevelMap/BackButton") as Button
 	var back_pressed: Array[int] = [0]
 	back.pressed.connect(func() -> void: back_pressed[0] += 1)
 	await _key(KEY_ESCAPE)
@@ -101,12 +100,12 @@ func _run() -> void:
 	assert(main.get("state") == 0 and back_pressed[0] == 0, "Escape on the main menu leaked into the hidden back button")
 	await _key(KEY_ENTER)
 	await create_timer(0.7).timeout
-	assert(main.get("state") == 1, "Enter did not open level select")
+	assert(main.get("state") == 1, "Enter did not open the map")
 	await _key(KEY_ESCAPE)
 	await create_timer(0.3).timeout
-	assert(main.get("state") == 0, "Escape did not leave level select")
+	assert(main.get("state") == 0, "Escape did not leave the map")
 	assert(back_pressed[0] == 1, "Escape did not trigger the back button exactly once")
-	print("PASS: Escape leaves level select and is inert on the main menu")
+	print("PASS: Escape leaves the map and is inert on the main menu")
 	main.queue_free()
 	current_scene = null
 	await process_frame

@@ -83,6 +83,15 @@ def mix(*parts: tuple[np.ndarray, float, float]) -> np.ndarray:
     return x
 
 
+def lengthen(x: np.ndarray, seconds: float, overlap: float = 0.12) -> np.ndarray:
+    """Repeats an even sound, such as an engine, until it lasts `seconds`, each time fading into itself."""
+    n, long = int(overlap * RATE), x
+    while len(long) < seconds * RATE:
+        blend = np.linspace(0, 1, n)
+        long = np.concatenate([long[:-n], long[-n:] * (1 - blend) + x[:n] * blend, x[n:]])
+    return long[:int(seconds * RATE)]
+
+
 def voice(meow: str, speed: float, accent: np.ndarray, db: float, at: float) -> np.ndarray:
     """A cat's hello: one of the original meows at its own `speed`, with a sound of its trade starting at `at` seconds."""
     return mix((trim(pitch(load(meow), 12 * np.log2(speed))), 0, 0.0), (accent, db, at))
@@ -127,6 +136,10 @@ RECIPES = {
     "upgrade_buy": lambda: trim(bars([(783.99, 0.7), (1046.5, 0.8), (1318.5, 0.9), (1568.0, 1.0)], 0.22, 0.45, 0.065), 0.9, 0.2),
     "cat_sell": lambda: mix((trim(pitch(load("coin_bonus_02"), -3)), 0, 0.0), (trim(pitch(load("coin_bonus_04"), -1)), -3, 0.09),
                             (trim(pitch(load("coin_bonus_02"), 1)), -6, 0.17), (trim(load("whoosh"), 0.3), -8, 0.0)),
+    # Level map. The engine lasts as long as the longest drive, and the map fades it out when the van arrives.
+    "van_drive": lambda: trim(lengthen(trim(pitch(load("van_drive_01"), -3), 1.9, 0.005, 0.2), 3.4), 3.4, 0.3),
+    "van_honk": lambda: mix((trim(pitch(load("van_honk_01"), -4)), -2, 0.0), (trim(pitch(load("van_honk_01"), -4)), 0, 0.2)),
+    "lock_rattle": lambda: mix(*[(tone(trim(pitch(load("lock_open_01"), step)), ("high", 6000, -8)), db, at) for step, db, at in ((-5, 0, 0.0), (-3, -3, 0.07), (-6, -5, 0.14))]),
 }
 
 

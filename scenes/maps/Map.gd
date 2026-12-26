@@ -710,12 +710,11 @@ func _on_EllapsedTimer_timeout() -> void:
 	update_UI_time()
 
 
+## Back to the level map, where the van drives to the next job.
 func _on_NextButton_pressed() -> void:
 	el_win.pause(false)
 	pause_game(false)
-# warning-ignore:return_value_discarded
-	var next_level: String = GameData.get_next_level(get_level_name())
-	get_tree().change_scene_to_file("res://scenes/maps/%s.tscn" % (next_level if not next_level.is_empty() else "MainScene"))
+	MainScene.open_map(get_tree())
 
 
 

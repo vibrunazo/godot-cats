@@ -107,11 +107,6 @@ func _ready() -> void:
 	print('gamedata ready')
 	pass # Replace with function body.
 
-## Returns the level after `level`, or an empty text after the last one.
-func get_next_level(level: String) -> String:
-	var number: int = LEVELS.find(level) + 1
-	return LEVELS[number] if number > 0 and number < LEVELS.size() else ""
-
 func get_cat_data(cat_key: String) -> Dictionary:
 	return cat_data[cat_key]
 

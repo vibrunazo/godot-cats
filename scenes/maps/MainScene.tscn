@@ -2,14 +2,10 @@
 
 [ext_resource path="res://scenes/UI/MainScene.gd" type="Script" id="1"]
 [ext_resource path="res://scenes/UI/TitlePainting.tscn" type="PackedScene" id="2"]
-[ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="3"]
 [ext_resource path="res://scenes/UI/MainMenu.tscn" type="PackedScene" id="4"]
-[ext_resource path="res://scenes/UI/LevelSelectMenu.tscn" type="PackedScene" id="5"]
+[ext_resource path="res://scenes/UI/LevelMap.tscn" type="PackedScene" id="5"]
 [ext_resource path="res://assets/audio/music/One Man Symphony - Royalty Free Soundtrack Collection - 74 Happy Memories.mp3" type="AudioStream" id="6"]
 [ext_resource path="res://resources/cats_theme.tres" type="Theme" id="7"]
-
-[sub_resource type="FontVariation" id="8"]
-base_font = ExtResource("3")
 
 [sub_resource type="Animation" id="reset"]
 length = 0.001
@@ -28,70 +24,34 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("CanvasLayer/LevelSelectMenu:anchor_left")
+tracks/1/path = NodePath("CanvasLayer/MarginContainer:modulate")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [0.5]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("CanvasLayer/LevelSelectMenu:anchor_right")
+tracks/2/path = NodePath("CanvasLayer/LevelMap:modulate")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [0.5]
+"values": [Color(1, 1, 1, 1)]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
 tracks/3/enabled = true
-tracks/3/path = NodePath("CanvasLayer/LevelSelectMenu:modulate")
-tracks/3/interp = 1
+tracks/3/path = NodePath("CanvasLayer/Painting:scale")
+tracks/3/interp = 2
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Color(1, 1, 1, 1)]
-}
-tracks/4/type = "value"
-tracks/4/imported = false
-tracks/4/enabled = true
-tracks/4/path = NodePath("CanvasLayer/LevelSelectMenu:visible")
-tracks/4/interp = 1
-tracks/4/loop_wrap = true
-tracks/4/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [false]
-}
-tracks/5/type = "value"
-tracks/5/imported = false
-tracks/5/enabled = true
-tracks/5/path = NodePath("CanvasLayer/Painting:modulate")
-tracks/5/interp = 1
-tracks/5/loop_wrap = true
-tracks/5/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Color(1, 1, 1, 1)]
-}
-tracks/6/type = "value"
-tracks/6/imported = false
-tracks/6/enabled = true
-tracks/6/path = NodePath("CanvasLayer/Painting:scale")
-tracks/6/interp = 2
-tracks/6/loop_wrap = true
-tracks/6/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
@@ -108,7 +68,7 @@ tracks/0/path = NodePath("CanvasLayer/MainMenu:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.4),
+"times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
@@ -116,62 +76,26 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("CanvasLayer/LevelSelectMenu:anchor_left")
+tracks/1/path = NodePath("CanvasLayer/MarginContainer:modulate")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.5),
+"times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [1.0, 0.5]
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("CanvasLayer/LevelSelectMenu:anchor_right")
+tracks/2/path = NodePath("CanvasLayer/LevelMap:modulate")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.5),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [1.0, 0.5]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("CanvasLayer/LevelSelectMenu:modulate")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
 "values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
-}
-tracks/4/type = "value"
-tracks/4/imported = false
-tracks/4/enabled = true
-tracks/4/path = NodePath("CanvasLayer/LevelSelectMenu:visible")
-tracks/4/interp = 1
-tracks/4/loop_wrap = true
-tracks/4/keys = {
-"times": PackedFloat32Array(0, 0.05),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [false, true]
-}
-tracks/5/type = "value"
-tracks/5/imported = false
-tracks/5/enabled = true
-tracks/5/path = NodePath("CanvasLayer/Painting:modulate")
-tracks/5/interp = 1
-tracks/5/loop_wrap = true
-tracks/5/keys = {
-"times": PackedFloat32Array(0, 0.5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Color(1, 1, 1, 1), Color(0.3, 0.3, 0.35, 1)]
 }
 
 [sub_resource type="Animation" id="drift"]
@@ -214,27 +138,6 @@ pivot_offset_ratio = Vector2(0.5, 0.5)
 [node name="MainMenu" parent="CanvasLayer" instance=ExtResource("4")]
 unique_name_in_owner = true
 
-[node name="LevelSelectMenu" parent="CanvasLayer" instance=ExtResource("5")]
-visible = false
-layout_mode = 3
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -832.0
-offset_top = -384.0
-offset_right = 832.0
-offset_bottom = 384.0
-
-[node name="Title" parent="CanvasLayer/LevelSelectMenu/VBox" index="0"]
-theme_override_fonts/font = SubResource("8")
-theme_override_font_sizes/font_size = 60
-theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
-
-[node name="VBoxContainer" parent="CanvasLayer/LevelSelectMenu/VBox/ScrollContainer" index="0"]
-offset_right = 400.0
-
 [node name="MarginContainer" type="MarginContainer" parent="CanvasLayer"]
 layout_mode = 3
 anchors_preset = 1
@@ -258,6 +161,9 @@ custom_minimum_size = Vector2( 200, 0 )
 focus_neighbor_bottom = NodePath("../../MainMenu/Buttons/PlayButton")
 clip_text = true
 
+[node name="LevelMap" parent="CanvasLayer" instance=ExtResource("5")]
+visible = false
+
 [node name="AnimPainting" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("painting")
 autoplay = &"drift"
@@ -272,9 +178,6 @@ bus = "music"
 
 [connection signal="struck" from="CanvasLayer/Painting" to="." method="_on_Painting_struck"]
 [connection signal="play_pressed" from="CanvasLayer/MainMenu" to="." method="_on_MainMenu_play_pressed"]
-[connection signal="pressed" from="CanvasLayer/LevelSelectMenu/Margin/BackButton" to="." method="_on_LevelBackButton_pressed"]
-[connection signal="pressed" from="CanvasLayer/LevelSelectMenu/Margin2/PlayButton" to="." method="_on_PlayLevelButton_pressed"]
+[connection signal="back_pressed" from="CanvasLayer/LevelMap" to="." method="_on_LevelMap_back_pressed"]
 [connection signal="animation_finished" from="Anim" to="." method="_on_Anim_animation_finished"]
 [connection signal="item_selected" from="CanvasLayer/MarginContainer/LangOption" to="." method="_on_LangOption_item_selected"]
-
-[editable path="CanvasLayer/LevelSelectMenu"]

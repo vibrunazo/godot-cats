@@ -72,7 +72,8 @@ def run_one(name: str) -> tuple[bool, str]:
     checks: int = sum(1 for line in lines if " ok: " in line or line.rstrip().endswith(" ok"))
     problems: list[str] = [line.strip()[:200] for line in lines if PROBLEM.search(line)]
     reported_pass: bool = any(re.match(r"PLAYTEST.*\bPASS\s*$", line) for line in lines)
-    ok: bool = reported_pass and not stopped
+    # A script error ends the function it happens in, so the checks after it never ran.
+    ok: bool = reported_pass and not stopped and "SCRIPT ERROR" not in text
     note: str = "" if code == 0 else f", exit code {code}"
     if ok and code != 0:
         note += " (checks passed, then crashed while quitting)"

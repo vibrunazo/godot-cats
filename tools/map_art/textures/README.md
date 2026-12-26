@@ -10,9 +10,9 @@ SciPy and Pillow. The generator uses a fixed seed, periodic noise, wrapped stamp
 analytic patterns. It reads no images. The tiles are already included for ordinary builds.
 
 With Affinity's MCP server running and `CATS_DESIGN_DIR` pointing at the template folder,
-run `python tools/map_art/preview.py` from the project root. The three batches write
-the 14 exports, designs and mock-ups under `captures/map_new/`. The extra
-`phone_1664.png` shows the phone mock-up at 1664 × 768.
+run `python tools/affinity/build.py level_map --preview --only van stops` from the project root.
+Other names after `--only`, such as `ground` or `temple`, draw parts of the first map, which a
+painting has replaced in the game.
 
 The map script uses one texel per export pixel by default. Adjust the swatches near
 the top of `tools/affinity/level_map.js` to change opacity, orientation or scale.

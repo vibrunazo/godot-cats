@@ -1,8 +1,8 @@
 extends SceneTree
 
 ## Gameplay test harness (not shipped): wins and loses levels and checks what the game remembers of it, which levels
-## that opens, and what the level list and the win screen show. Works on files of its own, never on the real save.
-## Saves pictures of the level list and the win screen in captures/new.
+## that opens, and what the level map and the win screen show. Works on files of its own, never on the real save.
+## Saves a picture of the win screen in captures/new. `playtest_map.gd` covers the map itself.
 
 const FIRST: String = "Map01"
 const MAIN: String = "res://scenes/maps/MainScene.tscn"
@@ -62,13 +62,13 @@ func _open(path: String) -> Node:
 	return scene
 
 
-## Opens the main scene and its level list.
-func _open_list() -> Node:
+## Opens the main scene and its level map.
+func _open_level_map() -> Node:
 	var main: Node = await _open(MAIN)
 	await create_timer(0.5).timeout
 	main.call("_on_MainMenu_play_pressed")
 	await create_timer(0.8).timeout
-	return main.get("el_levels")
+	return main.get("el_map")
 
 
 ## Clicks on a control like a player would.
@@ -151,37 +151,33 @@ func _test_saving() -> void:
 	_check(_config.language == "pt_BR", "starting over keeps the settings")
 
 
-func _test_list() -> void:
+func _test_map() -> void:
 	_progress.reset()
 	_progress.record_win(_levels[0], 3)
 	_progress.record_win(_levels[1], 1)
-	var list: Node = await _open_list()
-	var next: Button = list.get_button(_levels[2])
-	var locked: Button = list.get_button(_levels[3])
-	_check(root.gui_get_focus_owner() == next and list.selected == _levels[2], "the list opens on the first level not won")
-	_check(_filled(list.get_button(_levels[0]).el_stars) == 3 and _filled(list.get_button(_levels[1]).el_stars) == 1, "won levels show their stars")
-	_check(locked.disabled and locked.el_lock.visible and not locked.el_stars.visible, "a locked level shows a padlock")
-	_check(not next.disabled and not next.el_lock.visible, "an open one does not")
-	await _shoot("progress_list")
-	await _click(locked)
-	_check(list.selected == _levels[2], "clicking a locked level does not choose it")
-	list.selected = _levels[3]
-	list.play_selected()
+	var map: Node = await _open_level_map()
+	var next: Button = map.get_stop(_levels[2])
+	var locked: Button = map.get_stop(_levels[3])
+	_check(root.gui_get_focus_owner() == next, "the map opens on the first level not won")
+	_check(_filled(map.get_stop(_levels[0]).el_stars) == 3 and _filled(map.get_stop(_levels[1]).el_stars) == 1, "won levels show their stars")
+	_check(map.el_total.text == "4/%d" % (_levels.size() * _progress.MAX_STARS), "and the map counts all of them")
+	_check(locked.el_lock.visible and not locked.el_stars.visible and locked.focus_mode == Control.FOCUS_NONE, "a locked level shows a padlock")
+	_check(not next.el_lock.visible and next.el_number.text == "3", "an open one its number")
+	map.play_level(_levels[3])
 	await process_frame
 	await process_frame
 	_check(current_scene.scene_file_path == MAIN, "a locked level cannot be started")
-	list.selected = _levels[2]
-	var english: String = next.text
+	var english: String = next.accessibility_name
 	TranslationServer.set_locale("en")
 	await process_frame
-	_check(next.text != english and next.text.contains("3"), "level names follow the language")
+	_check(next.accessibility_name != english and next.accessibility_name.contains("3"), "level names follow the language")
 	TranslationServer.set_locale("pt_BR")
-	_check(list.el_unlock.visible == OS.is_debug_build(), "only test builds show the unlock switch")
-	await _click(list.el_unlock)
-	_check(not locked.disabled and _open_levels() == _levels, "the switch opens every level")
-	list.get_button(_levels[-1]).grab_focus()
-	await _click(list.el_unlock)
-	_check(locked.disabled and list.selected == _levels[2], "locking them again goes back to the reached level")
+	_check(map.el_unlock.visible == OS.is_debug_build(), "only test builds show the unlock switch")
+	await _click(map.el_unlock)
+	_check(not locked.el_lock.visible and _open_levels() == _levels, "the switch opens every level")
+	map.get_stop(_levels[-1]).grab_focus()
+	await _click(map.el_unlock)
+	_check(locked.el_lock.visible and root.gui_get_focus_owner() == next, "locking them again goes back to the reached level")
 
 
 func _test_win(level: String, share: float) -> void:
@@ -203,6 +199,10 @@ func _test_loss() -> void:
 	await create_timer(1.0, true, false, true).timeout
 	_check(map.el_game_over.visible and _progress.get_stars(FIRST) == 0, "losing gives no stars")
 	_check(_open_levels() == [FIRST], "and opens no level")
+	map.el_game_over.call("_on_ExitButton_pressed")
+	await process_frame
+	await process_frame
+	_check(current_scene.scene_file_path == MAIN and current_scene.el_map.is_visible_in_tree() and not paused, "Exit leads back to the map")
 
 
 func _run() -> void:
@@ -221,19 +221,21 @@ func _run() -> void:
 	_test_rating()
 	_test_unlocking()
 	_test_saving()
-	await _test_list()
+	await _test_map()
 	await _test_loss()
 	await _test_win(FIRST, 0.6)
 	await _shoot("progress_win")
 	current_scene.call("_on_NextButton_pressed")
 	await process_frame
 	await process_frame
-	_check(current_scene.scene_file_path.contains(_levels[1]), "Next leads to the level it opened")
+	_check(current_scene.scene_file_path == MAIN and current_scene.el_map.is_visible_in_tree(), "Next leads to the map")
+	_check(current_scene.el_map.modulate.a == 1.0 and not current_scene.el_mainmenu.visible, "without showing the title first")
+	_check(root.gui_get_focus_owner() == current_scene.el_map.get_stop(_levels[1]), "where the level it opened is chosen")
 	await _test_win(_levels[-1], 1.0)
 	current_scene.call("_on_NextButton_pressed")
 	await process_frame
 	await process_frame
-	_check(current_scene.scene_file_path == MAIN, "after the last level it leads to the title")
+	_check(current_scene.scene_file_path == MAIN and current_scene.el_map.is_visible_in_tree(), "after the last level too")
 	paused = false
 	_remove_files()
 	print("PLAYTEST PROGRESS RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)

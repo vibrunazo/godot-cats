@@ -62,6 +62,14 @@ func get_stars(level: String) -> int:
 	return _stars.get(level, 0)
 
 
+## Returns the best stars of all levels together.
+func get_total_stars() -> int:
+	var total: int = 0
+	for level: String in _stars:
+		total += _stars[level]
+	return total
+
+
 ## The first level is always open, the others once the level before is won.
 func is_unlocked(level: String) -> bool:
 	var number: int = GameData.LEVELS.find(level)

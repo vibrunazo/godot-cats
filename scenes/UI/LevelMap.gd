@@ -1,0 +1,172 @@
+extends Control
+
+class_name LevelMap
+
+## The map of all jobs: a painting with a stop for every level. The agency's van waits at the next job and drives there
+## once the job before is done. One tap on an open stop starts its level. The painting comes from
+## `tools/map_art/map_final.jpg`, the places of the stops and the road from `tools/map_art/paint/guide_stand.json`.
+
+## The player wants to go back to the title. Scenes that use this map connect to this signal, since the export drops
+## connections made straight to a button inside an instanced scene.
+signal back_pressed
+
+## Size of the painting in the pixels of the game. A screen shows the middle of it.
+const MAP_SIZE: Vector2 = Vector2(1935.0, 1290.0)
+## The van waits this far before a stop, in pixels along the road.
+const VAN_GAP: float = 96.0
+## Speed of the van in pixels per second, and the longest drive in seconds.
+const VAN_SPEED: float = 260.0
+const LONGEST_DRIVE: float = 3.0
+## How far the map has faded in before it takes taps, so the second half of a double tap on Play starts no level.
+const SHOWN_ENOUGH: float = 0.6
+
+## Level where the player last saw the van, so it can drive on from there after a battle.
+static var van_level: String = ""
+
+## Level the van is on its way to. Its padlock comes off when the van arrives.
+var arriving: String = ""
+var van_tween: Tween = null
+
+@onready var el_stage: Control = $Stage
+@onready var el_road: Path2D = $Stage/Road
+@onready var el_stops: Control = $Stage/Stops
+@onready var el_van: Sprite2D = $Stage/Van
+@onready var el_total: Label = $Total/Label
+@onready var el_unlock: Button = $UnlockButton
+@onready var el_drive_audio: AudioStreamPlayer = $AudioDrive
+@onready var el_honk_audio: AudioStreamPlayer = $AudioHonk
+@onready var el_open_audio: AudioStreamPlayer = $AudioOpen
+@onready var el_locked_audio: AudioStreamPlayer = $AudioLocked
+@onready var drive_volume: float = el_drive_audio.volume_db
+
+
+func _ready() -> void:
+	for level: String in GameData.LEVELS:
+		get_stop(level).pressed.connect(_on_stop_pressed.bind(level))
+	el_unlock.visible = OS.is_debug_build()
+	resized.connect(_fit)
+	_fit()
+	refresh()
+
+
+## Returns the stop of a level.
+func get_stop(level: String) -> MapStop:
+	return el_stops.get_node(level) as MapStop
+
+
+## Puts the middle of the painting in the middle of the screen, and enlarges it only for screens it cannot cover.
+func _fit() -> void:
+	var cover: float = maxf(1.0, maxf(size.x / MAP_SIZE.x, size.y / MAP_SIZE.y))
+	el_stage.scale = Vector2.ONE * cover
+	el_stage.position = (size - MAP_SIZE * cover) / 2.0
+
+
+## Updates every level's stars and locks.
+func refresh() -> void:
+	for level: String in GameData.LEVELS:
+		get_stop(level).refresh(level == arriving)
+	el_total.text = "%d/%d" % [Progress.get_total_stars(), GameData.LEVELS.size() * Progress.MAX_STARS]
+	el_unlock.text = "levelmenu_lock" if Config.unlock_all else "levelmenu_unlock"
+
+
+## Shows the map with the next job chosen. The van drives there if the player has not seen it arrive yet.
+func open() -> void:
+	var goal: String = Progress.get_current_level()
+	var start: String = van_level
+	var drives: bool = GameData.LEVELS.has(start) and GameData.LEVELS.find(start) < GameData.LEVELS.find(goal)
+	van_level = goal
+	arriving = goal if drives and not Config.unlock_all else ""
+	refresh()
+	get_stop(goal).grab_focus()
+	if drives:
+		_drive(start, goal)
+	else:
+		_park(goal)
+
+
+## Starts a level, if it is open.
+func play_level(level: String) -> void:
+	if Progress.is_unlocked(level):
+		get_tree().change_scene_to_file("res://scenes/maps/%s.tscn" % level)
+
+
+## Where the van waits for a level, as a distance along the road.
+func _get_van_place(level: String) -> float:
+	return el_road.curve.get_closest_offset(get_stop(level).get_point()) - VAN_GAP
+
+
+func _stop_van() -> void:
+	if van_tween != null:
+		van_tween.kill()
+	el_drive_audio.stop()
+	el_drive_audio.volume_db = drive_volume
+
+
+func _park(level: String) -> void:
+	_stop_van()
+	_put_van(_get_van_place(level))
+	el_van.offset.y = 0.0
+
+
+func _drive(start: String, goal: String) -> void:
+	_stop_van()
+	var from: float = _get_van_place(start)
+	var to: float = _get_van_place(goal)
+	var time: float = clampf((to - from) / VAN_SPEED, 0.5, LONGEST_DRIVE)
+	_put_van(from)
+	van_tween = create_tween()
+	# The map is still fading in at first.
+	van_tween.tween_interval(0.5)
+	van_tween.tween_callback(el_drive_audio.play)
+	van_tween.tween_method(_put_van, from, to, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	van_tween.tween_callback(_arrive)
+
+
+func _arrive() -> void:
+	el_van.offset.y = 0.0
+	el_honk_audio.play()
+	van_tween = create_tween()
+	van_tween.tween_property(el_drive_audio, "volume_linear", 0.0, 0.3)
+	van_tween.tween_callback(el_drive_audio.stop)
+	van_tween.tween_callback(_open_arrived)
+
+
+## Opens the job the van came for, unless the switch for test builds has done that already.
+func _open_arrived() -> void:
+	if arriving.is_empty():
+		return
+	var stop: MapStop = get_stop(arriving)
+	arriving = ""
+	el_open_audio.play()
+	stop.open_up()
+
+
+## Puts the van on the road, facing the way the road runs there. It bounces a little with every few pixels.
+func _put_van(distance: float) -> void:
+	var curve: Curve2D = el_road.curve
+	var ahead: Vector2 = curve.sample_baked(distance + 8.0) - curve.sample_baked(maxf(distance - 8.0, 0.0))
+	el_van.position = curve.sample_baked(distance)
+	el_van.offset.y = -4.0 * absf(sin(distance / 11.0))
+	if absf(ahead.x) > absf(ahead.y) * 0.3:
+		el_van.flip_h = ahead.x < 0.0
+
+
+func _on_stop_pressed(level: String) -> void:
+	if modulate.a < SHOWN_ENOUGH:
+		return
+	if Progress.is_unlocked(level):
+		play_level(level)
+	else:
+		el_locked_audio.play()
+		get_stop(level).rattle()
+
+
+func _on_BackButton_pressed() -> void:
+	back_pressed.emit()
+
+
+func _on_UnlockButton_pressed() -> void:
+	Config.set_unlock_all(not Config.unlock_all)
+	arriving = ""
+	refresh()
+	get_stop(Progress.get_current_level()).grab_focus()

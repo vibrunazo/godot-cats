@@ -428,10 +428,20 @@ def build():
     scene.view_settings.view_transform = "Standard"
     scene.render.filepath = ARGS[0]
     bpy.ops.render.render(write_still=True)
-    # Where the middle of every stop is on the picture, from 0 to 1, so the game can put its medallions there.
-    spots = [world_to_camera_view(scene, camera, Vector((x, y, height(x, y) + 0.09))) for x, y in STOPS]
+    # Where the stops and the middle of the road are on the picture, from 0 to 1, for the medallions and the van.
+    def deck(x, y):
+        """Height a wheel stands on: the ground, or the arch of a bridge."""
+        for bx, by, _ in BRIDGES:
+            if abs(x - bx) < 1.05 and abs(y - by) < 1:
+                return 0.2 + 0.3 * math.cos((x - bx) / 1.9 * math.pi) + height(bx + 1.2, by + 0.1)
+        return height(x, y) + 0.09
+
+    def seen(points):
+        spots = [world_to_camera_view(scene, camera, Vector((x, y, deck(x, y)))) for x, y in points]
+        return [[round(s.x, 4), round(1 - s.y, 4)] for s in spots]
+
     with open(ARGS[0].rsplit(".", 1)[0] + ".json", "w") as file:
-        json.dump({"stops": [[round(s.x, 4), round(1 - s.y, 4)] for s in spots]}, file)
+        json.dump({"stops": seen(STOPS), "road": seen(road[::8] + road[-1:])}, file)
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

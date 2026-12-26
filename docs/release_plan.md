@@ -1,7 +1,7 @@
 # Release plan: everything around the battles
 
-Status: proposed 2026-12-23 and written down at the user's request. Done so far: the story, the title screen and saved
-progress. The battles are considered polished; the level map, win and lose screens, options and music are still to do.
+Status: proposed 2026-12-23 and written down at the user's request. Done so far: the story, the title screen, saved
+progress and the level map. The battles are considered polished; win and lose screens, options and music are still to do.
 
 Suggested focus: hold new cats, mice and active abilities until these rounds are done. The ten levels take about
 40 minutes at normal speed without retries, which is enough for a first release if stars give a reason to replay.
@@ -9,8 +9,8 @@ Suggested focus: hold new cats, mice and active abilities until these rounds are
 ## What is there today (checked 2026-12-24)
 
 - **Progress:** `scripts/Progress.gd` saves the best stars of every level. Winning a level opens the next one.
-- **Level select:** `scenes/UI/LevelSelectMenu.tscn` is a scrolling list with stars and padlocks, until the map replaces it.
-- **Title:** `scenes/maps/MainScene.tscn` holds the title and the level select. The Settings button in `MainMenu.tscn` has
+- **Level map:** `scenes/UI/LevelMap.tscn` shows the ten jobs, their stars and padlocks, the cats that join and the van.
+- **Title:** `scenes/maps/MainScene.tscn` holds the title and the level map. The Settings button in `MainMenu.tscn` has
   no signal connected. The language choice is remembered.
 - **Pause, win and game over:** text over a tinted battle. Only the win screen shows a result, the stars.
 - **Options:** `scripts/Config.gd` has one setting, `confirm`, which no screen can change. The volume is fixed in
@@ -37,10 +37,10 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 
 ### 1. Progress and the level map
 - Done on 2026-12-24: levels unlock one by one, with up to three stars for the cheese saved. Progress and the language
-  are saved, and Play opens the list on the next level to beat.
-- The level list becomes one picture of the place the story happens in, seen from above and drawn like the battles. A
-  mouse trail runs through it with ten stops, one per level. Each stop shows whether it is locked, its stars and the cat
-  it unlocks. Tapping a stop plays that level. This is a new screen, not something that exists already.
+  are saved, and Play opens the map on the next level to beat.
+- Done on 2026-12-25: the level map replaced the list. A road leads through ten stops, one per level. Each shows its stars or
+  a padlock and the cat that joins there. One tap plays the level. After a win the van drives to the next job and
+  its padlock comes off.
 - A picture of the map goes to the user for approval before the screen is built. Drawn on 2026-12-25. The user approved the
   general direction and asked for textures as polish, which GPT-6.3 Astra added the same day at the user's request.
   Then the user found it still too flat, so it got hills, large bevels and gradients like the cats have.
@@ -49,13 +49,11 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - The user rejected that layout on 2026-12-25: the buildings are good on their own, but fronts of houses on land seen
   straight from above look amateurish, building corners hang over the road, and the farmland is a crude polygon.
   Agreeing on a rough layout before drawing any detail saves a lot of rework.
-- **Final picture (user, 2026-12-25): `tools/map_art/map_final.jpg`**, 4992x3328, shown with stops, stars, cats and the van in
+- **Final picture (user, 2026-12-25): `tools/map_art/map_final.jpg`**, 4992x3328, shown as it is in the game in
   `docs/level_map_phone.jpg` and `docs/level_map_tablet.jpg`. Nano Banana painted it over a 3D blueprint in the viewpoint of
   the cat stands. The river runs out of the lake, and the user likes the metal silo. It covers 1935x1290 of the game's pixels
   with the 1664x768 screen in the middle, for tablets and wide phones. The stops are in `tools/map_art/paint/guide_stand.json`,
-  as shares of the 1344x756 painting that lies at (110, 154) of a 1564x1042 canvas; `screens.py` there shows the sum.
-- Next: build the screen, with the picture at 3870x2580 or less in `assets/` (some phones stop at 4096), and medallions,
-  stars, cats and the van on top.
+  as shares of the 1344x756 painting that lies at (110, 154) of a 1564x1042 canvas.
 - Movement on the map, to try out one by one (user, 2026-12-25): smoke from the chimneys, birds, a water shader for the river
   and the lake, flowers swaying in the wind. The painting leaves these out on purpose, so the game can add them.
 - The back button pauses a battle and goes back a step in menus.
