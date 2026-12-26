@@ -1,0 +1,36 @@
+"""Makes a short video of the van driving on the level map, seen close up.
+
+    python tools/capture/film_van.py 2 5 --out captures/van      # the drives after two and after five levels won
+"""
+import argparse
+import shutil
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from run_godot import run_godot
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def film(won: int, out: Path) -> Path:
+    frames = out / f"frames_{won}"
+    shutil.rmtree(frames, ignore_errors=True)
+    frames.mkdir(parents=True)
+    result = run_godot(["--path", str(ROOT), "--fixed-fps", "30", "-s", "res://tools/capture/film_van.gd", "--", f"won={won}", f"out={frames.as_posix()}"], timeout=60)
+    for line in (result.stdout + result.stderr).splitlines():
+        if "ERROR" in line:
+            print(line)
+    video = out / f"van_{won}.mp4"
+    subprocess.run([shutil.which("ffmpeg"), "-y", "-v", "error", "-framerate", "30", "-i", str(frames / "%03d.jpg"), "-pix_fmt", "yuv420p", "-crf", "18", str(video)], check=True)
+    print(video, len(list(frames.iterdir())), "frames")
+    return video
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("won", nargs="+", type=int)
+    parser.add_argument("--out", type=Path, default=ROOT / "captures/van")
+    args = parser.parse_args()
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(lambda won: film(won, args.out), args.won))

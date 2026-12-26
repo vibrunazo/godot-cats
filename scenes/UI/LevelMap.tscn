@@ -4,7 +4,7 @@
 [ext_resource type="Theme" path="res://resources/cats_theme.tres" id="2"]
 [ext_resource type="Texture2D" path="res://assets/map/map_ground.jpg" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/UI/MapStop.tscn" id="4"]
-[ext_resource type="Texture2D" path="res://assets/map/van.png" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/UI/MapVan.tscn" id="5"]
 [ext_resource type="Texture2D" path="res://assets/star.png" id="6"]
 [ext_resource type="AudioStream" path="res://assets/audio/van_drive.wav" id="7"]
 [ext_resource type="AudioStream" path="res://assets/audio/van_honk.wav" id="8"]
@@ -32,6 +32,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2")
 script = ExtResource("1")
+road_headings = PackedFloat32Array(-1.2, -1.2, -1.3, -3.1, -9.1, -15.9, -13.4, -1.5, 9.3, 11.8, 8.5, 6.0, 3.4, -1.4, -6.9, -9.1, -8.9, -9.2, -6.9, 0.0, 7.5, 10.5, 8.2, 5.7, 9.7, 18.7, 26.5, 38.2, 56.3, 72.2, 83.8, 93.1, 96.1, 98.9, 109.8, 129.9, 144.4, 159.4, 179.3, 188.3, 188.6, 190.2, 188.6, 181.2, 174.5, 172.6, 173.8, 174.6, 176.6, 181.2, 185.7, 186.9, 185.8, 185.2, 183.2, 178.8, 174.2, 172.9, 174.6, 176.0, 176.3, 176.3)
 
 [node name="Stage" type="Control" parent="."]
 layout_mode = 0
@@ -168,10 +169,19 @@ focus_neighbor_right = NodePath("../Map09")
 focus_neighbor_bottom = NodePath("../Map01")
 cats_left = true
 
-[node name="Van" type="Sprite2D" parent="Stage"]
+[node name="Van" parent="Stage" instance=ExtResource("5")]
+
+[node name="Front" type="Control" parent="Stage"]
+layout_mode = 0
+offset_right = 1935.0
+offset_bottom = 1290.0
+mouse_filter = 2
+
+[node name="DinerSign" type="Polygon2D" parent="Stage/Front"]
 texture_filter = 4
-scale = Vector2(0.633, 0.633)
-texture = ExtResource("5")
+texture = ExtResource("3")
+texture_scale = Vector2(1.6, 1.6)
+polygon = PackedVector2Array(1610, 679.75, 1681.75, 679.75, 1685, 683, 1684.75, 689.5, 1681.5, 714, 1679, 716.75, 1650.25, 716.75, 1646.5, 742.5, 1641.75, 772.5, 1633.25, 821.25, 1625.5, 821.25, 1625.75, 816.25, 1630.75, 796.25, 1635.75, 765, 1640, 742.5, 1643.5, 716.75, 1608, 716.25, 1604.5, 712.5, 1605.25, 705, 1607, 683)
 
 [node name="BackButton" type="Button" parent="."]
 layout_mode = 0

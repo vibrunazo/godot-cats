@@ -1,0 +1,7 @@
+The first picture is a finished painting of one small delivery van from eight directions. Paint the same picture again with some parts of the van taken off, for a game that moves these parts on their own.
+
+Take off: both cat ears on the roof, the cat tail at the back, and all wheels. Where the ears stood, the roof goes on smoothly in the same orange paint. Where the tail was, the back of the van goes on with its doors, windows and bumper. The wheel arches are empty, and inside them it is dark and almost black.
+
+The second picture is a simple 3D model of the van without these parts. It decides where each van is, its size, its angle and its outline. Keep all of that exactly, for all eight vans.
+
+Everything else stays exactly as in the first picture: the paint, the colors, the stripes, the paw badge, the whiskers, the chrome, the windows, the lights, the light from the top left, and the plain flat green background. No text, no extra objects. Exactly eight vans in two rows of four.

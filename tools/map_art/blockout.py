@@ -436,12 +436,28 @@ def build():
                 return 0.2 + 0.3 * math.cos((x - bx) / 1.9 * math.pi) + height(bx + 1.2, by + 0.1)
         return height(x, y) + 0.09
 
+    def land(x, y):
+        """Height of the road as if the bridges were flat."""
+        for bx, by, _ in BRIDGES:
+            if abs(x - bx) < 1.6 and abs(y - by) < 1:
+                return height(bx + 1.6, by + 0.1) * (0.5 + (x - bx) / 3.2) + height(bx - 1.6, by + 0.1) * (0.5 - (x - bx) / 3.2)
+        return height(x, y)
+
     def seen(points):
         spots = [world_to_camera_view(scene, camera, Vector((x, y, deck(x, y)))) for x, y in points]
         return [[round(s.x, 4), round(1 - s.y, 4)] for s in spots]
 
     with open(ARGS[0].rsplit(".", 1)[0] + ".json", "w") as file:
-        json.dump({"stops": seen(STOPS), "road": seen(road[::8] + road[-1:])}, file)
+        # `headings` tells which picture of the van runs along the road at each of its points: 0 to the right, 90 away
+        # from us. The van is painted without perspective, so this is measured on the picture. Bridges count as flat,
+        # since a road that climbs one would look like one that turns away.
+        points = road[::8] + road[-1:]
+        places = [*range(0, len(road), 8), len(road) - 1]
+        headings = []
+        for i in places:
+            a, b = (world_to_camera_view(scene, camera, Vector((*road[j], land(*road[j])))) for j in (max(i - 7, 0), min(i + 7, len(road) - 1)))
+            headings.append(round(math.degrees(math.atan2((b.y - a.y) * HEIGHT / math.sin(tilt), (b.x - a.x) * WIDTH)) % 360, 1))
+        json.dump({"stops": seen(STOPS), "road": seen(points), "headings": [h - 360 if h > 270 else h for h in headings]}, file)
 
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -70,9 +70,9 @@ swatch('agency_roof wing_roof spire neighbor_roof hut_roof', 'shingles', .405);
 swatch('temple_roof ear', 'clay', .235);
 swatch('awning stripes curtain valance carpet flag screens', 'linen', .18, 0, hard);
 swatch('body silo sign_pole bin pie_tin rim hub sign_coin ridge', 'brushed', .155, 0, hard);
-swatch('van van_tail van_ears van_band roof marquee sign mixer crane_cab lattice skis silo_top', 'enamel', .21);
+swatch('roof marquee sign mixer crane_cab lattice skis silo_top', 'enamel', .21);
 swatch('face tire', 'enamel', .185);
-swatch('window lit_window big_window round_window door_glass van_window crane_window', 'enamel', .085, -35, hard);
+swatch('window lit_window big_window round_window door_glass crane_window', 'enamel', .085, -35, hard);
 swatch('quay', 'timber', .325, 90);
 swatch('shed', 'timber', .36);
 swatch('paint', 'enamel', .195);
@@ -103,7 +103,7 @@ function texture(parent, { tile, strength, angle, mode, scale }, rim = null) {
 
 // Volume. The sprites look round because their bevel is a sixth as wide as the shape (Cat01: 8 on a body of 48) and
 // because they darken from top to bottom. put() gives every solid shape with effects both of these.
-const FLAT = new Set('window lit_window big_window round_window door_glass van_window crane_window cabin_window light lantern_light hole screens road'.split(' '));
+const FLAT = new Set('window lit_window big_window round_window door_glass crane_window cabin_window light lantern_light hole screens road'.split(' '));
 const WIDE = new Set('hill dusk_hill dune drift desert snow cobbles plaza manor_lawn temple_sand sea earth field concrete'.split(' '));
 
 const brightness = (hex) => [0.3, 0.59, 0.11].reduce((sum, part, i) => sum + part * parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255, 0);
@@ -879,21 +879,6 @@ function agency() {
   put('bin', [rect(118, -18, 18, 22, 3), rect(115, -22, 24, 6, 2)], { fill: '#7d8794', effects: SMALL });
 }
 
-/** The agency's van, on its way to the next job. */
-function van() {
-  put('van_ears', [-20, 12].map((x) => `M${x - 9} -47 L${x - 5} -64 L${x + 9} -49 Z`), { fill: '#e8912c', pen: [DARK, 0.8], effects: SMALL });
-  const body = put('van', 'M-44 -6 L-44 -42 C-44 -48 -41 -51 -35 -51 L16 -51 C24 -51 28 -48 32 -41 L38 -30 C46 -28 50 -25 50 -18 L50 -6 Z', { fill: '#f0a030', pen: [DARK, 1], effects: { bevel: [7, 5, 0.6], inner: [6, 0.5], outer: [7, 0, 0.55] } });
-  clipped('texture_gloss', body, ['M-42 -46 L31 -46 L37 -36 C8 -41 -9 -37 -42 -41 Z', rect(-42, -24, 90, 2)], { fill: rgb('#fff3a0', 69) });
-  put('van_band', 'M-44 -20 L50 -20 L50 -12 L-44 -12 Z', { fill: '#fbf0d8' });
-  const glass = put('van_window', 'M12 -45 L18 -45 C22 -45 24 -43 27 -38 L31 -30 L12 -30 Z', { fill: '#c9ecf8', pen: [DARK, 1.2], effects: { inner: [3, 0.5] } });
-  clipped('texture_reflection', glass, ['M21 -46 L26 -46 L17 -29 L12 -29 Z', 'M28 -46 L30 -46 L21 -29 L19 -29 Z'], { fill: rgb('#ffffff', 158) });
-  put('van_paw', [blob(-17, -31, 7, 5.6), blob(-26, -37, 2.8, 3.6, -20), blob(-20.5, -43, 2.8, 3.8), blob(-13.5, -43, 2.8, 3.8), blob(-8, -37, 2.8, 3.6, 20)], { fill: '#5a3a10' });
-  put('van_light', blob(47, -21, 3, 4), { fill: '#fff3b8', pen: [DARK, 0.8] });
-  put('van_whiskers', ['M44 -14 L58 -18', 'M44 -11 L59 -11', 'M44 -8 L58 -4'], { pen: ['#2a1c12', 1.3] });
-  put('van_tail', tube([[-43, -14], [-54, -18], [-58, -30], [-52, -40]], 6, 4), { fill: '#f0a030', pen: [DARK, 0.7], effects: SMALL });
-  for (const x of [-26, 30]) { put('tire', blob(x, -4, 9.5, 9.5), { fill: '#2a2c34', effects: SMALL }); put('hub', blob(x, -4, 4, 4), { fill: '#c5cad3', effects: SMALL }); }
-}
-
 /** A stop on the road: a disc for the level's number, gray while the level is locked. */
 function stop(name, rim, face, edge) {
   canvas(84 * K, 84 * K);
@@ -922,12 +907,12 @@ const place_ = (name, paint, w = PLACE_W, h = PLACE_H, x = PLACE_X, y = PLACE_Y)
   save(`map_${name}`);
 };
 // Half the width of each place where it meets the ground.
-const FOOT = { '01_garden': 74, '02_farm': 96, '03_temple': 96, '04_site': 92, '05_diner': 88, '06_manor': 102, '07_theater': 90, '08_lodge': 92, '09_harbor': 74, '10_agency': 130, van: 46 };
+const FOOT = { '01_garden': 74, '02_farm': 96, '03_temple': 96, '04_site': 92, '05_diner': 88, '06_manor': 102, '07_theater': 90, '08_lodge': 92, '09_harbor': 74, '10_agency': 130 };
 const PLACES = {
   ground,
   garden: place_('01_garden', garden), farm: place_('02_farm', farm), temple: place_('03_temple', temple), site: place_('04_site', site),
   diner: place_('05_diner', diner), manor: place_('06_manor', manor), theater: place_('07_theater', theater), lodge: place_('08_lodge', lodge),
-  harbor: place_('09_harbor', harbor), agency: place_('10_agency', agency), van: place_('van', van, 130, 90, 62, 74),
+  harbor: place_('09_harbor', harbor), agency: place_('10_agency', agency),
   stops: () => { stop('map_stop', GOLD, '#3a2a4a', GOLD_EDGE); stop('map_stop_locked', '#9aa0ae', '#3c4050', '#2c3040'); },
 };
 for (const name of Object.keys(PLACES)) if (!ONLY.length || ONLY.includes(name)) {

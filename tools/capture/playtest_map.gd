@@ -191,6 +191,55 @@ func _test_van() -> void:
 	_check(map.el_van.position.distance_to(map.get_stop(_levels[0]).get_point()) < map.VAN_GAP + 10.0, "starting over puts the van at the first job")
 
 
+## The van is painted from many sides: along the whole road it has to show the one it drives towards.
+func _test_van_view() -> void:
+	_win(2)
+	var map: Node = await _open_map()
+	var van: Node = map.el_van
+	var length: float = map.el_road.curve.get_baked_length()
+	_check(map.road_headings.size() == map.el_road.curve.point_count, "every point of the road has a direction")
+	var off: Array[int] = []
+	var jumps: Array[int] = []
+	var views: Dictionary[int, bool] = {}
+	var sign_wrong: bool = false
+	var last: int = -1
+	for distance: int in range(20, int(length) - 20, 5):
+		map.call("_put_van", float(distance))
+		van.call("_pose")
+		var moves: Vector2 = map.el_road.curve.sample_baked(distance + 5.0) - map.el_road.curve.sample_baked(distance - 5.0)
+		var looks: Vector2 = Vector2(cos(deg_to_rad(van.heading)), -sin(deg_to_rad(van.heading)) * sin(van.ELEVATION))
+		if absf(looks.angle_to(moves)) > van.STEEPEST + 0.1:
+			off.append(distance)
+		var view: int = van.el_paint.frame_coords.x
+		if last >= 0 and absi(view - last) > 1:
+			jumps.append(distance)
+		last = view
+		views[view] = true
+		sign_wrong = sign_wrong or map.el_diner_sign.visible != (van.position.y < map.SIGN_POST_Y)
+	_check(off.is_empty(), "the van looks where it drives %s" % str(off))
+	_check(jumps.is_empty(), "it turns one picture at a time %s" % str(jumps))
+	_check(views.size() > van.el_paint.hframes / 2, "it shows many sides on the way (%d)" % views.size())
+	_check(not sign_wrong, "it drives behind the diner's sign")
+	# Its parts move on their own: the body on the wheels while it drives, the tail while it waits.
+	for moving: bool in [true, false]:
+		van.call("depart" if moving else "park")
+		var body: Dictionary[Vector2, bool] = {}
+		var wheels: Dictionary[Vector2, bool] = {}
+		var tail: Dictionary[float, bool] = {}
+		for i: int in range(40):
+			await process_frame
+			body[van.el_body.position.snapped(Vector2.ONE * 0.05)] = true
+			wheels[van.el_wheels.position] = true
+			tail[snappedf(van.el_tail.rotation, 0.005)] = true
+		_check(wheels.size() == 1 and tail.size() > 3, "the tail wags and the wheels stay on the road, %s" % ("driving" if moving else "parked"))
+		if moving:
+			_check(body.size() > 3, "the body bounces while it drives")
+	var cats_in_front: bool = map.el_front.get_index() > van.get_index()
+	for level: String in _levels:
+		cats_in_front = cats_in_front and map.get_stop(level).el_cats.get_parent() == map.el_front
+	_check(cats_in_front, "it drives behind the cats beside the road")
+
+
 func _test_taps() -> void:
 	_win(2)
 	var map: Node = await _open_map()
@@ -218,6 +267,7 @@ func _run() -> void:
 	await _test_shapes()
 	await _test_stops()
 	await _test_van()
+	await _test_van_view()
 	await _test_taps()
 	print("PLAYTEST MAP RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(0 if _failures == 0 else 1)

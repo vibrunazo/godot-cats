@@ -20,17 +20,31 @@ const LONGEST_DRIVE: float = 3.0
 ## How far the map has faded in before it takes taps, so the second half of a double tap on Play starts no level.
 const SHOWN_ENOUGH: float = 0.6
 
+## The van starts to brake this many seconds before it stands still.
+const BRAKING: float = 0.4
+## Where the post of the diner's sign stands. The van passes behind the sign once it is farther up than this.
+const SIGN_POST_Y: float = 820.0
+
+## Which way the road runs on the ground at each of its points, in degrees: 0 right, 90 away, 180 left. The picture alone
+## cannot tell, since a road that climbs a bridge looks like one that turns away.
+@export var road_headings: PackedFloat32Array
+
 ## Level where the player last saw the van, so it can drive on from there after a battle.
 static var van_level: String = ""
 
 ## Level the van is on its way to. Its padlock comes off when the van arrives.
 var arriving: String = ""
 var van_tween: Tween = null
+## How far along the road each of its points is.
+var road_places: PackedFloat32Array = []
 
 @onready var el_stage: Control = $Stage
 @onready var el_road: Path2D = $Stage/Road
 @onready var el_stops: Control = $Stage/Stops
-@onready var el_van: Sprite2D = $Stage/Van
+@onready var el_van: MapVan = $Stage/Van
+## Things the van drives behind: the cats beside the road and the sign of the diner, a piece of the ground picture.
+@onready var el_front: Control = $Stage/Front
+@onready var el_diner_sign: Polygon2D = $Stage/Front/DinerSign
 @onready var el_total: Label = $Total/Label
 @onready var el_unlock: Button = $UnlockButton
 @onready var el_drive_audio: AudioStreamPlayer = $AudioDrive
@@ -41,6 +55,10 @@ var van_tween: Tween = null
 
 
 func _ready() -> void:
+	for i: int in range(el_road.curve.point_count):
+		road_places.append(el_road.curve.get_closest_offset(el_road.curve.get_point_position(i)))
+	for stop: MapStop in el_stops.get_children():
+		stop.el_cats.reparent(el_front)
 	for level: String in GameData.LEVELS:
 		get_stop(level).pressed.connect(_on_stop_pressed.bind(level))
 	el_unlock.visible = OS.is_debug_build()
@@ -105,7 +123,7 @@ func _stop_van() -> void:
 func _park(level: String) -> void:
 	_stop_van()
 	_put_van(_get_van_place(level))
-	el_van.offset.y = 0.0
+	el_van.park()
 
 
 func _drive(start: String, goal: String) -> void:
@@ -118,12 +136,14 @@ func _drive(start: String, goal: String) -> void:
 	# The map is still fading in at first.
 	van_tween.tween_interval(0.5)
 	van_tween.tween_callback(el_drive_audio.play)
+	van_tween.tween_callback(el_van.depart)
 	van_tween.tween_method(_put_van, from, to, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	van_tween.parallel().tween_callback(el_van.brake).set_delay(time - BRAKING)
 	van_tween.tween_callback(_arrive)
 
 
 func _arrive() -> void:
-	el_van.offset.y = 0.0
+	el_van.arrive()
 	el_honk_audio.play()
 	van_tween = create_tween()
 	van_tween.tween_property(el_drive_audio, "volume_linear", 0.0, 0.3)
@@ -141,14 +161,24 @@ func _open_arrived() -> void:
 	stop.open_up()
 
 
-## Puts the van on the road, facing the way the road runs there. It bounces a little with every few pixels.
+## Puts the van on the road, facing the way the road runs there.
 func _put_van(distance: float) -> void:
 	var curve: Curve2D = el_road.curve
-	var ahead: Vector2 = curve.sample_baked(distance + 8.0) - curve.sample_baked(maxf(distance - 8.0, 0.0))
+	var ahead: Vector2 = curve.sample_baked(distance + 12.0) - curve.sample_baked(maxf(distance - 12.0, 0.0))
+	var heading: float = _get_heading(distance)
+	# A flat road that way would run in this direction on the screen. What is left is the slope of a bridge.
+	var flat: Vector2 = Vector2(cos(deg_to_rad(heading)), -sin(deg_to_rad(heading)) * sin(MapVan.ELEVATION))
 	el_van.position = curve.sample_baked(distance)
-	el_van.offset.y = -4.0 * absf(sin(distance / 11.0))
-	if absf(ahead.x) > absf(ahead.y) * 0.3:
-		el_van.flip_h = ahead.x < 0.0
+	el_van.driven = distance
+	el_van.face(heading, flat.angle_to(ahead))
+	el_diner_sign.visible = el_van.position.y < SIGN_POST_Y
+
+
+## Which way the road runs on the ground at a distance along it.
+func _get_heading(distance: float) -> float:
+	var next: int = clampi(road_places.bsearch(distance), 1, road_places.size() - 1)
+	var share: float = inverse_lerp(road_places[next - 1], road_places[next], distance)
+	return lerpf(road_headings[next - 1], road_headings[next], clampf(share, 0.0, 1.0))
 
 
 func _on_stop_pressed(level: String) -> void:

@@ -1,10 +1,12 @@
 """The agency's van as a 3D model, seen by the camera of the level map.
 
-    blender -b --factory-startup -P tools/map_art/van.py -- <folder> [heading ...]
+    blender -b --factory-startup -P tools/map_art/van.py -- <folder> guide|parts|shadow [heading ...]
 
-Renders the whole van for every heading in degrees, 0 driving right, 90 away from the camera and 180 left, as
-<folder>/van_<heading>.png with a transparent background and a soft shadow. Units are meters, the van drives along x and
-stands on z = 0. The light is the one of blockout.py, so the van matches the painted map.
+`guide` renders pictures for an image model to paint over: full_<heading>.png is the whole van, bare_<heading>.png the body
+without tail, ears and wheels. `parts` renders what cuts the painting apart: every part alone, a map of which part is seen
+where, and the shadow, which `shadow` renders on its own. `van_sheet.py` puts all of it together. Headings are in degrees: 0 drives right, 90 away from the
+camera, 180 left. Units are meters, the van drives along x and stands on z = 0. The light is the one of blockout.py, so the
+van matches the painted map.
 """
 import math
 import sys
@@ -14,8 +16,10 @@ import bpy
 from mathutils import Matrix, Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
-OUT, HEADINGS = ARGS[0], [float(a) for a in ARGS[1:]] or [0.0, 45.0, 90.0, 135.0, 180.0]
-ELEVATION, SIZE, FRAME = 35, 512, 5.2  # degrees above the horizon, pixels, meters across the picture
+OUT, MODE, HEADINGS = ARGS[0], ARGS[1], [int(a) for a in ARGS[2:]] or list(range(-15, 196, 15))
+ELEVATION, SIZE, FRAME = 35, 520, 5.2  # degrees above the horizon, pixels, meters across the picture
+# What van_sheet.py cuts out, and the color of each part in the map of parts
+PARTS = {"body": (1, 0, 0), "inside": (0, 0, 0), "wheels": (0, 1, 0), "tail": (0, 0, 1), "ear_left": (1, 1, 0), "ear_right": (0, 1, 1)}
 
 ORANGE, CREAM, STRIPE, GLASS, TIRE, CHROME, PINK, DARK = "#ee7a10", "#f6e3bd", "#a84a08", "#23384a", "#26262b", "#d9dde2", "#f29a9a", "#3a2618"
 WHEEL, AXLES, SIDE = 0.4, (-0.98, 1.02), 0.92  # radius, places along the van, half the width of the body
@@ -39,13 +43,14 @@ def paint(color, rough=0.32, coat=0.6, metal=0.0, glow=0.0):
     return materials[key]
 
 
-van = bpy.data.objects.new("van", None)
+van, part = None, "body"  # the empty that turns everything, and the part that new things belong to
 
 
 def link(data, name, look, smooth=True):
     thing = bpy.data.objects.new(name, data)
     bpy.context.collection.objects.link(thing)
     thing.parent = van
+    thing["part"] = part
     if look:
         data.materials.append(look)
     if smooth:
@@ -132,6 +137,7 @@ def tube(points, radii, look, name, steps=14):
     thing = bpy.data.objects.new(name, curve)
     bpy.context.collection.objects.link(thing)
     thing.parent = van
+    thing["part"] = part
     curve.materials.append(look)
     return thing
 
@@ -164,10 +170,12 @@ def body():
     b.from_mesh(data)
     bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=(0, 0, 1.12), plane_no=(0, 0, 1))
     data.materials.clear()
-    for color in (ORANGE, CREAM):
-        data.materials.append(paint(color))
+    for look in (paint(ORANGE), paint(CREAM), paint("#1b1613", 0.9, 0)):
+        data.materials.append(look)
     for face in b.faces:
-        face.material_index = 1 if face.calc_center_median().z < 1.12 else 0
+        middle = face.calc_center_median()
+        in_arch = min(abs(math.hypot(middle.x - x, middle.z - WHEEL) - WHEEL - 0.1) for x in AXLES) < 0.015 and abs(face.normal.y) < 0.1
+        face.material_index = 2 if in_arch else 1 if middle.z < 1.12 else 0
     b.to_mesh(data)
     b.free()
     link(data, "body", None)
@@ -206,12 +214,16 @@ def body():
             tube([(1.8, side * 0.26, 0.72 + up * 0.4), (1.98, side * (0.26 + reach * 0.6), 0.72 + up * 1.1), (1.94, side * (0.3 + reach * 1.5), 0.7 + up * 2.2)], [0.022, 0.02, 0.01], paint(DARK, 0.5, 0), "whisker")
     ball((1.82, 0, 0.84), (0.07, 0.12, 0.085), paint(PINK, 0.25, 0.8), "nose")
     # Floor, so nobody looks through the wheel arches
+    global part
+    part = "inside"
     soft(solid([(-1.55, 0.3), (1.62, 0.3), (1.62, 0.95), (-1.55, 0.95)], "y", -0.62, 0.62), "floor", paint("#1b1613", 0.9, 0), 0.03)
 
 
 def ears():
-    """Round cones with a hollow front, so they look like ears from every side."""
+    """Round cones with a pink front, so they look like ears from every side."""
+    global part
     for side in (-1, 1):
+        part = "ear_left" if side > 0 else "ear_right"
         for grow, look, ahead in ((1.0, paint(ORANGE), 0.0), (0.72, paint(PINK, 0.5, 0.1), 0.1)):
             b = bmesh.new()
             bmesh.ops.create_cone(b, cap_ends=True, segments=40, radius1=0.3 * grow, radius2=0.035, depth=0.62 * grow)
@@ -225,23 +237,28 @@ def ears():
 
 
 def tail():
+    global part
+    part = "tail"
     path = [(-1.66, 0, 0.98), (-2.0, 0, 0.92), (-2.32, 0, 1.12), (-2.36, 0, 1.6), (-2.2, 0, 2.0), (-2.36, 0, 2.34)]
     tube(path, [0.1, 0.12, 0.13, 0.135, 0.14, 0.11], paint(ORANGE), "tail")
     ball((-2.36, 0, 2.34), (0.135, 0.135, 0.16), paint(CREAM), "tail_tip")
 
 
 def wheels():
+    """Five big holes in the hubcaps, so the game can show them spinning."""
+    global part
+    part = "wheels"
     for x in AXLES:
         for side in (-1, 1):
             y = side * (SIDE - 0.16)
             tire = soft(solid(oval(0, 0, WHEEL, WHEEL, 48), "y", -0.15, 0.15), "wheel", paint(TIRE, 0.75, 0), 0.06)
             cap = soft(solid(oval(0, 0, 0.25, 0.25, 40), "y", -0.17, 0.17), "wheel", paint(CREAM), 0.03)
-            hub = ball((0, 0, 0), (0.09, 0.2, 0.09), paint(CHROME, 0.2, 0.4, 0.8), "wheel")
-            for part in (tire, cap, hub):
-                part.location = (x, y, WHEEL)
+            hub = ball((0, 0, 0), (0.07, 0.19, 0.07), paint(CHROME, 0.2, 0.4, 0.8), "wheel")
+            for piece in (tire, cap, hub):
+                piece.location = (x, y, WHEEL)
             for k in range(5):
                 a = 2 * math.pi * k / 5
-                hole = soft(solid(oval(0.165 * math.cos(a), 0.165 * math.sin(a), 0.045, 0.045, 16), "y", -0.176, 0.176), "wheel", paint(DARK, 0.6, 0), 0.005)
+                hole = soft(solid(oval(0.155 * math.cos(a), 0.155 * math.sin(a), 0.052, 0.052, 20), "y", -0.176, 0.176), "wheel", paint(DARK, 0.6, 0), 0.005)
                 hole.location = (x, y, WHEEL)
 
 
@@ -261,28 +278,51 @@ def light():
     bpy.context.scene.world = world
 
 
-def shoot():
+def ground():
+    """Catches the shadow. Its sun stands higher than the map's, so the shadow stays close to the van."""
+    data = bpy.data.meshes.new("ground")
+    data.from_pydata([(-9, -9, 0), (9, -9, 0), (9, 9, 0), (-9, 9, 0)], [], [(0, 1, 2, 3)])
+    thing = bpy.data.objects.new("ground", data)
+    thing.is_shadow_catcher = True
+    bpy.context.collection.objects.link(thing)
+    bpy.data.objects["front"].hide_render = True
+    bpy.data.objects["sun"].rotation_euler = Vector((0.42, -0.3, -1.1)).to_track_quat("-Z", "Y").to_euler()
+    return thing
+
+
+def flat(color):
+    """Shines in one color, whatever the light."""
+    m = bpy.data.materials.new("flat")
+    nodes = m.node_tree.nodes
+    glow = nodes.new("ShaderNodeEmission")
+    glow.inputs["Color"].default_value = (*color, 1)
+    m.node_tree.links.new(glow.outputs[0], next(n for n in nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    return m
+
+
+def camera():
     scene = bpy.context.scene
-    camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-    camera.data.type, camera.data.ortho_scale = "ORTHO", FRAME
+    eye = scene.camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    eye.data.type, eye.data.ortho_scale = "ORTHO", FRAME
     tilt, target = math.radians(ELEVATION), Vector((0, 0, 0.95))
-    camera.location = target + 20 * Vector((0, -math.cos(tilt), math.sin(tilt)))
-    camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
-    bpy.context.collection.objects.link(camera)
-    ground = bpy.data.meshes.new("ground")
-    ground.from_pydata([(-9, -9, 0), (9, -9, 0), (9, 9, 0), (-9, 9, 0)], [], [(0, 1, 2, 3)])
-    catcher = bpy.data.objects.new("ground", ground)
-    catcher.is_shadow_catcher = True
-    bpy.context.collection.objects.link(catcher)
-    scene.camera = camera
+    eye.location = target + 20 * Vector((0, -math.cos(tilt), math.sin(tilt)))
+    eye.rotation_euler = (target - eye.location).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.collection.objects.link(eye)
     scene.render.engine = "CYCLES"
-    scene.cycles.samples, scene.cycles.use_denoising = 64, True
     scene.render.film_transparent = True
     scene.render.resolution_x = scene.render.resolution_y = SIZE
     scene.view_settings.view_transform = "Standard"
+
+
+def shoot(name, shown, samples, denoise=True):
+    """Renders only the parts in `shown`, once for each heading."""
+    scene = bpy.context.scene
+    scene.cycles.samples, scene.cycles.use_denoising = samples, denoise
+    for thing in van.children:
+        thing.hide_render = thing["part"] not in shown
     for heading in HEADINGS:
         van.rotation_euler = (0, 0, math.radians(heading))
-        scene.render.filepath = f"{OUT}/van_{round(heading):03d}.png"
+        scene.render.filepath = f"{OUT}/{name}_{heading:03d}.png"
         bpy.ops.render.render(write_still=True)
 
 
@@ -293,5 +333,28 @@ body()
 ears()
 tail()
 wheels()
+for leftover in [thing for thing in van.children if thing.name.startswith(("arch", "knife"))]:
+    bpy.data.objects.remove(leftover)
 light()
-shoot()
+camera()
+if MODE == "guide":
+    shoot("full", PARTS, 32)
+    shoot("bare", ("body", "inside"), 32)
+else:
+    floor = ground()
+    for thing in van.children:
+        thing.visible_camera = False
+    shoot("shadow", [name for name in PARTS if name != "tail"], 32)  # the tail wags, and the shadow stays as it is
+    if MODE == "shadow":
+        sys.exit()
+    floor.hide_render = True
+    looks = {name: flat(color) for name, color in PARTS.items()}
+    for thing in van.children:
+        thing.visible_camera = True
+        slots = thing.data.materials
+        for i in range(len(slots)):
+            slots[i] = looks["inside" if thing.name == "body" and i == 2 else thing["part"]]
+    shoot("map", PARTS, 12, False)
+    shoot("body", ("body", "inside"), 12, False)
+    for name in ("wheels", "tail", "ear_left", "ear_right"):
+        shoot(name, (name,), 12, False)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cu35uwibo7w35"
-path="res://.godot/imported/van.png-1060a3cb5ad39977be55feef1cbf6eb6.ctex"
+uid="uid://cqmaevutabh0h"
+path="res://.godot/imported/van_hub.png-a87bd3ef246f6c67cc3ef2c6fd6546a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/map/van.png"
-dest_files=["res://.godot/imported/van.png-1060a3cb5ad39977be55feef1cbf6eb6.ctex"]
+source_file="res://assets/map/van_hub.png"
+dest_files=["res://.godot/imported/van_hub.png-a87bd3ef246f6c67cc3ef2c6fd6546a1.ctex"]
 
 [params]
 
