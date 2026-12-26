@@ -46,10 +46,17 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   Then the user found it still too flat, so it got hills, large bevels and gradients like the cats have:
   `docs/level_map_tablet.jpg` and `docs/level_map_phone.jpg`. The bottom row is worked by day, the top row in
   the evening, and the last job is next door to the first. Cats that have not joined yet are silhouettes.
+- The user rejected that layout on 2026-12-25: the buildings are good on their own, but fronts of houses on land seen
+  straight from above look amateurish, building corners hang over the road, and the farmland is a crude polygon.
+  Suggested instead, not decided yet: land seen from the side, as hills one behind another, so it has the same viewpoint
+  as the buildings. Farther rows are smaller, the road runs in front of the buildings, and fields follow the hills.
+  Agreeing on a rough layout before drawing any detail saves a lot of rework.
 - The back button pauses a battle and goes back a step in menus.
 - A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
   a screen of its own inside the agency, opened by tapping the agency's building on the map, with the van staying the
-  marker for the next job. Leaving room for that tap on the map screen is enough for now. The user could not find the agency on the mock-up (2026-12-25): behind its padlock it looks like any other level, so a home base there needs a clear sign of its own, open from the start and apart from the stop of level 10. Lasting upgrades would need
+  marker for the next job. Leaving room for that tap on the map screen is enough for now. The user could not
+  find the agency on the mock-up (2026-12-25): behind its padlock it looks like any other level, so a home base there
+  needs a clear sign of its own, open from the start and apart from the stop of level 10. Lasting upgrades would need
   something to pay with and a new look at the balance, since the levels are balanced without them.
 
 ### 2. Winning and losing
