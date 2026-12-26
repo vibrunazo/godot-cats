@@ -79,7 +79,7 @@ def run_godot(
             cmd,
             shell=False,
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             timeout=timeout,
             cwd=cwd,
         )
