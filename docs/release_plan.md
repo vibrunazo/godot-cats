@@ -49,7 +49,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - The back button pauses a battle and goes back a step in menus.
 - A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
   a screen of its own inside the agency, opened by tapping the agency's building on the map, with the van staying the
-  marker for the next job. Leaving room for that tap on the map screen is enough for now. Lasting upgrades would need
+  marker for the next job. Leaving room for that tap on the map screen is enough for now. The user could not find the agency on the mock-up (2026-12-25): behind its padlock it looks like any other level, so a home base there needs a clear sign of its own, open from the start and apart from the stop of level 10. Lasting upgrades would need
   something to pay with and a new look at the balance, since the levels are balanced without them.
 
 ### 2. Winning and losing

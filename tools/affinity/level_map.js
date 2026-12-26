@@ -178,11 +178,12 @@ function on(x, y, s, paint) {
   spot = before;
 }
 
-const WALL = { bevel: [5, 3, 0.55], inner: [6, 0.35], outer: [7, 0, 0.5] };
-const ROOF = { bevel: [6, 4, 0.65], inner: [6, 0.4], outer: [6, 0, 0.55] };
-const SMALL = { bevel: [2, 1.2, 0.65], inner: [2, 0.35], outer: [3, 0, 0.5] };
-const PLANT = { bevel: [8, 7, 0.55], inner: [9, 0.45], outer: [7, 0, 0.5] };
-const LAND = { bevel: [9, 7, 0.5], inner: [12, 0.35], outer: [9, 0, 0.45] };
+// Inner shadows are 0.5 strong, as on the cats, on everything that stands on the ground. Hills and other land keep less:
+// only their bright crest shows, and a strong shadow would dull it.
+const WALL = { bevel: [5, 3, 0.55], inner: [6, 0.5], outer: [7, 0, 0.5] };
+const ROOF = { bevel: [6, 4, 0.65], inner: [6, 0.5], outer: [6, 0, 0.55] };
+const SMALL = { bevel: [2, 1.2, 0.65], inner: [2, 0.5], outer: [3, 0, 0.5] };
+const PLANT = { bevel: [8, 7, 0.55], inner: [9, 0.5], outer: [7, 0, 0.5] };
 
 const poly = (points) => `M${points.map((p) => p.join(' ')).join(' L')} Z`;
 const line = (points) => `M${points.map((p) => p.join(' ')).join(' L')}`;
@@ -211,27 +212,27 @@ function tree(x, y, s, fill = '#2f8a2f') {
   on(x, y, s, () => {
     put('trunk', rect(-4, -14, 8, 16, 2), { fill: '#6b4a2b', effects: SMALL });
     put('crown', smooth([[-22, -18], [-26, -34], [-15, -48], [0, -54], [16, -48], [26, -34], [21, -18], [8, -12], [-9, -12]]), { fill, effects: PLANT });
-    put('crown_top', smooth([[-13, -36], [-10, -48], [3, -51], [13, -43], [10, -34], [-2, -30]]), { fill, effects: { bevel: [6, 5, 0.5], inner: [4, 0.3], outer: [3, 0, 0.3] } });
+    put('crown_top', smooth([[-13, -36], [-10, -48], [3, -51], [13, -43], [10, -34], [-2, -30]]), { fill, effects: { bevel: [6, 5, 0.5], inner: [4, 0.5], outer: [3, 0, 0.3] } });
   });
 }
 function pine(x, y, s, fill = '#1f5f3c', snow = false) {
   on(x, y, s, () => {
     put('trunk', rect(-3.5, -10, 7, 12, 2), { fill: '#5a3f28', effects: SMALL });
     for (const [w, low, top] of [[21, -8, -38], [17, -24, -52], [12, -40, -66]]) {
-      put('needles', `M0 ${top} C${w * 0.35} ${low - 12} ${w * 0.7} ${low - 5} ${w} ${low} C${w * 0.5} ${low + 5} ${-w * 0.5} ${low + 5} ${-w} ${low} C${-w * 0.7} ${low - 5} ${-w * 0.35} ${low - 12} 0 ${top} Z`, { fill, effects: { bevel: [5, 4, 0.55], inner: [5, 0.45], outer: [4, 0, 0.5] } });
+      put('needles', `M0 ${top} C${w * 0.35} ${low - 12} ${w * 0.7} ${low - 5} ${w} ${low} C${w * 0.5} ${low + 5} ${-w * 0.5} ${low + 5} ${-w} ${low} C${-w * 0.7} ${low - 5} ${-w * 0.35} ${low - 12} 0 ${top} Z`, { fill, effects: { bevel: [5, 4, 0.55], inner: [5, 0.5], outer: [4, 0, 0.5] } });
       if (snow) put('snow', `M0 ${top - 1} C${w * 0.3} ${low - 15} ${w * 0.5} ${low - 10} ${w * 0.72} ${low - 6} C${w * 0.4} ${low - 9} ${w * 0.2} ${low - 4} 0 ${low - 10} C${-w * 0.2} ${low - 4} ${-w * 0.4} ${low - 9} ${-w * 0.72} ${low - 6} C${-w * 0.5} ${low - 10} ${-w * 0.3} ${low - 15} 0 ${top - 1} Z`, { fill: '#f2f8ff', effects: { bevel: [2, 2, 0.5] } });
     }
   });
 }
 function cactus(x, y, s) {
-  on(x, y, s, () => put('cactus', [tube([[0, 2], [0, -44]], 13, 11), tube([[0, -14], [-15, -16], [-16, -31]], 8, 7), tube([[0, -20], [14, -21], [16, -37]], 8, 7)], { fill: '#4c9a45', effects: { bevel: [5, 4, 0.6], inner: [4, 0.4], outer: [5, 0, 0.55] } }));
+  on(x, y, s, () => put('cactus', [tube([[0, 2], [0, -44]], 13, 11), tube([[0, -14], [-15, -16], [-16, -31]], 8, 7), tube([[0, -20], [14, -21], [16, -37]], 8, 7)], { fill: '#4c9a45', effects: { bevel: [5, 4, 0.6], inner: [4, 0.5], outer: [5, 0, 0.55] } }));
 }
 function rock(x, y, s, fill = '#8b8f98') {
-  on(x, y, s, () => put('rock', smooth([[-20, 0], [-18, -13], [-6, -21], [9, -18], [20, -7], [17, 2], [0, 5]]), { fill, effects: { bevel: [6, 3, 0.7], inner: [6, 0.45], outer: [5, 0, 0.5] } }));
+  on(x, y, s, () => put('rock', smooth([[-20, 0], [-18, -13], [-6, -21], [9, -18], [20, -7], [17, 2], [0, 5]]), { fill, effects: { bevel: [6, 3, 0.7], inner: [6, 0.5], outer: [5, 0, 0.5] } }));
 }
 function mountain(x, y, w, h, fill = '#7d8798') {
   on(x, y, 1, () => {
-    const face = put('mountain', smooth([[-w, 4], [-w * 0.62, -h * 0.42], [-w * 0.3, -h * 0.74], [0, -h], [w * 0.26, -h * 0.7], [w * 0.6, -h * 0.4], [w, 4], [0, 12]]), { fill, effects: { bevel: [14, 8, 0.65], inner: [14, 0.45], outer: [9, 0, 0.5] } });
+    const face = put('mountain', smooth([[-w, 4], [-w * 0.62, -h * 0.42], [-w * 0.3, -h * 0.74], [0, -h], [w * 0.26, -h * 0.7], [w * 0.6, -h * 0.4], [w, 4], [0, 12]]), { fill, effects: { bevel: [14, 8, 0.65], inner: [14, 0.5], outer: [9, 0, 0.5] } });
     put('shade', poly([[0, -h - 6], [w * 0.1, -h * 0.55], [-w * 0.04, -h * 0.3], [w * 0.16, 20], [w * 1.1, 20], [w * 0.5, -h * 0.6]]), { fill: rgb('#1d2540', 80), parent: face });
     put('cap', poly([[-w * 0.6, -h * 0.5], [-w * 0.3, -h * 0.44], [-w * 0.18, -h * 0.58], [-w * 0.02, -h * 0.4], [w * 0.13, -h * 0.56], [w * 0.3, -h * 0.46], [w * 0.6, -h * 0.52], [w * 0.3, -h * 1.3], [-w * 0.3, -h * 1.3]]), { fill: '#f1f7ff', parent: face, effects: { bevel: [4, 3, 0.5], outer: [3, 0, 0.35] } });
   });
@@ -411,7 +412,7 @@ function drawGround(map) {
 
   // The quay: planks along the shore and a pier into the sea.
   const boards = (x, y, w, h, across) => {
-    const wood = put('boards', rect(x, y, w, h, 5), { fill: '#8b6b4b', material: across ? 'quay' : 'boards', effects: { bevel: [3, 2, 0.55], inner: [4, 0.35], outer: [8, 0, 0.5] } });
+    const wood = put('boards', rect(x, y, w, h, 5), { fill: '#8b6b4b', material: across ? 'quay' : 'boards', effects: { bevel: [3, 2, 0.55], inner: [4, 0.5], outer: [8, 0, 0.5] } });
     const gaps = [];
     if (across) for (let gx = x + 13; gx < x + w; gx += 13) gaps.push(line([[gx, y - 4], [gx, y + h + 4]])); else for (let gy = y + 13; gy < y + h; gy += 13) gaps.push(line([[x - 4, gy], [x + w + 4, gy]]));
     const pegs = [];
@@ -495,7 +496,7 @@ function drawGround(map) {
   }
   put('paw_prints', prints, { fill: rgb('#cdbf97', 200) });
   // Planks where the road crosses the river.
-  const planks = put('bridge', poly([[686, 850], [748, 828], [762, 878], [700, 902]]), { fill: '#9a6a3a', effects: { bevel: [3, 2, 0.6], inner: [3, 0.35], outer: [6, 0, 0.55] } });
+  const planks = put('bridge', poly([[686, 850], [748, 828], [762, 878], [700, 902]]), { fill: '#9a6a3a', effects: { bevel: [3, 2, 0.6], inner: [3, 0.5], outer: [6, 0, 0.55] } });
   put('bridge_gaps', [0, 1, 2, 3, 4].map((i) => line([[696 + i * 11, 836 - i * 3.6], [716 + i * 11, 906 - i * 3.6]])), { pen: [rgb('#4e3015', 200), 1.8], parent: planks });
   put('rails', [tube([[683, 850], [751, 827]], 7), tube([[697, 904], [765, 881]], 7)], { fill: '#7d5329', effects: SMALL });
 
@@ -506,15 +507,15 @@ function drawGround(map) {
 /** A small house of the old town, with one lit window. */
 function hut(x, y, s, wall, roof) {
   on(x, y, s, () => {
-    put('hut', rect(-24, -34, 48, 36, 2), { fill: wall, effects: { bevel: [3, 2, 0.5], inner: [4, 0.4], outer: [6, 0, 0.5] } });
-    put('hut_roof', poly([[-30, -32], [30, -32], [20, -58], [-20, -58]]), { fill: roof, pen: [roof, 3], effects: { bevel: [5, 3, 0.6], inner: [4, 0.4], outer: [4, 0, 0.5] } });
+    put('hut', rect(-24, -34, 48, 36, 2), { fill: wall, effects: { bevel: [3, 2, 0.5], inner: [4, 0.5], outer: [6, 0, 0.5] } });
+    put('hut_roof', poly([[-30, -32], [30, -32], [20, -58], [-20, -58]]), { fill: roof, pen: [roof, 3], effects: { bevel: [5, 3, 0.6], inner: [4, 0.5], outer: [4, 0, 0.5] } });
     put('hut_door', rect(-15, -20, 11, 21, 2), { fill: '#3a2a26' });
     put('hut_window', rect(3, -23, 13, 13, 2), { fill: '#ffd86b', pen: ['#3a2a26', 1.8] });
   });
 }
 function boat(x, y, s, hull, cabin) {
   on(x, y, s, () => {
-    put('hull', 'M-44 -12 L46 -14 C40 4 30 12 18 12 L-22 12 C-34 10 -42 0 -44 -12 Z', { fill: hull, pen: [DARK, 0.8], effects: { bevel: [5, 3, 0.6], inner: [5, 0.4], outer: [6, 0, 0.5] } });
+    put('hull', 'M-44 -12 L46 -14 C40 4 30 12 18 12 L-22 12 C-34 10 -42 0 -44 -12 Z', { fill: hull, pen: [DARK, 0.8], effects: { bevel: [5, 3, 0.6], inner: [5, 0.5], outer: [6, 0, 0.5] } });
     put('stripe', 'M-42.5 -7 L43 -9 L41.6 -4 L-40.8 -2 Z', { fill: '#f3ead6' });
     put('cabin', rect(-24, -34, 28, 22, 3), { fill: cabin, effects: WALL });
     put('cabin_window', rect(-18, -29, 15, 9, 2), { fill: '#ffe08a', pen: ['#5b4a3a', 1.2] });
@@ -552,7 +553,7 @@ const PLACE_W = 340, PLACE_H = 300, PLACE_X = 170, PLACE_Y = 236;
 const GOLD = '#f2b938', GOLD_EDGE = '#6e4c12', CREAM = '#f3e6c8', NIGHT_WINDOW = '#ffd86b';
 
 function pane(x, y, w, h, frame = '#5b4030', glass = '#bfe3f2') {
-  put('window', rect(x, y, w, h, 2), { fill: glass, pen: [frame, 2.4], effects: { inner: [3, 0.4] } });
+  put('window', rect(x, y, w, h, 2), { fill: glass, pen: [frame, 2.4], effects: { inner: [3, 0.5] } });
   put('bars', [line([[x + w / 2, y], [x + w / 2, y + h]]), line([[x, y + h / 2], [x + w, y + h / 2]])], { pen: [frame, 1.6] });
 }
 function door(x, y, w, h, fill = '#8a5530') {
@@ -562,7 +563,7 @@ function door(x, y, w, h, fill = '#8a5530') {
 const clipped = (name, parent, texts, look) => put(name, texts, { ...look, parent });
 function pumpkin(x, y, s) {
   on(x, y, s, () => {
-    for (const [dx, r] of [[-7, 8], [7, 8], [0, 9]]) put('pumpkin', blob(dx, -8, r, 9), { fill: '#ec7f22', effects: { bevel: [4, 3, 0.6], inner: [4, 0.45], outer: [3, 0, 0.5] } });
+    for (const [dx, r] of [[-7, 8], [7, 8], [0, 9]]) put('pumpkin', blob(dx, -8, r, 9), { fill: '#ec7f22', effects: { bevel: [4, 3, 0.6], inner: [4, 0.5], outer: [3, 0, 0.5] } });
     put('stalk', rect(-1.8, -21, 4, 7, 1.5), { fill: '#5d7a2e', effects: SMALL });
   });
 }
@@ -588,7 +589,7 @@ function garden() {
   put('fence', [...Array.from({ length: 21 }, (_, i) => `M${-134 + i * 13.4 - 3.6} -8 L${-134 + i * 13.4 - 3.6} -30 L${-134 + i * 13.4} -36 L${-134 + i * 13.4 + 3.6} -30 L${-134 + i * 13.4 + 3.6} -8 Z`)], { fill: '#f7f1e4', effects: SMALL });
   put('fence_rail', [rect(-138, -26, 276, 4), rect(-138, -15, 276, 4)], { fill: '#e6dcc8', effects: SMALL });
   put('wall', rect(-72, -76, 144, 78, 5), { fill: CREAM, pen: [DARK, 0.8], effects: WALL });
-  const roof = put('cheese_roof', 'M-88 -72 L88 -72 C94 -72 95 -78 92 -82 L66 -136 C64 -140 61 -142 56 -142 L-50 -142 C-55 -142 -58 -140 -60 -136 L-92 -82 C-95 -78 -94 -72 -88 -72 Z', { fill: '#f9d62e', pen: ['#8a6a10', 1], effects: { bevel: [8, 5, 0.65], inner: [8, 0.4], outer: [7, 0, 0.55] } });
+  const roof = put('cheese_roof', 'M-88 -72 L88 -72 C94 -72 95 -78 92 -82 L66 -136 C64 -140 61 -142 56 -142 L-50 -142 C-55 -142 -58 -140 -60 -136 L-92 -82 C-95 -78 -94 -72 -88 -72 Z', { fill: '#f9d62e', pen: ['#8a6a10', 1], effects: { bevel: [8, 5, 0.65], inner: [8, 0.5], outer: [7, 0, 0.55] } });
   for (const [x, y, r] of [[-52, -98, 10], [-14, -122, 8], [22, -96, 12], [58, -118, 7], [-26, -84, 5], [66, -86, 6], [40, -132, 5], [-48, -128, 5]]) put('hole', blob(x, y, r, r * 0.85), { fill: '#d2a414', parent: roof, effects: { inner: [5, 0.7], bevel: [1.5, 1, 0.4] } });
   put('chimney', rect(34, -166, 18, 32, 2), { fill: '#b9583f', effects: WALL });
   put('chimney_top', rect(31, -170, 24, 7, 2), { fill: '#8f4030', effects: SMALL });
@@ -613,9 +614,9 @@ function farm() {
   put('eaves', tube([[-84, -54], [-62, -103], [-8, -135], [46, -103], [68, -54]].flatMap((p, i, l) => i ? [[(p[0] * 2 + l[i - 1][0]) / 3, (p[1] * 2 + l[i - 1][1]) / 3], p] : [p]), 13), { fill: '#5e3a34', effects: ROOF });
   put('loft', rect(-23, -98, 30, 24, 3), { fill: '#3d211b', pen: [CREAM, 3.2] });
   put('hay', smooth([[-20, -76], [-16, -86], [-6, -89], [4, -85], [6, -76]]), { fill: '#eec04a', effects: SMALL });
-  put('barn_door', rect(-38, -56, 60, 58, 2), { fill: '#9c251f', pen: [CREAM, 3.4], effects: { inner: [3, 0.4] } });
+  put('barn_door', rect(-38, -56, 60, 58, 2), { fill: '#9c251f', pen: [CREAM, 3.4], effects: { inner: [3, 0.5] } });
   put('cross', [line([[-8, -56], [-8, 2]]), line([[-38, -56], [-8, 2]]), line([[-8, -56], [-38, 2]]), line([[-8, -56], [22, 2]]), line([[22, -56], [-8, 2]])], { pen: [CREAM, 2.6] });
-  for (const [x, y] of [[-112, 0], [-96, 6]]) { put('bale', rect(x - 18, y - 20, 36, 21, 5), { fill: '#e5b23c', effects: { bevel: [4, 3, 0.6], inner: [4, 0.4], outer: [4, 0, 0.5] } }); put('twine', [line([[x - 7, y - 20], [x - 7, y + 1]]), line([[x + 7, y - 20], [x + 7, y + 1]])], { pen: ['#8a5f1c', 1.5] }); }
+  for (const [x, y] of [[-112, 0], [-96, 6]]) { put('bale', rect(x - 18, y - 20, 36, 21, 5), { fill: '#e5b23c', effects: { bevel: [4, 3, 0.6], inner: [4, 0.5], outer: [4, 0, 0.5] } }); put('twine', [line([[x - 7, y - 20], [x - 7, y + 1]]), line([[x + 7, y - 20], [x + 7, y + 1]])], { pen: ['#8a5f1c', 1.5] }); }
   for (const [x, y, s] of [[46, 8, 1], [72, 14, 1.25], [98, 7, 0.95], [-56, 14, 1.05], [-132, 14, 0.9]]) pumpkin(x, y, s);
 }
 
@@ -677,7 +678,7 @@ function site() {
   put('rods', [-62, -44, -26, 10, 28, 48].map((x) => line([[x, -106], [x, -122]])), { pen: ['#8a4a2c', 2.2] });
   put('ladder', [line([[24, 4], [34, -52]]), line([[36, 4], [46, -52]]), ...[0, 1, 2, 3, 4, 5].map((i) => line([[25.5 + i * 1.6, -5 - i * 8.6], [37.5 + i * 1.6, -5 - i * 8.6]]))], { pen: ['#e0a94e', 2.6], effects: { outer: [3, 0, 0.5] } });
   // Mixer, cones and a heap of sand
-  put('heap', smooth([[-164, -10], [-150, -30], [-132, -39], [-114, -28], [-96, -10], [-130, -5]]), { fill: '#d8bd7e', effects: { bevel: [7, 5, 0.5], inner: [7, 0.4], outer: [5, 0, 0.45] } });
+  put('heap', smooth([[-164, -10], [-150, -30], [-132, -39], [-114, -28], [-96, -10], [-130, -5]]), { fill: '#d8bd7e', effects: { bevel: [7, 5, 0.5], inner: [7, 0.5], outer: [5, 0, 0.45] } });
   on(-108, 2, 1, () => {
     put('mixer_legs', [line([[-14, 0], [-4, -20]]), line([[14, 0], [4, -20]])], { pen: ['#3c3f46', 4] });
     put('wheel', blob(-13, 0, 6, 6), { fill: '#2c2e34', effects: SMALL });
@@ -694,7 +695,7 @@ function diner() {
   put('sign_cup', ['M84 -151 L108 -151 L105 -136 C104 -133 88 -133 87 -136 Z', tube([[107, -148], [115, -147], [113, -139], [106, -139]], 3)], { fill: '#fff8ea' });
   // The pie on the roof
   put('pie_tin', 'M-64 -92 L36 -92 L26 -72 L-54 -72 Z', { fill: '#b9c1cb', pen: [DARK, 0.7], effects: WALL });
-  const pie = put('pie', smooth([[-68, -92], [-58, -106], [-36, -116], [-14, -119], [8, -116], [30, -106], [40, -92], [-14, -87]]), { fill: '#dc9a45', pen: ['#7a4a17', 0.9], effects: { bevel: [9, 7, 0.6], inner: [8, 0.4], outer: [6, 0, 0.5] } });
+  const pie = put('pie', smooth([[-68, -92], [-58, -106], [-36, -116], [-14, -119], [8, -116], [30, -106], [40, -92], [-14, -87]]), { fill: '#dc9a45', pen: ['#7a4a17', 0.9], effects: { bevel: [9, 7, 0.6], inner: [8, 0.5], outer: [6, 0, 0.5] } });
   clipped('texture_crimp', pie, Array.from({ length: 16 }, (_, i) => blob(-66 + i*7, -93, 3.9, 2.6, -18)),
     { fill: '#df9740', effects: { bevel: [1.75, 1, .55], outer: [1.5, 0, .39] } });
   put('cuts', [[-34, -104, 18], [-14, -106, 0], [6, -104, -18]].map(([x, y, a]) => blob(x, y, 2.6, 7, a)), { fill: '#a01f3a', effects: { inner: [2, 0.5] } });
@@ -704,7 +705,7 @@ function diner() {
   clipped('texture_chrome', body, [rect(-94, -57, 182, 4), rect(-94, -30, 182, 6), rect(-94, -6, 182, 2)], { fill: rgb('#ffffff', 115) });
   clipped('texture_horizon', body, rect(-94, -24, 182, 3), { fill: rgb('#596786', 92) });
   clipped('bands', body, [rect(-94, -20, 190, 5), rect(-94, -11, 190, 5)], { fill: '#e23f4a' });
-  for (const x of [-80, -54, 26, 52]) put('window', rect(x, -54, 22, 26, 3), { fill: '#ffe9a0', pen: ['#5b6472', 2.2], effects: { inner: [4, 0.4] } });
+  for (const x of [-80, -54, 26, 52]) put('window', rect(x, -54, 22, 26, 3), { fill: '#ffe9a0', pen: ['#5b6472', 2.2], effects: { inner: [4, 0.5] } });
   put('door', rect(-22, -54, 38, 56, 3), { fill: '#35b3ab', material: 'paint', pen: ['#5b6472', 2], effects: SMALL });
   put('door_glass', [rect(-17, -48, 12, 28, 2), rect(-1, -48, 12, 28, 2)], { fill: '#ffe9a0' });
   put('steps', rect(-28, 0, 50, 7, 2), { fill: '#9aa2ad', effects: SMALL });
@@ -776,7 +777,7 @@ function theater() {
   clipped('spot', stage, blob(0, -8, 36, 10), { fill: rgb('#ffe9a0', 150) });
   clipped('boards', stage, rect(-60, -12, 120, 20), { fill: '#a8703c' });
   for (const side of [-1, 1]) {
-    const c = clipped('curtain', stage, `M${side * 58} -90 L${side * 6} -90 C${side * 12} -62 ${side * 26} -44 ${side * 40} -36 C${side * 34} -22 ${side * 38} -8 ${side * 42} 4 L${side * 58} 4 Z`, { fill: '#c92338', effects: { bevel: [5, 4, 0.6], inner: [5, 0.4], outer: [5, 0, 0.5] } });
+    const c = clipped('curtain', stage, `M${side * 58} -90 L${side * 6} -90 C${side * 12} -62 ${side * 26} -44 ${side * 40} -36 C${side * 34} -22 ${side * 38} -8 ${side * 42} 4 L${side * 58} 4 Z`, { fill: '#c92338', effects: { bevel: [5, 4, 0.6], inner: [5, 0.5], outer: [5, 0, 0.5] } });
     put('folds', [18, 28, 38, 48].map((x) => `M${side * x} -90 C${side * (x + 2)} -66 ${side * (x + 5)} -50 ${side * (x + 8)} -34`), { pen: [rgb('#7a0f20', 150), 2], parent: c });
   }
   put('valance', 'M-56 -84 L56 -84 L56 -74 C48 -64 38 -64 32 -73 C24 -63 12 -63 6 -73 C2 -65 -4 -65 -8 -73 C-14 -63 -26 -63 -32 -73 C-38 -64 -48 -64 -56 -74 Z', { fill: '#a81a2e', pen: [GOLD, 1.4], effects: SMALL });
@@ -804,12 +805,12 @@ function lodge() {
   put('balcony_rail', rect(-42, -78, 84, 5, 2), { fill: '#8f5a2e', effects: SMALL });
   door(-13, 2, 26, 42, '#7a3a24');
   pane(-46, -36, 22, 20, '#5a3214', NIGHT_WINDOW); pane(24, -36, 22, 20, '#5a3214', NIGHT_WINDOW);
-  for (const side of [-1, 1]) put('snow_roof', smooth([[0, -158], [side * 14, -146], [side * 58, -66], [side * 98, 0], [side * 96, 12], [side * 82, 10], [side * 70, -8], [side * 34, -72], [0, -132], [side * -4, -148]]), { fill: '#f3f8ff', pen: ['#8ba6c4', 0.8], effects: { bevel: [7, 6, 0.55], inner: [6, 0.3], outer: [6, 0, 0.5] } });
+  for (const side of [-1, 1]) put('snow_roof', smooth([[0, -158], [side * 14, -146], [side * 58, -66], [side * 98, 0], [side * 96, 12], [side * 82, 10], [side * 70, -8], [side * 34, -72], [0, -132], [side * -4, -148]]), { fill: '#f3f8ff', pen: ['#8ba6c4', 0.8], effects: { bevel: [7, 6, 0.55], inner: [6, 0.5], outer: [6, 0, 0.5] } });
   put('ridge_snow', blob(0, -150, 12, 10), { fill: '#f3f8ff', effects: { bevel: [5, 5, 0.4] } });
   // Skis in the snow and a snowman
   put('skis', [tube([[-96, 6], [-88, -48], [-92, -58]], 6, 5), tube([[-84, 6], [-94, -46], [-90, -57]], 6, 5)], { fill: '#e23f4a', effects: SMALL });
   on(108, 12, 1, () => {
-    for (const [y, r] of [[-10, 14], [-30, 10]]) put('snowball', blob(0, y, r, r * 0.95), { fill: '#fbfdff', effects: { bevel: [5, 5, 0.5], inner: [5, 0.3], outer: [4, 0, 0.45] } });
+    for (const [y, r] of [[-10, 14], [-30, 10]]) put('snowball', blob(0, y, r, r * 0.95), { fill: '#fbfdff', effects: { bevel: [5, 5, 0.5], inner: [5, 0.5], outer: [4, 0, 0.45] } });
     put('snow_ears', [poly([[-9, -35], [-7, -47], [-1, -39]]), poly([[9, -35], [7, -47], [1, -39]])], { fill: '#fbfdff', effects: SMALL });
     put('coal', [blob(-3.6, -32, 1.4, 1.4), blob(3.6, -32, 1.4, 1.4), blob(0, -12, 1.5, 1.5), blob(0, -6, 1.5, 1.5)], { fill: '#24262e' });
     put('carrot', poly([[-1, -29], [10, -26.5], [-1, -26]]), { fill: '#f08a2a' });
@@ -863,12 +864,12 @@ function agency() {
   clipped('mortar', house, mortar, { pen: [rgb('#7a2f18', 105), 1.1] });
   for (const side of [-1, 1]) {
     put('ear', `M${side * 54} -112 C${side * 58} -140 ${side * 56} -156 ${side * 50} -172 C${side * 34} -164 ${side * 20} -150 ${side * 10} -132 Z`, { fill: '#e8912c', pen: [DARK, 0.9], effects: ROOF });
-    put('ear_inside', `M${side * 48} -124 C${side * 50} -140 ${side * 49} -150 ${side * 46} -158 C${side * 36} -152 ${side * 28} -144 ${side * 22} -134 Z`, { fill: '#f7c9a0', effects: { inner: [4, 0.4] } });
+    put('ear_inside', `M${side * 48} -124 C${side * 50} -140 ${side * 49} -150 ${side * 46} -158 C${side * 36} -152 ${side * 28} -144 ${side * 22} -134 Z`, { fill: '#f7c9a0', effects: { inner: [4, 0.5] } });
   }
   put('agency_roof', poly([[-64, -104], [64, -104], [46, -140], [-46, -140]]), { fill: '#e8912c', pen: [DARK, 0.9], effects: ROOF });
   put('roof_stripes', [[-22, 0], [0, 3], [22, 0]].map(([x, d]) => `M${x} -139 C${x + 2} -132 ${x + 1} -126 ${x} ${-120 + d}`), { pen: ['#b5601a', 5] });
   // The sign: a gold coin with a paw
-  put('sign_coin', blob(0, -84, 21, 21), { fill: GOLD, pen: [GOLD_EDGE, 1.6], effects: { bevel: [4, 2, 0.75], inner: [4, 0.4], outer: [5, 0, 0.55] } });
+  put('sign_coin', blob(0, -84, 21, 21), { fill: GOLD, pen: [GOLD_EDGE, 1.6], effects: { bevel: [4, 2, 0.75], inner: [4, 0.5], outer: [5, 0, 0.55] } });
   put('sign_paw', [blob(0, -78.5, 7.5, 6), blob(-9.6, -85, 3, 3.8, -20), blob(-3.7, -91.5, 3, 4), blob(3.7, -91.5, 3, 4), blob(9.6, -85, 3, 3.8, 20)], { fill: '#5a3a10', effects: { inner: [2, 0.5] } });
   pane(-45, -50, 26, 30, CREAM, NIGHT_WINDOW); pane(19, -50, 26, 30, CREAM, NIGHT_WINDOW);
   door(-14, 2, 28, 50, '#2f6f63');
@@ -881,10 +882,10 @@ function agency() {
 /** The agency's van, on its way to the next job. */
 function van() {
   put('van_ears', [-20, 12].map((x) => `M${x - 9} -47 L${x - 5} -64 L${x + 9} -49 Z`), { fill: '#e8912c', pen: [DARK, 0.8], effects: SMALL });
-  const body = put('van', 'M-44 -6 L-44 -42 C-44 -48 -41 -51 -35 -51 L16 -51 C24 -51 28 -48 32 -41 L38 -30 C46 -28 50 -25 50 -18 L50 -6 Z', { fill: '#f0a030', pen: [DARK, 1], effects: { bevel: [7, 5, 0.6], inner: [6, 0.4], outer: [7, 0, 0.55] } });
+  const body = put('van', 'M-44 -6 L-44 -42 C-44 -48 -41 -51 -35 -51 L16 -51 C24 -51 28 -48 32 -41 L38 -30 C46 -28 50 -25 50 -18 L50 -6 Z', { fill: '#f0a030', pen: [DARK, 1], effects: { bevel: [7, 5, 0.6], inner: [6, 0.5], outer: [7, 0, 0.55] } });
   clipped('texture_gloss', body, ['M-42 -46 L31 -46 L37 -36 C8 -41 -9 -37 -42 -41 Z', rect(-42, -24, 90, 2)], { fill: rgb('#fff3a0', 69) });
   put('van_band', 'M-44 -20 L50 -20 L50 -12 L-44 -12 Z', { fill: '#fbf0d8' });
-  const glass = put('van_window', 'M12 -45 L18 -45 C22 -45 24 -43 27 -38 L31 -30 L12 -30 Z', { fill: '#c9ecf8', pen: [DARK, 1.2], effects: { inner: [3, 0.4] } });
+  const glass = put('van_window', 'M12 -45 L18 -45 C22 -45 24 -43 27 -38 L31 -30 L12 -30 Z', { fill: '#c9ecf8', pen: [DARK, 1.2], effects: { inner: [3, 0.5] } });
   clipped('texture_reflection', glass, ['M21 -46 L26 -46 L17 -29 L12 -29 Z', 'M28 -46 L30 -46 L21 -29 L19 -29 Z'], { fill: rgb('#ffffff', 158) });
   put('van_paw', [blob(-17, -31, 7, 5.6), blob(-26, -37, 2.8, 3.6, -20), blob(-20.5, -43, 2.8, 3.8), blob(-13.5, -43, 2.8, 3.8), blob(-8, -37, 2.8, 3.6, 20)], { fill: '#5a3a10' });
   put('van_light', blob(47, -21, 3, 4), { fill: '#fff3b8', pen: [DARK, 0.8] });
@@ -897,7 +898,7 @@ function van() {
 function stop(name, rim, face, edge) {
   canvas(84 * K, 84 * K);
   on(42, 40, 1, () => {
-    put('rim', blob(0, 0, 32, 32), { fill: rim, pen: [edge, 1.6], effects: { bevel: [5, 2, 0.75], inner: [4, 0.4], outer: [7, 0, 0.6] } });
+    put('rim', blob(0, 0, 32, 32), { fill: rim, pen: [edge, 1.6], effects: { bevel: [5, 2, 0.75], inner: [4, 0.5], outer: [7, 0, 0.6] } });
     put('face', blob(0, 0, 23.5, 23.5), { fill: face, pen: [edge, 1.2], effects: { inner: [6, 0.55] } });
   });
   applyTextures();
