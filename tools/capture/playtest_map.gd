@@ -17,8 +17,7 @@ func _test_shapes() -> void:
 		var full: Vector2 = SHAPES[shape]
 		var room: Vector2 = Vector2(DisplayServer.screen_get_size()) * 0.9
 		var share: float = minf(1.0, minf(room.x / full.x, room.y / full.y)) if room.x > 0.0 else 1.0
-		root.size = Vector2i(full * share)
-		await create_timer(0.3).timeout
+		await _resize(Vector2i(full * share))
 		var screen: Rect2 = root.get_visible_rect()
 		_check(absf(screen.size.aspect() - full.aspect()) < 0.02, "%s: the window has the right shape" % shape)
 		var ground: Rect2 = (map.get_node("Stage/Ground") as Control).get_global_rect()
@@ -35,8 +34,7 @@ func _test_shapes() -> void:
 		_check(hidden.is_empty(), "%s: every stop is on the screen %s" % [shape, hidden])
 		_check(covered.is_empty(), "%s: no button lies on a stop %s" % [shape, covered])
 		await _shoot("map_%s" % shape)
-	root.size = Vector2i(SHAPES["phone"] * 0.75)
-	await create_timer(0.2).timeout
+	await _resize(Vector2i(SHAPES["phone"] * 0.75))
 
 
 func _test_stops() -> void:

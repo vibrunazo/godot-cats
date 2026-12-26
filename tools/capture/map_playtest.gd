@@ -87,6 +87,17 @@ func _difference(one: Image, other: Image, area: Rect2, map: Node) -> float:
 	return largest
 
 
+## Gives the window another size and waits until pictures of it have that size too, which takes a while on a busy
+## computer. Gives up after three seconds, as a window can be larger than the screen allows.
+func _resize(size: Vector2i) -> void:
+	root.size = size
+	var since: int = Time.get_ticks_msec()
+	var steady: int = 0
+	while steady < 8 and Time.get_ticks_msec() - since < 3000:
+		var picture: Image = await _look()
+		steady = steady + 1 if picture == null or picture.get_size() == size else 0
+
+
 func _look() -> Image:
 	await process_frame
 	await RenderingServer.frame_post_draw
