@@ -4,8 +4,7 @@
     "negative_prompt": "low quality, distorted, muffled, noisy, hiss, human speech, talking, words, music, drums, long reverb, crash"
   },
   "jobs": [
-    {"name": "van_drive", "samples": 4, "duration": 2.6, "seed": 86001, "prompt": "small old cartoon delivery van starting and driving a short way, friendly puttering engine, light rattle, close, dry, cute game sound effect"},
-    {"name": "van_honk", "samples": 3, "duration": 1.0, "seed": 86101, "prompt": "tiny toy car horn, two quick friendly beeps, close, dry, very short game sound effect"},
+    {"name": "van_horn", "samples": 6, "duration": 1.0, "seed": 87101, "prompt": "vintage small car horn, two short soft low honks, warm, mellow, close, dry recording"},
     {"name": "lock_open", "samples": 3, "duration": 1.0, "seed": 86201, "prompt": "small metal padlock clicking open, crisp click and light rattle, close, dry, very short game sound effect"}
   ]
 }

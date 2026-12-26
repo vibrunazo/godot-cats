@@ -136,9 +136,11 @@ RECIPES = {
     "upgrade_buy": lambda: trim(bars([(783.99, 0.7), (1046.5, 0.8), (1318.5, 0.9), (1568.0, 1.0)], 0.22, 0.45, 0.065), 0.9, 0.2),
     "cat_sell": lambda: mix((trim(pitch(load("coin_bonus_02"), -3)), 0, 0.0), (trim(pitch(load("coin_bonus_04"), -1)), -3, 0.09),
                             (trim(pitch(load("coin_bonus_02"), 1)), -6, 0.17), (trim(load("whoosh"), 0.3), -8, 0.0)),
-    # Level map. The engine lasts as long as the longest drive, and the map fades it out when the van arrives.
-    "van_drive": lambda: trim(lengthen(trim(pitch(load("van_drive_01"), -3), 1.9, 0.005, 0.2), 3.4), 3.4, 0.3),
-    "van_honk": lambda: mix((trim(pitch(load("van_honk_01"), -4)), -2, 0.0), (trim(pitch(load("van_honk_01"), -4)), 0, 0.2)),
+    # Level map. The engine lasts as long as the longest drive, and the map fades it out when the van arrives. It is a
+    # recording of a tank from Happy Soul Music (CC0), played faster. The first engine and horn were chirps near 3000 Hz,
+    # which the user found loud, high and irritating.
+    "van_drive": lambda: trim(lengthen(tone(pitch(load("van_engine_01"), 4), ("low", 120, -8), ("high", 1300, -10)), 3.4), 3.4, 0.3),
+    "van_honk": lambda: tone(mix((trim(load("van_horn_03"), 0.17, 0.05), -2, 0.0), (trim(load("van_horn_03"), 0.2, 0.06), 0, 0.21)), ("high", 1000, -14)),
     "lock_rattle": lambda: mix(*[(tone(trim(pitch(load("lock_open_01"), step)), ("high", 6000, -8)), db, at) for step, db, at in ((-5, 0, 0.0), (-3, -3, 0.07), (-6, -5, 0.14))]),
 }
 

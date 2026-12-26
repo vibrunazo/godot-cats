@@ -6,6 +6,8 @@ Reads the audio players of all scenes, with the settings they inherit, and print
     late    milliseconds of silence before the sound starts. Above about 30 it feels late.
     len     seconds until it has faded out, at the player's pitch.
     harsh   share of the energy between 5 and 10 kHz. Above about half it gets tiring when it repeats.
+    shrill  share of the energy in the strongest tone between 2 and 5 kHz, where ears are most sensitive. A squeak or
+            a beep there is irritating unless it is quiet, as the first horn of the van was. Coins and meows have up to 0.8.
     bright  average frequency in Hz (spectral centroid).
 Pitch and volume set by code are not seen, except that `Randomizer` streams list their first file. Examples:
     python tools/sfx/check_mix.py
@@ -57,7 +59,14 @@ def measure(path: Path, volume: float = 0.0, pitch: float = 1.0) -> dict:
     return {"loud": db(np.sqrt(energy)) - 0.69 + volume, "peak": db(peak) + volume,
             "late": 1000 * np.flatnonzero(level > level.max() * 0.15)[0] / rate, "len": heard[-1] / rate,
             "harsh": float(power[(freq > 5000) & (freq < 10000)].sum() / power.sum()),
+            "shrill": shrill(freq, power),
             "bright": float((power * freq).sum() / power.sum())}
+
+
+def shrill(freq: np.ndarray, power: np.ndarray) -> float:
+    ears = (freq > 2000) & (freq < 5000)
+    tone = freq[ears][power[ears].argmax()]
+    return float(power[np.abs(freq - tone) < tone * 0.06].sum() / power.sum())
 
 
 def players(scene: Path, cache: dict) -> dict:
@@ -95,14 +104,14 @@ def players(scene: Path, cache: dict) -> dict:
 
 
 def show(label: str, m: dict) -> None:
-    flags = [w for w, bad in (("CLIPS", m["peak"] > 0.1), ("LATE", m["late"] > 30), ("HARSH", m["harsh"] > 0.5)) if bad]
-    print(f"{label:<65} {m['loud']:6.1f} {m['peak']:6.1f} {m['late']:5.0f} {m['len']:5.2f} {m['harsh']:5.2f} {m['bright']:6.0f}  {' '.join(flags)}")
+    flags = [w for w, bad in (("CLIPS", m["peak"] > 0.1), ("LATE", m["late"] > 30), ("HARSH", m["harsh"] > 0.5), ("SHRILL", m["shrill"] > 0.7 and m["loud"] > -20)) if bad]
+    print(f"{label:<65} {m['loud']:6.1f} {m['peak']:6.1f} {m['late']:5.0f} {m['len']:5.2f} {m['harsh']:5.2f} {m['shrill']:6.2f} {m['bright']:6.0f}  {' '.join(flags)}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--files", nargs="+", type=Path, help="measure these files or folders instead of the scenes")
-    parser.add_argument("--sort", choices=["loud", "peak", "late", "len", "harsh", "bright"], help="order by a column")
+    parser.add_argument("--sort", choices=["loud", "peak", "late", "len", "harsh", "shrill", "bright"], help="order by a column")
     args = parser.parse_args()
     rows: list[tuple[str, dict]] = []
     if args.files:
@@ -119,7 +128,7 @@ def main() -> None:
                 rows.append((f"{scene.stem:<15}{name:<15}{Path(p['file']).name:<26}{p['volume']:+5.0f}dB", measure(ROOT / p["file"], p["volume"], p["pitch"])))
     if args.sort:
         rows.sort(key=lambda r: -r[1][args.sort])
-    print(f"{'':<65} {'loud':>6} {'peak':>6} {'late':>5} {'len':>5} {'harsh':>5} {'bright':>6}")
+    print(f"{'':<65} {'loud':>6} {'peak':>6} {'late':>5} {'len':>5} {'harsh':>5} {'shrill':>6} {'bright':>6}")
     for label, m in rows:
         show(label, m)
 
