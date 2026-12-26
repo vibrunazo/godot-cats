@@ -25,9 +25,14 @@ const SEEN: Rect2 = Rect2(200.0, 330.0, 1500.0, 560.0)
 ## Birds in a flock, at least and at most.
 @export var birds: Vector2i = Vector2i(2, 5)
 ## Pixels per second.
-@export var speed: float = 105.0
+@export var speed: float = 66.0
 ## Width of a bird's picture on the map, in pixels. The wings take up most of it.
 @export var bird_width: float = 66.0
+## Wing beats per second, at least and at most.
+@export var pace: Vector2 = Vector2(1.3, 1.6)
+## Seconds a bird beats its wings, and seconds it glides after that, at least and at most.
+@export var beating: Vector2 = Vector2(0.9, 1.9)
+@export var resting: Vector2 = Vector2(3.5, 7.5)
 @export var picture: Texture2D
 @export var shadow_picture: Texture2D
 ## Where the shadows are drawn, so that they lie on the ground, below the levels and the van.
@@ -88,9 +93,10 @@ func launch() -> void:
 		bird.behind = row * 52.0 + randf_range(-10.0, 14.0) * signi(i)
 		bird.aside = row * 45.0 * (1.0 if i % 2 == 1 else -1.0) + randf_range(-9.0, 9.0)
 		bird.height = randf_range(80.0, 100.0)
-		bird.pace = randf_range(1.9, 2.4)
+		bird.pace = randf_range(pace.x, pace.y)
 		bird.beat = randf()
-		bird.change = randf_range(0.6, 2.5)
+		bird.gliding = randf() < 0.7
+		bird.change = randf_range(0.0, resting.y if bird.gliding else beating.y)
 		bird.mood = randf_range(0.0, TAU)
 		bird.shade = _add_sprite(ground, shadow_picture)
 		bird.body = _add_sprite(self, picture)
@@ -136,19 +142,19 @@ func _add_sprite(parent: Node2D, texture: Texture2D) -> Sprite2D:
 	return sprite
 
 
-## Beats the wings for a while, then glides for a while.
+## Beats the wings a few times, then glides for a good while.
 func _beat(bird: Bird, delta: float) -> void:
 	bird.change -= delta
 	if bird.gliding:
 		if bird.change <= 0.0:
 			bird.gliding = false
 			bird.beat = float(LEVEL_WINGS) / BEATS
-			bird.change = randf_range(1.2, 3.2)
+			bird.change = randf_range(beating.x, beating.y)
 		return
 	bird.beat = fposmod(bird.beat + bird.pace * delta, 1.0)
 	if bird.change <= 0.0 and int(bird.beat * BEATS) == LEVEL_WINGS:
 		bird.gliding = true
-		bird.change = randf_range(0.7, 1.8)
+		bird.change = randf_range(resting.x, resting.y)
 
 
 func _place(bird: Bird) -> void:

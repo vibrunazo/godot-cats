@@ -69,7 +69,7 @@ func _test() -> void:
 	_check(farthest < birds.speed * STEP * 1.7, "no bird jumps (%.1f pixels a frame at most)" % farthest)
 	_check(rad_to_deg(most_wrong) < 12.0, "they look where they fly (%.0f degrees off at most)" % rad_to_deg(most_wrong))
 	_check(rad_to_deg(most_turned) < 15.0, "their pictures hardly need turning (%.0f degrees at most)" % rad_to_deg(most_turned))
-	_check(gliding > beating / 10 and beating > gliding, "they glide now and then (%.0f%% of the time)" % (100.0 * gliding / (gliding + beating)))
+	_check(beating > 0 and gliding > beating, "they glide most of the time (%.0f%% of the time)" % (100.0 * gliding / (gliding + beating)))
 	_check(shadows_right, "their shadows fall to the lower right, like all others")
 	_check(left_behind == 0 and birds.get_child_count() == 0 and birds.ground.get_child_count() == 0, "nothing of a flock stays when it is gone")
 	_check(birds.wait >= birds.pause.x, "the next one takes a while")
