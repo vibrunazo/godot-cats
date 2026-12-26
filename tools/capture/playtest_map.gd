@@ -286,6 +286,43 @@ func _test_sign() -> void:
 	_check(worst < 0.03, "nothing of the van shows on the sign (%.2f)" % worst)
 
 
+## Water and smoke move while the land stands still, and neither hides anything that matters.
+func _test_water_and_smoke() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_win(5)
+	var map: Node = await _open_map()
+	map.call("_park", _levels[5])
+	var before: Image = await _look()
+	await create_timer(0.6).timeout
+	var after: Image = await _look()
+	var chimneys: Array[Rect2] = []
+	for smoke: Control in [map.get_node("Stage/SmokeCheese"), map.get_node("Stage/SmokeCabin")]:
+		var mouth: Vector2 = smoke.position + Vector2(smoke.size.x / 2.0, smoke.size.y)
+		chimneys.append(Rect2(mouth - Vector2(12.0, 40.0), Vector2(24.0, 30.0)))
+	var moving: Dictionary[String, Rect2] = {"the lake": Rect2(610.0, 360.0, 60.0, 60.0), "the river": Rect2(790.0, 650.0, 30.0, 50.0),
+		"the smoke of the cheese shop": chimneys[0], "the smoke of the cabin": chimneys[1]}
+	for what: String in moving:
+		var moved: float = _difference(before, after, moving[what], map)
+		_check(moved > 0.1, "%s moves (%.2f)" % [what, moved])
+	var still: Dictionary[String, Rect2] = {"the lower bridge": Rect2(730.0, 890.0, 60.0, 35.0), "the meadow": Rect2(900.0, 605.0, 50.0, 30.0)}
+	for what: String in still:
+		var moved: float = _difference(before, after, still[what], map)
+		_check(moved < 0.01, "%s stands still (%.2f)" % [what, moved])
+	for smoke: Control in [map.get_node("Stage/SmokeCheese"), map.get_node("Stage/SmokeCabin")]:
+		var area: Rect2 = Rect2(smoke.position, smoke.size)
+		var covered: Array[String] = []
+		for level: String in _levels:
+			# The medallion itself, without the free corners of its square.
+			if area.intersects(Rect2(map.get_stop(level).get_point() - Vector2(20.0, 20.0), Vector2(40.0, 40.0))):
+				var with_smoke: Image = await _look()
+				smoke.visible = false
+				if _difference(with_smoke, await _look(), Rect2(map.get_stop(level).get_point() - Vector2(20.0, 20.0), Vector2(40.0, 40.0)), map) > 0.02:
+					covered.append(level)
+				smoke.visible = true
+		_check(covered.is_empty(), "%s leaves the medallions free %s" % [smoke.name, covered])
+
+
 func _test_taps() -> void:
 	_win(2)
 	var map: Node = await _open_map()
@@ -315,6 +352,7 @@ func _run() -> void:
 	await _test_van()
 	await _test_van_view()
 	await _test_sign()
+	await _test_water_and_smoke()
 	await _test_taps()
 	print("PLAYTEST MAP RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(0 if _failures == 0 else 1)

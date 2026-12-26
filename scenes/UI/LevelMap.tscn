@@ -11,6 +11,12 @@
 [ext_resource type="AudioStream" path="res://assets/audio/upgrade_buy.wav" id="9"]
 [ext_resource type="AudioStream" path="res://assets/audio/lock_rattle.wav" id="10"]
 [ext_resource type="Texture2D" path="res://assets/map/diner_sign.png" id="11"]
+[ext_resource type="Shader" path="res://resources/map/water.gdshader" id="12"]
+[ext_resource type="Texture2D" path="res://assets/map/water_shade.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/map/water_ripples.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/map/water_flow.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/map/noise.png" id="16"]
+[ext_resource type="Shader" path="res://resources/map/smoke.gdshader" id="17"]
 
 [sub_resource type="Curve2D" id="road"]
 _data = {
@@ -23,6 +29,28 @@ action = &"ui_cancel"
 
 [sub_resource type="Shortcut" id="back"]
 events = [SubResource("cancel")]
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("12")
+shader_parameter/ripples = ExtResource("14")
+shader_parameter/current = ExtResource("15")
+shader_parameter/noise = ExtResource("16")
+
+[sub_resource type="ShaderMaterial" id="smoke_cheese"]
+shader = ExtResource("17")
+shader_parameter/noise = ExtResource("16")
+shader_parameter/size = Vector2(150, 130)
+shader_parameter/radius_start = 4.5
+shader_parameter/radius_end = 21.0
+shader_parameter/wind = 50.0
+
+[sub_resource type="ShaderMaterial" id="smoke_cabin"]
+shader = ExtResource("17")
+shader_parameter/noise = ExtResource("16")
+shader_parameter/size = Vector2(160, 170)
+shader_parameter/radius_start = 3.5
+shader_parameter/radius_end = 25.0
+shader_parameter/moment = 2.7
 
 [node name="LevelMap" type="Control"]
 layout_mode = 3
@@ -48,6 +76,17 @@ offset_right = 1935.0
 offset_bottom = 1290.0
 mouse_filter = 2
 texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Water" type="TextureRect" parent="Stage"]
+material = SubResource("water")
+layout_mode = 0
+offset_left = 455.0
+offset_top = 300.0
+offset_right = 845.0
+offset_bottom = 1290.0
+mouse_filter = 2
+texture = ExtResource("13")
 expand_mode = 1
 
 [node name="Road" type="Path2D" parent="Stage"]
@@ -184,6 +223,24 @@ position = Vector2(1600, 672.5)
 scale = Vector2(0.625, 0.625)
 texture = ExtResource("11")
 centered = false
+
+[node name="SmokeCheese" type="ColorRect" parent="Stage"]
+material = SubResource("smoke_cheese")
+layout_mode = 0
+offset_left = 285.6
+offset_top = 554.6
+offset_right = 435.6
+offset_bottom = 684.6
+mouse_filter = 2
+
+[node name="SmokeCabin" type="ColorRect" parent="Stage"]
+material = SubResource("smoke_cabin")
+layout_mode = 0
+offset_left = 894
+offset_top = 178.9
+offset_right = 1054
+offset_bottom = 348.9
+mouse_filter = 2
 
 [node name="BackButton" type="Button" parent="."]
 layout_mode = 0

@@ -54,8 +54,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   the cat stands. The river runs out of the lake, and the user likes the metal silo. It covers 1935x1290 of the game's pixels
   with the 1664x768 screen in the middle, for tablets and wide phones. The stops are in `tools/map_art/paint/guide_stand.json`,
   as shares of the 1344x756 painting that lies at (110, 154) of a 1564x1042 canvas.
-- Movement on the map, to try out one by one (user, 2026-12-25): smoke from the chimneys, birds, a water shader for the river
-  and the lake, flowers swaying in the wind. The painting leaves these out on purpose, so the game can add them.
+- Movement on the map, to try out one by one (user, 2026-12-25). Smoke from both chimneys and running water are in
+  (2026-12-26). Left: birds, flowers swaying in the wind. The painting leaves these out on purpose, so the game can add them.
 - The back button pauses a battle and goes back a step in menus.
 - A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
   a screen of its own inside the agency, opened by tapping the agency's building on the map, with the van staying the
