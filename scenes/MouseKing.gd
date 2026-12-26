@@ -74,3 +74,7 @@ func call_guards() -> void:
 	var puff: Tween = create_tween()
 	puff.tween_property(body, "scale", Vector2(1.18, 1.18), 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	puff.tween_property(body, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func get_kind() -> String:
+	return "king"

@@ -54,3 +54,7 @@ func _physics_process(delta: float) -> void:
 	_bob_time += delta
 	for i: int in range(_riders.size()):
 		_riders[i].rotation = sin(_bob_time * 7.0 + i * 1.9) * 0.22
+
+
+func get_kind() -> String:
+	return "mother"

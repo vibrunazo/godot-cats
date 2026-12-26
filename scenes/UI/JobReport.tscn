@@ -1,0 +1,534 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/UI/JobReport.gd" id="script"]
+[ext_resource type="Theme" path="res://resources/cats_theme.tres" id="theme"]
+[ext_resource type="Shader" path="res://resources/report/rays.gdshader" id="rays"]
+[ext_resource type="PackedScene" path="res://scenes/UI/StarRow.tscn" id="stars"]
+[ext_resource type="FontFile" path="res://assets/fonts/PermanentMarker-Regular.ttf" id="marker"]
+[ext_resource type="FontFile" path="res://assets/fonts/Merienda-Regular.ttf" id="hand"]
+[ext_resource type="Texture2D" path="res://assets/report/report_board.png" id="report_board"]
+[ext_resource type="Texture2D" path="res://assets/report/report_sign_won.png" id="report_sign_won"]
+[ext_resource type="Texture2D" path="res://assets/report/report_medal_won.png" id="report_medal_won"]
+[ext_resource type="Texture2D" path="res://assets/report/report_note.png" id="report_note"]
+[ext_resource type="Texture2D" path="res://assets/report/report_button.png" id="report_button"]
+[ext_resource type="Texture2D" path="res://assets/report/report_button_side.png" id="report_button_side"]
+[ext_resource type="Texture2D" path="res://assets/report/star_large.png" id="star_large"]
+[ext_resource type="Texture2D" path="res://assets/report/star_empty_large.png" id="star_empty_large"]
+[ext_resource type="Texture2D" path="res://assets/report/cheese_large.png" id="cheese_large"]
+[ext_resource type="Texture2D" path="res://assets/report/cat01_large.png" id="cat01_large"]
+[ext_resource type="Texture2D" path="res://assets/report/cat02_large.png" id="cat02_large"]
+[ext_resource type="Texture2D" path="res://assets/star.png" id="spark"]
+
+[sub_resource type="ShaderMaterial" id="rays_main"]
+shader = ExtResource("rays")
+shader_parameter/light = Color(1, 0.82, 0.4, 0.42)
+shader_parameter/rays = 15.0
+shader_parameter/turning = 0.012
+
+[sub_resource type="ShaderMaterial" id="rays_side"]
+shader = ExtResource("rays")
+shader_parameter/light = Color(1, 0.88, 0.55, 0.95)
+shader_parameter/rays = 12.0
+shader_parameter/turning = -0.025
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(1, 1, 1, 0)
+draw_center = false
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.98, 0.85, 0.9)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+expand_margin_left = -4.0
+expand_margin_top = -2.0
+expand_margin_right = -4.0
+expand_margin_bottom = -6.0
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.25), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="paper"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8)
+colors = PackedColorArray(1, 0.83, 0.36, 1, 0.91, 0.37, 0.41, 1, 0.53, 0.79, 0.29, 1, 0.48, 0.67, 0.93, 1, 0.98, 0.95, 0.85, 1)
+
+[sub_resource type="StyleBoxTexture" id="button_normal"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="button_hover"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button")
+modulate_color = Color(1.1, 1.1, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="button_pressed"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button")
+modulate_color = Color(0.82, 0.82, 0.82, 1)
+
+[sub_resource type="StyleBoxTexture" id="button_side_normal"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button_side")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="button_side_hover"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button_side")
+modulate_color = Color(1.1, 1.1, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="button_side_pressed"]
+content_margin_left = 24.0
+content_margin_top = 0.0
+content_margin_right = 24.0
+content_margin_bottom = 8.0
+texture = ExtResource("report_button_side")
+modulate_color = Color(0.82, 0.82, 0.82, 1)
+
+[node name="JobReport" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.1, 0.06, 0.16, 0.74)
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -832.0
+offset_top = -384.0
+offset_right = 832.0
+offset_bottom = 384.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Main" type="Control" parent="Stage"]
+layout_mode = 0
+offset_right = 1120.0
+offset_bottom = 768.0
+mouse_filter = 2
+
+[node name="Rays" type="ColorRect" parent="Stage/Main"]
+material = SubResource("rays_main")
+layout_mode = 0
+offset_left = -200.0
+offset_top = -400.0
+offset_right = 1320.0
+offset_bottom = 1120.0
+mouse_filter = 2
+
+[node name="Board" type="Control" parent="Stage/Main"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 100.0
+offset_right = 970.0
+offset_bottom = 640.0
+pivot_offset = Vector2(410, 20)
+mouse_filter = 2
+
+[node name="Paper" type="TextureRect" parent="Stage/Main/Board"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 820.0
+offset_bottom = 540.0
+mouse_filter = 2
+texture = ExtResource("report_board")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StarRow" parent="Stage/Main/Board" instance=ExtResource("stars")]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 80.0
+offset_right = 690.0
+offset_bottom = 226.0
+star = ExtResource("star_large")
+empty = ExtResource("star_empty_large")
+star_size = 146.0
+
+[node name="Review" type="Label" parent="Stage/Main/Board"]
+layout_mode = 0
+offset_left = 94.0
+offset_top = 222.0
+offset_right = 726.0
+offset_bottom = 372.0
+theme_override_colors/font_color = Color(0.25, 0.15, 0.09, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("hand")
+theme_override_font_sizes/font_size = 30
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+visible_characters_behavior = 1
+
+[node name="Client" type="Label" parent="Stage/Main/Board"]
+layout_mode = 0
+offset_left = 94.0
+offset_top = 374.0
+offset_right = 726.0
+offset_bottom = 410.0
+theme_override_colors/font_color = Color(0.47, 0.33, 0.2, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 25
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Line" type="ColorRect" parent="Stage/Main/Board"]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 420.0
+offset_right = 696.0
+offset_bottom = 422.0
+mouse_filter = 2
+color = Color(0.72, 0.58, 0.36, 0.55)
+
+[node name="Score" type="HBoxContainer" parent="Stage/Main/Board"]
+layout_mode = 0
+offset_left = 72.0
+offset_top = 428.0
+offset_right = 712.0
+offset_bottom = 484.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Cheese" type="TextureRect" parent="Stage/Main/Board/Score"]
+texture_filter = 4
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("cheese_large")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Stage/Main/Board/Score"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.15, 0.09, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 23
+
+[node name="Goal" type="Label" parent="Stage/Main/Board/Score"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.36, 0.07, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 23
+
+[node name="Sign" type="TextureRect" parent="Stage/Main"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 240.0
+offset_top = 6.0
+offset_right = 880.0
+offset_bottom = 196.0
+mouse_filter = 2
+texture = ExtResource("report_sign_won")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(320, 114)
+
+[node name="Title" type="Label" parent="Stage/Main/Sign"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 64.0
+offset_right = 600.0
+offset_bottom = 160.0
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 66
+text = "report_won"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_outline_color = Color(0.13, 0.27, 0.07, 1)
+
+[node name="Team" type="Node2D" parent="Stage/Main"]
+
+[node name="Frisky" type="Sprite2D" parent="Stage/Main/Team"]
+texture_filter = 4
+position = Vector2(104, 736)
+scale = Vector2(-0.52, 0.52)
+texture = ExtResource("cat01_large")
+offset = Vector2(-10, -130)
+
+[node name="Witch" type="Sprite2D" parent="Stage/Main/Team"]
+texture_filter = 4
+position = Vector2(1006, 736)
+scale = Vector2(0.52, 0.52)
+texture = ExtResource("cat02_large")
+offset = Vector2(-10, -130)
+
+[node name="SideButton" type="Button" parent="Stage/Main"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 244.0
+offset_top = 652.0
+offset_right = 534.0
+offset_bottom = 752.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.94, 1)
+theme_override_colors/font_focus_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.09, 0.23, 1)
+theme_override_constants/outline_size = 9
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 31
+theme_override_styles/normal = SubResource("button_side_normal")
+theme_override_styles/hover = SubResource("button_side_hover")
+theme_override_styles/pressed = SubResource("button_side_pressed")
+theme_override_styles/hover_pressed = SubResource("button_side_pressed")
+theme_override_styles/focus = SubResource("focus")
+
+[node name="MainButton" type="Button" parent="Stage/Main"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 546.0
+offset_top = 642.0
+offset_right = 876.0
+offset_bottom = 754.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 0.94, 1)
+theme_override_colors/font_focus_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.9, 0.86, 0.75, 1)
+theme_override_colors/font_outline_color = Color(0.13, 0.27, 0.07, 1)
+theme_override_constants/outline_size = 9
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("button_normal")
+theme_override_styles/hover = SubResource("button_hover")
+theme_override_styles/pressed = SubResource("button_pressed")
+theme_override_styles/hover_pressed = SubResource("button_pressed")
+theme_override_styles/focus = SubResource("focus")
+
+[node name="Side" type="Control" parent="Stage"]
+layout_mode = 0
+offset_left = 1080.0
+offset_top = 0.0
+offset_right = 1664.0
+offset_bottom = 768.0
+mouse_filter = 2
+
+[node name="Rays" type="ColorRect" parent="Stage/Side"]
+material = SubResource("rays_side")
+layout_mode = 0
+offset_left = -40.0
+offset_top = -78.0
+offset_right = 620.0
+offset_bottom = 582.0
+mouse_filter = 2
+
+[node name="Medal" type="TextureRect" parent="Stage/Side"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 130.0
+offset_top = 92.0
+offset_right = 450.0
+offset_bottom = 412.0
+mouse_filter = 2
+texture = ExtResource("report_medal_won")
+expand_mode = 1
+stretch_mode = 5
+pivot_offset = Vector2(160, 160)
+
+[node name="Figure" type="Sprite2D" parent="Stage/Side/Medal"]
+texture_filter = 4
+position = Vector2(160, 160)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("cat01_large")
+
+[node name="Loot" type="Sprite2D" parent="Stage/Side/Medal/Figure"]
+texture_filter = 4
+position = Vector2(-6, -62)
+rotation = -0.3
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("cheese_large")
+
+[node name="Note" type="Control" parent="Stage/Side"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 388.0
+offset_right = 520.0
+offset_bottom = 638.0
+mouse_filter = 2
+
+[node name="Paper" type="TextureRect" parent="Stage/Side/Note"]
+texture_filter = 4
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 460.0
+offset_bottom = 250.0
+mouse_filter = 2
+texture = ExtResource("report_note")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="Stage/Side/Note"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 36.0
+offset_right = 420.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.47, 0.33, 0.2, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("hand")
+theme_override_font_sizes/font_size = 22
+text = "report_joins"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Stage/Side/Note"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 64.0
+offset_right = 420.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(0.25, 0.15, 0.09, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("marker")
+theme_override_font_sizes/font_size = 38
+text = "cat3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Stage/Side/Note"]
+layout_mode = 0
+offset_left = 38.0
+offset_top = 116.0
+offset_right = 422.0
+offset_bottom = 220.0
+mouse_filter = 2
+alignment = 1
+
+[node name="Helper" type="TextureRect" parent="Stage/Side/Note/Row"]
+texture_filter = 4
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("cat01_large")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="Stage/Side/Note/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.25, 0.15, 0.09, 1)
+theme_override_constants/outline_size = 0
+theme_override_constants/line_spacing = -2
+theme_override_fonts/font = ExtResource("hand")
+theme_override_font_sizes/font_size = 22
+text = "tip_regular"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Sparks" type="CPUParticles2D" parent="Stage"]
+texture_filter = 4
+emitting = false
+amount = 14
+texture = ExtResource("spark")
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+emission_shape = 1
+emission_sphere_radius = 30.0
+spread = 180.0
+gravity = Vector2(0, 520)
+initial_velocity_min = 180.0
+initial_velocity_max = 380.0
+angular_velocity_min = -300.0
+angular_velocity_max = 300.0
+scale_amount_min = 0.12
+scale_amount_max = 0.26
+scale_amount_curve = SubResource("shrink")
+color_ramp = SubResource("fade")
+
+[node name="Confetti" type="CPUParticles2D" parent="Stage"]
+position = Vector2(832, -190)
+emitting = false
+amount = 80
+lifetime = 4.0
+one_shot = true
+explosiveness = 0.55
+emission_shape = 3
+emission_rect_extents = Vector2(900, 30)
+direction = Vector2(0, 1)
+spread = 30.0
+gravity = Vector2(0, 150)
+initial_velocity_min = 60.0
+initial_velocity_max = 260.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+damping_min = 10.0
+damping_max = 40.0
+scale_amount_min = 8.0
+scale_amount_max = 15.0
+color_initial_ramp = SubResource("paper")
+
+[node name="AudioMusic" type="AudioStreamPlayer" parent="."]
+bus = &"ui"
+
+[node name="AudioHello" type="AudioStreamPlayer" parent="."]
+bus = &"ui"
+
+[connection signal="star_put" from="Stage/Main/Board/StarRow" to="." method="_on_StarRow_star_put"]
+[connection signal="pressed" from="Stage/Main/SideButton" to="." method="_on_SideButton_pressed"]
+[connection signal="pressed" from="Stage/Main/MainButton" to="." method="_on_MainButton_pressed"]

@@ -68,3 +68,7 @@ func throw_cucumber(cat: Cat) -> void:
 	var cucumber: Cucumber = CUCUMBER_SCENE.instantiate() as Cucumber
 	map_ref.get_node("Actors").add_child(cucumber)
 	cucumber.fly(el_carried.global_position, cat, fright_time, wary_time)
+
+
+func get_kind() -> String:
+	return "prankster"

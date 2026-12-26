@@ -11,6 +11,8 @@ const MOUSE_ARMOR_SCENE: PackedScene = preload("res://scenes/MouseArmor.tscn")
 
 ## Health of each young mouse released by a mother.
 const YOUNG_HEALTH: float = 8.0
+## A mouse with at least this much health counts as a big one.
+const BIG_HEALTH: float = 150.0
 
 var t: float = 0.0
 @export var speed := 50.0
@@ -57,6 +59,14 @@ func _ready() -> void:
 	ini_offsets()
 	if Global.DEBUG_MOUSE:
 		print("mouse ready with %s health and %s speed" % [health, speed])
+
+## Returns what sets this mouse apart from others, as in `GameData.MOUSE_ANSWERS`.
+func get_kind() -> String:
+	if starting_armor > 0:
+		return "armor"
+	if max_health <= YOUNG_HEALTH:
+		return "tiny"
+	return "big" if max_health >= BIG_HEALTH else "regular"
 
 func get_bullet_target() -> Vector2:
 	return $BulletTarget.global_position

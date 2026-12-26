@@ -296,3 +296,7 @@ func _physics_process(delta: float) -> void:
 func on_get_grabbed(cat: Node2D) -> void:
 	_reset_hop_visuals()
 	super.on_get_grabbed(cat)
+
+
+func get_kind() -> String:
+	return "kangaroo"

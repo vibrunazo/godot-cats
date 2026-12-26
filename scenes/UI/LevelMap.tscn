@@ -149,7 +149,6 @@ offset_right = 409.4
 offset_bottom = 994.9
 focus_neighbor_top = NodePath("../Map10")
 focus_neighbor_right = NodePath("../Map02")
-cats = Array[String](["Cat1", "Cat2"])
 
 [node name="Map02" parent="Stage/Stops" instance=ExtResource("4")]
 layout_mode = 0
@@ -160,7 +159,6 @@ offset_bottom = 1018.7
 focus_neighbor_left = NodePath("../Map01")
 focus_neighbor_top = NodePath("../Map09")
 focus_neighbor_right = NodePath("../Map03")
-cats = Array[String](["Cat3"])
 
 [node name="Map03" parent="Stage/Stops" instance=ExtResource("4")]
 layout_mode = 0
@@ -171,7 +169,6 @@ offset_bottom = 994.9
 focus_neighbor_left = NodePath("../Map02")
 focus_neighbor_top = NodePath("../Map08")
 focus_neighbor_right = NodePath("../Map04")
-cats = Array[String](["Cat7"])
 
 [node name="Map04" parent="Stage/Stops" instance=ExtResource("4")]
 layout_mode = 0
@@ -182,7 +179,6 @@ offset_bottom = 1018.7
 focus_neighbor_left = NodePath("../Map03")
 focus_neighbor_top = NodePath("../Map07")
 focus_neighbor_right = NodePath("../Map05")
-cats = Array[String](["Cat9"])
 
 [node name="Map05" parent="Stage/Stops" instance=ExtResource("4")]
 layout_mode = 0
@@ -192,7 +188,6 @@ offset_right = 1639.2
 offset_bottom = 994.9
 focus_neighbor_left = NodePath("../Map04")
 focus_neighbor_top = NodePath("../Map06")
-cats = Array[String](["Cat5"])
 
 [node name="Map06" parent="Stage/Stops" instance=ExtResource("4")]
 layout_mode = 0
@@ -202,7 +197,6 @@ offset_right = 1609.1
 offset_bottom = 636.2
 focus_neighbor_left = NodePath("../Map07")
 focus_neighbor_bottom = NodePath("../Map05")
-cats = Array[String](["Cat4"])
 cats_left = true
 
 [node name="Map07" parent="Stage/Stops" instance=ExtResource("4")]
@@ -214,7 +208,6 @@ offset_bottom = 650.8
 focus_neighbor_left = NodePath("../Map08")
 focus_neighbor_right = NodePath("../Map06")
 focus_neighbor_bottom = NodePath("../Map04")
-cats = Array[String](["Cat8"])
 cats_left = true
 
 [node name="Map08" parent="Stage/Stops" instance=ExtResource("4")]
@@ -226,7 +219,6 @@ offset_bottom = 636.2
 focus_neighbor_left = NodePath("../Map09")
 focus_neighbor_right = NodePath("../Map07")
 focus_neighbor_bottom = NodePath("../Map03")
-cats = Array[String](["Cat6"])
 cats_left = true
 
 [node name="Map09" parent="Stage/Stops" instance=ExtResource("4")]
@@ -238,7 +230,6 @@ offset_bottom = 650.8
 focus_neighbor_left = NodePath("../Map10")
 focus_neighbor_right = NodePath("../Map08")
 focus_neighbor_bottom = NodePath("../Map02")
-cats = Array[String](["Cat10"])
 cats_left = true
 
 [node name="Map10" parent="Stage/Stops" instance=ExtResource("4")]

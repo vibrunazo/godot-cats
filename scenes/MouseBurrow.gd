@@ -156,3 +156,7 @@ func on_get_grabbed(cat: Node2D) -> void:
 	_sync_burrow_visuals()
 	el_reveal_icon.visible = false
 	super.on_get_grabbed(cat)
+
+
+func get_kind() -> String:
+	return "burrow"

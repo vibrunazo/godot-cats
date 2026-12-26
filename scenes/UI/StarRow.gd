@@ -4,11 +4,14 @@ class_name StarRow
 
 ## Shows the stars of a level next to the empty places of those still to earn.
 
-const STAR: Texture2D = preload("res://assets/star.png")
-const EMPTY: Texture2D = preload("res://assets/star_empty.png")
+## A star was put into its place while they were counted up.
+signal star_put(place: TextureRect)
+
 ## Pause between two stars when they are counted up, in seconds.
 const COUNT_PAUSE: float = 0.35
 
+@export var star: Texture2D = preload("res://assets/star.png")
+@export var empty: Texture2D = preload("res://assets/star_empty.png")
 ## Width and height of a star.
 @export var star_size: float = 36.0
 
@@ -28,7 +31,7 @@ func _places() -> Array[TextureRect]:
 func show_stars(count: int) -> void:
 	var places: Array[TextureRect] = _places()
 	for i: int in places.size():
-		places[i].texture = STAR if i < count else EMPTY
+		places[i].texture = star if i < count else empty
 
 
 ## Puts the stars in one after another, each with a higher note.
@@ -42,7 +45,8 @@ func count_up(count: int) -> void:
 
 
 func _put_in(place: TextureRect, number: int) -> void:
-	place.texture = STAR
+	place.texture = star
+	star_put.emit(place)
 	el_audio.pitch_scale = 1.0 + 0.19 * number
 	el_audio.play()
 	var tween: Tween = create_tween()

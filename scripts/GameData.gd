@@ -8,6 +8,17 @@ const LEVELS: Array[String] = [
 	"Map01", "Map02", "Map03", "Map04", "Map05", "Map06", "Map07", "Map08", "Map09", "Map10"
 ]
 
+## Cats that join the agency on each level, by `cat_data` key. The others are there from the levels before.
+const NEW_CATS: Dictionary[String, Array] = {
+	"Map01": ["Cat1", "Cat2"], "Map02": ["Cat3"], "Map03": ["Cat7"], "Map04": ["Cat9"], "Map05": ["Cat5"],
+	"Map06": ["Cat4"], "Map07": ["Cat8"], "Map08": ["Cat6"], "Map09": ["Cat10"], "Map10": []
+}
+## The cat that handles each kind of mouse best, by `Mouse.get_kind`. The report after a lost level gives this as a tip.
+const MOUSE_ANSWERS: Dictionary[String, String] = {
+	"regular": "Cat1", "tiny": "Cat2", "big": "Cat3", "armor": "Cat7", "kangaroo": "Cat5", "burrow": "Cat4",
+	"mother": "Cat3", "prankster": "Cat8", "king": "Cat7"
+}
+
 var cat_data: Dictionary = {
 	"Cat1": {
 		'id': 0,
@@ -125,6 +136,14 @@ func get_mouse_scene(mouse_type: String = "regular") -> PackedScene:
 func get_mouse_young(mouse_type: String) -> int:
 	return int(mouse_young.get(mouse_type, 0))
 	
+
+
+## Returns the cat that joins on the level after `level`, or an empty text when none does.
+func get_next_cat(level: String) -> String:
+	var next: int = LEVELS.find(level) + 1
+	if next <= 0 or next >= LEVELS.size() or NEW_CATS[LEVELS[next]].is_empty():
+		return ""
+	return NEW_CATS[LEVELS[next]][0]
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

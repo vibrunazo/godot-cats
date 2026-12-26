@@ -5,13 +5,6 @@ extends SceneTree
 ## before the cat made to answer it. Cat and mouse numbers are left out, since they change with balance.
 
 ## Mice that need a particular cat, or that no earlier cat handles well.
-const ANSWERS: Dictionary = {
-	"armor": "Cat7",
-	"kangaroo": "Cat5",
-	"burrow": "Cat4",
-	"prankster": "Cat8",
-}
-
 var _failures: int = 0
 
 
@@ -82,8 +75,8 @@ func _run() -> void:
 		_check(_shown_cats(map) == cats, "%s shows them in the build bar in that order" % level)
 		_check(map.spawn_max > 0 and map.total_worth > map.life, "%s has enough mice to be lost" % level)
 		for kind: String in _kinds(map):
-			if ANSWERS.has(kind):
-				_check(cats.has(ANSWERS[kind]), "%s has %s mice and offers %s" % [level, kind, ANSWERS[kind]])
+			var answer: String = game_data.MOUSE_ANSWERS[kind]
+			_check(cats.has(answer), "%s has %s mice and offers %s" % [level, kind, answer])
 			if !met.has(kind):
 				met.append(kind)
 		before = cats.duplicate()

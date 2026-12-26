@@ -88,7 +88,7 @@ func _open_levels() -> Array[String]:
 
 
 func _filled(stars: Node) -> int:
-	return stars.call("_places").filter(func(place: TextureRect) -> bool: return place.texture == stars.get("STAR")).size()
+	return stars.call("_places").filter(func(place: TextureRect) -> bool: return place.texture == stars.get("star")).size()
 
 
 func _test_rating() -> void:
@@ -188,8 +188,8 @@ func _test_win(level: String, share: float) -> void:
 	map.win()
 	_check(_progress.get_stars(level) == stars, "winning %s saves its %d stars at once" % [level, stars])
 	await create_timer(5.0, true, false, true).timeout
-	_check(map.el_win.visible and paused, "the win screen opens")
-	_check(_filled(map.el_win.el_stars) == stars, "and counts up to %d stars" % stars)
+	_check(map.el_report.visible and map.el_report.won and paused, "the report opens")
+	_check(_filled(map.el_report.el_stars) == stars, "and counts up to %d stars" % stars)
 
 
 func _test_loss() -> void:
@@ -197,12 +197,12 @@ func _test_loss() -> void:
 	var map: Node = await _open("res://scenes/maps/%s.tscn" % FIRST)
 	map.add_life(-map.max_life)
 	await create_timer(1.0, true, false, true).timeout
-	_check(map.el_game_over.visible and _progress.get_stars(FIRST) == 0, "losing gives no stars")
+	_check(map.el_report.visible and not map.el_report.won and _progress.get_stars(FIRST) == 0, "losing gives no stars")
 	_check(_open_levels() == [FIRST], "and opens no level")
-	map.el_game_over.call("_on_ExitButton_pressed")
+	map.el_report.leave()
 	await process_frame
 	await process_frame
-	_check(current_scene.scene_file_path == MAIN and current_scene.el_map.is_visible_in_tree() and not paused, "Exit leads back to the map")
+	_check(current_scene.scene_file_path == MAIN and current_scene.el_map.is_visible_in_tree() and not paused, "leaving leads back to the map")
 
 
 func _run() -> void:
@@ -225,14 +225,14 @@ func _run() -> void:
 	await _test_loss()
 	await _test_win(FIRST, 0.6)
 	await _shoot("progress_win")
-	current_scene.call("_on_NextButton_pressed")
+	current_scene.el_report.leave()
 	await process_frame
 	await process_frame
 	_check(current_scene.scene_file_path == MAIN and current_scene.el_map.is_visible_in_tree(), "Next leads to the map")
 	_check(current_scene.el_map.modulate.a == 1.0 and not current_scene.el_mainmenu.visible, "without showing the title first")
 	_check(root.gui_get_focus_owner() == current_scene.el_map.get_stop(_levels[1]), "where the level it opened is chosen")
 	await _test_win(_levels[-1], 1.0)
-	current_scene.call("_on_NextButton_pressed")
+	current_scene.el_report.leave()
 	await process_frame
 	await process_frame
 	_check(current_scene.scene_file_path == MAIN and current_scene.el_map.is_visible_in_tree(), "after the last level too")

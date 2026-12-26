@@ -58,7 +58,10 @@ func _test_stops() -> void:
 		battle.free()
 		var joining: Array[String] = offered.filter(func(cat: String) -> bool: return not seen.has(cat))
 		seen.append_array(joining)
-		if joining != stop.cats:
+		var shown: Array[String] = []
+		for cat: Node in stop.el_cats.get_children():
+			shown.append(String(cat.name))
+		if joining != shown:
 			wrong.append("%s %s" % [level, joining])
 		var place: float = map.el_road.curve.get_closest_offset(stop.get_point())
 		in_order = in_order and place > last and map.el_road.curve.sample_baked(place).distance_to(stop.get_point()) < 12.0

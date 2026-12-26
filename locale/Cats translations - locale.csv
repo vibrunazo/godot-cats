@@ -134,3 +134,90 @@ menu_win,You Win!,Você Venceu!
 menu_next,Next!,Próximo!
 menu_gameover,Game Over!,Perdeu!
 menu_delete,Delete {0} to gain ${1}?,Apagar {0} em troca de ${1}?
+report_won,Job done!,Serviço feito!
+report_lost,You're fired!,Demitidos!
+report_again,Play again,Jogar de novo
+report_retry,Try again,Tentar de novo
+report_map,Map,Mapa
+report_saved,{0} of {1} cheese saved,{0} de {1} queijos salvos
+report_more,{0} for one more star,+1 estrela com {0}
+report_all,Not a crumb missing!,Não faltou nada!
+report_done,{0}% of the job done,{0}% do serviço feito
+report_joins,New on the next job:,No próximo serviço:
+report_thief,Got through:,Passaram:
+mouse_regular,Ordinary mice,Ratos comuns
+mouse_tiny,Tiny mice,Ratos minúsculos
+mouse_big,Big mice,Ratos grandes
+mouse_armor,Armored mice,Ratos de armadura
+mouse_kangaroo,Kangaroo mice,Ratos canguru
+mouse_burrow,Burrowing mice,Ratos escavadores
+mouse_mother,Mother rats,Mães ratas
+mouse_prankster,Pranksters,Ratos trapalhões
+mouse_king,The Rat King,O Rei dos Ratos
+tip_regular,"Put cats at the bends, where they reach more road.","Ponha os gatos nas curvas, onde alcançam mais estrada."
+tip_tiny,The Witch hits a whole swarm with one spell.,A bruxa acerta o bando inteiro com um feitiço só.
+tip_big,"The Fat cat eats them whole, however big they are.","O gato gordo engole inteiro, por maior que seja."
+tip_armor,Every hit breaks just one scale. The Ninja lands a lot of hits.,Cada golpe quebra só uma escama. O ninja dá muitos golpes.
+tip_kangaroo,"With the Furry cat's hairballs around their legs, they can't hop.","Com as bolas de pelo da gata peluda nas patas, eles não pulam."
+tip_burrow,The Detective spots them underground and flushes them out.,O detetive enxerga eles debaixo da terra e tira todos da toca.
+tip_mother,"The Fat cat swallows her whole, pups included.","O gato gordo engole ela inteira, com filhotes e tudo."
+tip_prankster,"Near a Diva, cats get over a fright sooner.","Perto da diva, os gatos se recuperam mais cedo do susto."
+tip_king,Let Ninjas break his scales first. Then everybody has a go.,Primeiro os ninjas quebram as escamas dele. Depois, todo mundo.
+intro_cat3,Swallows a mouse whole. Then it is nap time.,Engole um rato inteiro. Depois é hora da soneca.
+intro_cat4,Finds mice that dig under the road.,Acha os ratos que cavam por baixo da estrada.
+intro_cat5,Sheds so much that mice get stuck in it.,Solta tanto pelo que os ratos se enroscam.
+intro_cat6,Picks off the toughest mouse from far away.,Acerta o rato mais forte lá de longe.
+intro_cat7,Many small hits. Armor hates him.,Muitos golpes pequenos. As armaduras odeiam ele.
+intro_cat8,Her singing makes the cats around her faster.,O canto dela deixa os gatos em volta mais rápidos.
+intro_cat9,Sets mousetraps before the mice even show up.,Põe ratoeiras antes mesmo de os ratos chegarem.
+intro_cat10,Mice that die near him pay extra.,Rato que morre perto dele paga mais.
+client_Map01,"Mrs. Gouda, cheese shop","Dona Gouda, queijaria"
+review_Map01_3,Not one nibble! And the wheel of brie is still warm from the cat asleep on it.,Nenhuma mordida! E o brie ainda está quentinho do gato que dormiu em cima.
+review_Map01_2,Most of the cheese survived. I suspect the cats ate the rest.,"Quase todo o queijo sobreviveu. O resto, desconfio, foram os gatos."
+review_Map01_1,The mice are gone. So is most of my cheese.,Os ratos sumiram. Quase todo o meu queijo também.
+review_Map01_0,"I hired cats. The mice brought friends. Zero stars, and I counted twice.","Contratei gatos. Os ratos trouxeram amigos. Zero estrelas, e contei duas vezes."
+client_Map02,"Farmer Cobb, farm","Seu Milharal, fazenda"
+review_Map02_3,Never seen the field so quiet. The scarecrow asked for the week off.,Nunca vi a roça tão quieta. O espantalho até pediu folga.
+review_Map02_2,"Good work. A few holes in the harvest, but the goat does worse.","Bom trabalho. Faltou um pouco da colheita, mas a cabra faz pior."
+review_Map02_1,"Well, the barn is still standing. That's what I'll tell my wife.","Bom, o celeiro ainda está de pé. É o que vou contar pra patroa."
+review_Map02_0,The mice run the farm now. They get up earlier than I do.,Agora quem manda na fazenda são os ratos. Acordam mais cedo que eu.
+client_Map03,"The abbot, mountain temple","O mestre, templo da montanha"
+review_Map03_3,"Perfect silence. We have nothing to add, as usual.","Silêncio perfeito. Não temos nada a acrescentar, como sempre."
+review_Map03_2,The mice have found peace. The sand garden needs raking again.,"Os ratos encontraram a paz. O jardim de areia, nem tanto."
+review_Map03_1,Suffering is part of life. Thank you for the reminder.,Sofrer faz parte da vida. Obrigado por lembrar.
+review_Map03_0,"I took a vow of silence, so I am putting this in writing: no.","Fiz voto de silêncio, então deixo por escrito: não."
+client_Map04,"The foreman, building site",O mestre de obras
+review_Map04_3,"Fast, clean and on budget. Never seen that on a building site before.","Rápido, limpo e dentro do orçamento. Nunca vi isso numa obra."
+review_Map04_2,Solid job. A few lunch boxes didn't make it.,Serviço firme. Algumas marmitas não resistiram.
+review_Map04_1,It holds. Just don't lean on it.,Está de pé. Só não encosta.
+review_Map04_0,Now the mice have hard hats and a union.,Agora os ratos têm capacete e sindicato.
+client_Map05,"Dolly, desert diner","Dolly, lanchonete do deserto"
+review_Map05_3,"Best service this diner ever had, and none of it was ours.","O melhor atendimento que esta lanchonete já teve, e nem foi o nosso."
+review_Map05_2,"Nice work, hon. We're low on pie, but we always are.","Bom trabalho, meu bem. Falta torta, mas isso é normal."
+review_Map05_1,You saved the napkins. I was hoping for the pies.,Vocês salvaram os guardanapos. Eu queria as tortas.
+review_Map05_0,The mice left a tip. You didn't even leave crumbs.,"Os ratos deixaram gorjeta. Vocês, nem as migalhas."
+client_Map06,"Lord Grimsby, foggy manor","Lorde Grimsby, mansão da neblina"
+review_Map06_3,Splendid. Even the ghosts slept through it.,Esplêndido. Nem os fantasmas acordaram.
+review_Map06_2,Satisfactory. The lawn has looked worse. In 1743.,Satisfatório. O gramado já esteve pior. Em 1743.
+review_Map06_1,The mice are gone. So is the lawn.,Os ratos se foram. O gramado também.
+review_Map06_0,I have haunted this place for 300 years. These are my worst guests yet.,Assombro esta casa há 300 anos. São os piores hóspedes que já tive.
+client_Map07,"The stage manager, theater","O diretor, teatro"
+review_Map07_3,"Standing ovation! The critics only came for the buffet, and it was all still there.","Aplausos de pé! Os críticos só vieram pelo bufê, e ele estava inteiro."
+review_Map07_2,A strong second act. The buffet lost a few of its extras.,Um belo segundo ato. O bufê perdeu alguns figurantes.
+review_Map07_1,The show went on. The dessert did not.,"O show continuou. A sobremesa, não."
+review_Map07_0,"The mice took a bow. They got the better reviews, too.",Os ratos agradeceram ao público. E a crítica preferiu eles.
+client_Map08,"The innkeeper, ski lodge",A dona do chalé
+review_Map08_3,Not a paw print in the snow. Where were you even standing?,Nem uma pegada na neve. Onde é que vocês estavam?
+review_Map08_2,"Cozy again. The fondue is a little shallow, though.",Aconchegante de novo. Só o fondue ficou meio raso.
+review_Map08_1,The mice left on skis. Our skis.,Os ratos foram embora de esqui. O nosso esqui.
+review_Map08_0,Fully booked until spring. All mice.,Lotado até a primavera. Só ratos.
+client_Map09,The harbor master,O capitão do porto
+review_Map09_3,Not one crate touched. The seagulls are furious.,Nenhum caixote mexido. As gaivotas estão furiosas.
+review_Map09_2,Most of the cargo made it. That beats regular shipping.,Quase toda a carga chegou. Melhor que o frete normal.
+review_Map09_1,You saved the pier. I was hoping for the fish.,Vocês salvaram o píer. Eu queria os peixes.
+review_Map09_0,They left with the fish. And the boat.,Levaram os peixes. E o barco.
+client_Map10,"Frisky and Witch, the agency","Gaiato e Bruxa, a agência"
+review_Map10_3,We hired ourselves and we were excellent. The form only goes up to three stars.,Contratamos a nós mesmos e fomos ótimos. Pena que só dá pra marcar três estrelas.
+review_Map10_2,"Good work, us. The pantry will recover.","Bom trabalho, nós. A despensa se recupera."
+review_Map10_1,"We are never hiring ourselves again. Fine, maybe once.","Nunca mais nos contratamos. Tá bom, talvez uma vez."
+review_Map10_0,We are writing our own bad review. The King is dictating it.,Estamos escrevendo a nossa própria crítica ruim. O Rei está ditando.

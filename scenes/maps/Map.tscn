@@ -14,8 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://dd6eotcjcdt5t" path="res://assets/bg-radial.png" id="12"]
 [ext_resource type="Texture2D" uid="uid://c083vocey8luo" path="res://assets/cog.png" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/UI/PauseMenu.tscn" id="14"]
-[ext_resource type="PackedScene" path="res://scenes/UI/GameOverMenu.tscn" id="15"]
-[ext_resource type="PackedScene" path="res://scenes/UI/WinMenu.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/UI/JobReport.tscn" id="15"]
 [ext_resource type="Curve" path="res://resources/size_curve.tres" id="17"]
 [ext_resource type="AudioStream" uid="uid://m2werlgts1fd" path="res://assets/audio/music/Mall - Komiku.mp3" id="19"]
 [ext_resource type="Texture2D" uid="uid://c6iqlo8ipei1t" path="res://assets/cat03.png" id="20"]
@@ -1290,12 +1289,7 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 
-[node name="GameOverMenu" parent="UI/Menus" unique_id=945323916 instance=ExtResource("15")]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-
-[node name="WinMenu" parent="UI/Menus" unique_id=1882379353 instance=ExtResource("16")]
+[node name="JobReport" parent="UI/Menus" unique_id=945323916 instance=ExtResource("15")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -1344,7 +1338,6 @@ script = ExtResource("21")
 [connection signal="pressed" from="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed1" to="." method="_on_ButtonSpeed1_pressed"]
 [connection signal="pressed" from="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed2" to="." method="_on_ButtonSpeed2_pressed"]
 [connection signal="pressed" from="UI/HUD/TopLeftBar/VBoxContainer/SpeedBar/HBoxContainer/ButtonSpeed4" to="." method="_on_ButtonSpeed4_pressed"]
-[connection signal="pressed" from="UI/Menus/WinMenu/HBoxContainer/NextButton" to="." method="_on_NextButton_pressed"]
 
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M1/Cat1"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M3/Cat3"]
@@ -1356,5 +1349,4 @@ script = ExtResource("21")
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M8/Cat8"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColRight/M10/Cat10"]
 [editable path="UI/HUD/ActionBar/CatColumns/ColLeft/M5/Cat9"]
-[editable path="UI/Menus/WinMenu"]
 

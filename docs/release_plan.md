@@ -1,7 +1,7 @@
 # Release plan: everything around the battles
 
 Status: proposed 2026-12-23 and written down at the user's request. Done so far: the story, the title screen, saved
-progress and the level map. The battles are considered polished; win and lose screens, options and music are still to do.
+progress, the level map, and the win and lose screens. The battles are considered polished; options and music are still to do.
 
 Suggested focus: hold new cats, mice and active abilities until these rounds are done. The ten levels take about
 40 minutes at normal speed without retries, which is enough for a first release if stars give a reason to replay.
@@ -12,7 +12,8 @@ Suggested focus: hold new cats, mice and active abilities until these rounds are
 - **Level map:** `scenes/UI/LevelMap.tscn` shows the ten jobs, their stars and padlocks, the cats that join and the van.
 - **Title:** `scenes/maps/MainScene.tscn` holds the title and the level map. The Settings button in `MainMenu.tscn` has
   no signal connected. The language choice is remembered.
-- **Pause, win and game over:** text over a tinted battle. Only the win screen shows a result, the stars.
+- **After a battle:** `scenes/UI/JobReport.tscn` shows the client's review, the stars and the next cat, or the mice that got through and a tip.
+- **Pause:** still plain text over a tinted battle.
 - **Options:** `scripts/Config.gd` has one setting, `confirm`, which no screen can change. The volume is fixed in
   `Global.master_volume`; the buses for music, sfx and ui already exist.
 - **Android:** no `quit_on_go_back` setting, so by Godot's default the back button closes the game mid-battle (not
@@ -65,8 +66,10 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   something to pay with and a new look at the balance, since the levels are balanced without them.
 
 ### 2. Winning and losing
-- Winning counts up the stars, then reveals the new cat.
-- Losing shows which mouse got through and which cat handles it.
+- Done on 2026-12-26: both are one screen, the client's review on a clipboard. Winning counts up the stars and the saved
+  cheese, tells what the next star takes and introduces the cat of the next level. Losing shows which mice took the most
+  cheese and which cat handles them. A lost job gets no star rather than one, as on the map.
+- Each of the ten clients has a line for one, two, three and no stars, in English and Portuguese.
 
 ### 3. Title screen and options
 - A showdown as in a fighting game (user, 2026-12-24): cats on the left and mice on the right, in menacing fight poses,

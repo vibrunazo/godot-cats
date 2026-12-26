@@ -17,8 +17,6 @@ const CAT_STEP: float = 44.0
 const LIT_SIZE: float = 1.2
 const LIT_GLOW: float = 1.35
 
-## Cats that join on this level, by `GameData.cat_data` key.
-@export var cats: Array[String] = []
 ## Puts the cats on the left of the medallion. The van waits on the other side.
 @export var cats_left: bool = false
 
@@ -38,7 +36,7 @@ var size_tween: Tween = null
 
 
 func _ready() -> void:
-	for key: String in cats:
+	for key: String in GameData.NEW_CATS.get(get_level(), []):
 		el_cats.add_child(_make_cat(key, el_cats.get_child_count()))
 	focus_entered.connect(_glow.bind(true))
 	focus_exited.connect(_glow.bind(false))

@@ -10,6 +10,7 @@ Desktop, so templates are copied to a working folder there and the results are c
 hold hand edits, unless --force is given). A script names its template in a
 first line such as `// template: cat01`. A line such as `// crop: mouse04_body = mouse04 36 34 89 60` cuts an
 image (x, y, width, height) out of an exported one, for sheets and for sprites smaller than their document.
+A line such as `// folder: report` puts the images into that folder of assets/.
 A line such as `// text: Merienda-Regular HIRED CLAWS` offers each word as path text in `TEXT.HIRED`, 100 units tall
 and centered on 0, 0. `--only witch king` fills the list `ONLY`, for scripts that can draw a part of their images.
 """
@@ -119,14 +120,17 @@ def build(name: str, preview: bool, force: bool, only: list[str]) -> bool:
         print(f"{name}: FAILED")
         return False
     if not preview:
+        folder = re.search(r"^// folder: (\S+)", source, re.M)
+        target = ROOT / "assets" / (folder.group(1) if folder else "")
+        target.mkdir(exist_ok=True)
         for image in images:
-            shutil.copy2(image, ROOT / "assets" / image.name)
+            shutil.copy2(image, target / image.name)
         for design in out.glob("*.afdesign"):
             if (DESIGNS / design.name).exists() and not force:
                 print(f"kept the existing {design.name} (--force replaces it)")
             else:
                 shutil.copy2(design, DESIGNS / design.name)
-        print(f"{name}: {len(images)} images -> assets/")
+        print(f"{name}: {len(images)} images -> {target.relative_to(ROOT).as_posix()}/")
     return True
 
 

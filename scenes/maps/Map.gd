@@ -22,8 +22,7 @@ var el_path: Path2D
 @onready var el_coins: Label = get_node("%CoinLabel")
 @onready var el_cheese: Label = get_node("%CheeseLabel")
 @onready var el_pause: PauseMenu = get_node("%PauseMenu")
-@onready var el_game_over: PauseMenu = get_node("%GameOverMenu")
-@onready var el_win: WinMenu = get_node("%WinMenu")
+@onready var el_report: JobReport = get_node("%JobReport")
 @onready var el_time: Label = get_node("%TimeLabel")
 @onready var el_lifebar: ProgressBar = get_node("%LifeBar")
 @onready var el_mousebar: ProgressBar = get_node("%MouseBar")
@@ -102,7 +101,8 @@ var spawn_count := 0
 var kill_count := 0
 var kill_worth := 0.0
 var stolen_count := 0
-var stolen_worth := 0.0
+## Cheese taken so far by each kind of mouse, by `Mouse.get_kind`.
+var stolen_by: Dictionary[String, float] = {}
 var start_time := 0
 var ellapsed := 0
 var max_size := 30.0
@@ -139,9 +139,6 @@ func _ready() -> void:
 	update_life()
 	pause_game(false)
 	play_music()
-	var next_btn: Button = el_win.get_node_or_null("HBoxContainer/NextButton") as Button
-	if next_btn != null and !next_btn.pressed.is_connected(_on_NextButton_pressed):
-		next_btn.pressed.connect(_on_NextButton_pressed)
 
 
 ## Keeps only the build buttons for `available_cats` and hides the rest.
@@ -426,13 +423,16 @@ func win() -> void:
 	won = true
 	Engine.time_scale = 1
 	print('you win')
-	el_win.stars = Progress.rate(life, max_life)
-	Progress.record_win(get_level_name(), el_win.stars)
+	var level: String = get_level_name()
+	var stars: int = Progress.rate(life, max_life)
+	# Only the first win brings in the next cat.
+	var new_cat: String = GameData.get_next_cat(level) if Progress.get_stars(level) == 0 else ""
+	Progress.record_win(level, stars)
 	await get_tree().create_timer(2).timeout
 	if life == max_life:
 		print("Puurfect!")
 	state = State.OVER
-	el_win.slow_pause()
+	el_report.show_won(level, stars, life, max_life, new_cat)
 	
 ## Name of this level in `GameData.LEVELS`.
 func get_level_name() -> String:
@@ -449,10 +449,20 @@ func update_life() -> void:
 	if life == 0:
 		game_over()
 	
+## Ends the level as lost. Mice that arrive after that change nothing.
 func game_over() -> void:
+	if state == State.OVER: return
 	state = State.OVER
 	Engine.time_scale = 1
-	el_game_over.slow_pause()
+	el_report.show_lost(get_level_name(), 1.0 - el_mousebar.value / 100.0, get_main_thief(), available_cats)
+
+## Returns the kind of mouse that took the most cheese, or an empty text when none did.
+func get_main_thief() -> String:
+	var worst: String = ""
+	for kind: String in stolen_by:
+		if worst.is_empty() or stolen_by[kind] > stolen_by[worst]:
+			worst = kind
+	return worst
 
 func add_coins(ammount: float) -> void:
 	coins += ammount
@@ -654,6 +664,7 @@ func _pay_lucky_bonus(worth: float, point: Vector2) -> void:
 func _on_mouse_reached_cheese(mouse: Mouse) -> void:
 #	kill_count += 1
 	stolen_count += 1 + mouse.young_count
+	stolen_by[mouse.get_kind()] = stolen_by.get(mouse.get_kind(), 0.0) + mouse.worth + mouse.get_young_worth()
 	Sfx.play_in_crowd($AudioStolen, &"stolen")
 	add_life(-(mouse.worth + mouse.get_young_worth()))
 	update_UI_mousebar()
@@ -708,13 +719,6 @@ func _on_EllapsedTimer_timeout() -> void:
 		return
 	ellapsed += 1
 	update_UI_time()
-
-
-## Back to the level map, where the van drives to the next job.
-func _on_NextButton_pressed() -> void:
-	el_win.pause(false)
-	pause_game(false)
-	MainScene.open_map(get_tree())
 
 
 
