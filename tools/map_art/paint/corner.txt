@@ -1,0 +1,20 @@
+Image 1 is a rough 3D model of the level select map of a cozy cartoon cat game, made of plain blocks. Turn it into finished background art. Treat image 1 as an exact blueprint: keep its camera, and keep every building, the road, the river, the bridge, the lake and the borders of the regions at the same place, the same size and the same angle as in image 1. The camera looks down steeply through a long lens, like an isometric village, and every building stands turned, so it shows its front, one side wall and its whole roof. Do not turn any building to a flat front view.
+
+STYLE: like image 2: a crisp, clean isometric game village with simple bold shapes, smooth shaded surfaces, saturated colors, strong warm sunlight from the top left, clear soft shadows on the ground, chunky trees with round leaf clusters. Take only the look from image 2, not its buildings and not its layout.
+
+WHAT THE BLOCKS ARE. Bottom row, sunny day, left to right:
+1. a cheese shop whose thick yellow roof is a slab of cheese with holes, with a red and white awning, a shop window, a teal door and a white picket fence
+2. a red barn with white trim on its door, a gray silo with a red dome, hay bales and pumpkins, and a golden wheat field behind it whose rows bend with the hill
+3. a pagoda temple with two curved teal roofs, red pillars and a small red gate, in a raked sand garden
+4. a construction site: a half-built concrete frame with brick walls and a wooden ladder, a yellow crane, a heap of sand, traffic cones
+5. a shiny silver diner with a teal roof and a giant baked pie on top, a red sign without letters on a pole, on orange desert with cactuses and rocks
+Top row, blue evening light with glowing windows, right to left:
+6. a haunted purple manor with two pointed towers, a crooked iron fence, bare trees and thin mist
+7. a theater with a cream pediment, white columns, red curtains, a small wooden stage and warm lamps
+8. a wooden ski lodge with a steep snowy roof on a snowfield, with a snowman, in front of high snowy mountains
+9. a harbor: a red and white striped lighthouse with a shining lamp and a blue fish market shed at a wooden dock on a blue lake
+10. the cats' own house: orange brick, an orange tiled roof with two cat ears, a round golden sign with a paw print above a green door, between two smaller town houses on a paved square with street lamps
+
+The dirt road stays completely free: no wall, roof, fence, tree or prop touches or covers it. The ten pale round clearings on it stay empty flat ground. The borders between grass, snow, sand, desert and paving are soft and natural, with tufts of grass, stones and small steps in the land. The fields have soft rounded edges. Fill the open land with rich but quiet detail: rolling hills, round trees at the bottom, fir trees at the top, bushes, flowers, rocks.
+
+This is only the background: no text, letters, numbers, buttons, medallions, padlocks, stars, interface, cats, people or vehicles.

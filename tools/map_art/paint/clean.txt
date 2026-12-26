@@ -1,0 +1,7 @@
+Edit image 1, the level select map of a cozy cartoon game. Take away everything that the game itself will draw on top later, and paint the ground, road, snow, grass or paving that would be behind it, so the place looks untouched:
+- the wooden "Voltar" button in the top left corner and the star with "8/30" in the top right corner
+- all ten round medallions on the road: the ones with the numbers 1, 2, 3 and 4 and the ones with padlocks
+- all the small yellow and gray stars under them
+- every cat: the colored ones, the black silhouettes, and the one in the glowing ring
+- the orange van
+Keep everything else exactly as it is: same viewpoint, same buildings in the same places, same road, same trees, same colors, same light, same painting style. The road runs on without a gap where the medallions were. No text, no numbers, no signs with letters, no interface, no animals, no people, no vehicles.

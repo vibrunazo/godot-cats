@@ -48,9 +48,11 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   the evening, and the last job is next door to the first. Cats that have not joined yet are silhouettes.
 - The user rejected that layout on 2026-12-25: the buildings are good on their own, but fronts of houses on land seen
   straight from above look amateurish, building corners hang over the road, and the farmland is a crude polygon.
-  Suggested instead, not decided yet: land seen from the side, as hills one behind another, so it has the same viewpoint
-  as the buildings. Farther rows are smaller, the road runs in front of the buildings, and fields follow the hills.
   Agreeing on a rough layout before drawing any detail saves a lot of rework.
+- The user then had Nano Banana repaint the map as a cozy 3D game, liked that far better, and asked for the viewpoint of the
+  cat stands, and for the isometric look of an earlier test beside it. Both were painted over a 3D blueprint on 2026-12-25:
+  `docs/level_map_stand.jpg` and `docs/level_map_corner.jpg`. The user picks one. After that: paint more land around it
+  for tablets and wide phones, enlarge it, and build the screen with medallions, stars, cats and the van on top.
 - The back button pauses a battle and goes back a step in menus.
 - A home base where the player goes back to upgrade the cats comes later (user, 2026-12-25). Where it goes is open. Suggested:
   a screen of its own inside the agency, opened by tapping the agency's building on the map, with the van staying the
