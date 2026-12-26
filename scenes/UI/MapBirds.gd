@@ -27,7 +27,7 @@ const SEEN: Rect2 = Rect2(200.0, 330.0, 1500.0, 560.0)
 ## Pixels per second.
 @export var speed: float = 105.0
 ## Width of a bird's picture on the map, in pixels. The wings take up most of it.
-@export var bird_width: float = 78.0
+@export var bird_width: float = 66.0
 @export var picture: Texture2D
 @export var shadow_picture: Texture2D
 ## Where the shadows are drawn, so that they lie on the ground, below the levels and the van.
@@ -85,8 +85,8 @@ func launch() -> void:
 		var bird: Bird = Bird.new()
 		# A loose wedge.
 		var row: int = ceili(i / 2.0)
-		bird.behind = row * 58.0 + randf_range(-10.0, 14.0) * signi(i)
-		bird.aside = row * 50.0 * (1.0 if i % 2 == 1 else -1.0) + randf_range(-9.0, 9.0)
+		bird.behind = row * 52.0 + randf_range(-10.0, 14.0) * signi(i)
+		bird.aside = row * 45.0 * (1.0 if i % 2 == 1 else -1.0) + randf_range(-9.0, 9.0)
 		bird.height = randf_range(80.0, 100.0)
 		bird.pace = randf_range(1.9, 2.4)
 		bird.beat = randf()
@@ -175,4 +175,4 @@ func _get_place(bird: Bird, distance: float) -> Vector2:
 	var on_way: float = clampf(along, 4.0, way.get_baked_length() - 4.0)
 	var course: Vector2 = (way.sample_baked(on_way + 4.0, true) - way.sample_baked(on_way - 4.0, true)).normalized()
 	var place: Vector2 = way.sample_baked(on_way, true) + course * (along - on_way)
-	return place + course.orthogonal() * (bird.aside + 9.0 * sin(along * 0.011 + bird.mood)) + Vector2(0.0, 5.0 * sin(along * 0.017 + bird.mood * 2.0))
+	return place + course.orthogonal() * (bird.aside + 9.0 * sin(along * 0.011 + bird.mood))

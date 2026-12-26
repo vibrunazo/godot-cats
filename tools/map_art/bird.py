@@ -3,9 +3,10 @@
     python tools/map_art/bird.py            # assets/map/bird.png and bird_shadow.png
     python tools/map_art/bird.py --keep     # leaves the big renders in captures/birds/
     python tools/map_art/bird.py --guide    # the gull with its wings spread, from above and below, to be painted over
-    python tools/map_art/bird.py --feathers <picture>   # wraps such a painting around the model
+    python tools/map_art/bird.py --feathers <picture>   # tries another painting than FEATHERS
 
-It runs itself in Blender. The pictures have a row for each of 24 headings, 15 degrees apart: 0 flies right, 90 away
+It runs itself in Blender, and wraps feathers that Nano Banana painted around the model. The body keeps still while the
+wings beat: the user found it shaky when it rose and fell with them. The pictures have a row for each of 24 headings, 15 degrees apart: 0 flies right, 90 away
 from the camera, 180 left, 270 toward it. Columns are ten moments of a wing beat, from wings up to wings up, then the
 pose for gliding. Camera and light are those of van.py. The shadow is the bird pressed flat onto the ground by the sun,
 in the same cells, so the game can draw it at the place on the ground where the sun throws it.
@@ -23,6 +24,7 @@ POSES = BEATS + 1
 CELL, SHADOW_CELL, FINER = 96, 48, 3  # pixels of a cell in the game's pictures, and how much bigger it is rendered
 FRAME = 2.75  # width of a cell in lengths of a bird
 ELEVATION, SUN = 35, (0.75, -0.55, -1.1)
+FEATHERS = ROOT / "tools/map_art/paint/takes/gull_feathers.jpg"
 GUIDE, GUIDE_SCALE = (1376, 768), 262  # size of the picture to paint over, and its pixels for the length of a bird
 
 
@@ -91,13 +93,13 @@ def model(job: str, feathers: str = "") -> None:
         points, faces = [], []
         # Wings: how steep the arm and the hand stand. The hand follows late, which makes the beat look soft.
         if pose == "spread":
-            arm = hand = lift = fold = 0.0
+            arm = hand = fold = 0.0
         elif pose < BEATS:
             beat = 2 * math.pi * pose / BEATS
-            arm, hand, lift = 8 + 36 * math.cos(beat), 34 * math.cos(beat - 1.15) - 6, -0.05 * math.cos(beat)
+            arm, hand = 8 + 36 * math.cos(beat), 34 * math.cos(beat - 1.15) - 6
             fold = max(0.0, -math.sin(beat - 0.35))  # the wing is drawn in on its way up
         else:
-            arm, hand, lift, fold = 13, -15, 0.0, 0.0
+            arm, hand, fold = 13, -15, 0.0
         tube([(-0.5, 0.03, 0.02, 0.02), (-0.4, 0.02, 0.07, 0.05), (-0.2, 0.0, 0.125, 0.11), (0.0, -0.01, 0.15, 0.135), (0.18, 0.0, 0.135, 0.125),
               (0.3, 0.035, 0.1, 0.1), (0.38, 0.06, 0.098, 0.1), (0.47, 0.065, 0.085, 0.085), (0.54, 0.055, 0.045, 0.045), (0.555, 0.052, 0.01, 0.01)], WHITE, points, faces)
         tube([(0.52, 0.045, 0.034, 0.034), (0.6, 0.035, 0.026, 0.028), (0.68, 0.015, 0.012, 0.018), (0.7, 0.005, 0.003, 0.003)], BEAK, points, faces, 8)
@@ -121,7 +123,7 @@ def model(job: str, feathers: str = "") -> None:
             if side > 0:
                 rows = [list(row) for row in rows]
             sheet(rows, lambda i, k, top: BLACK if i >= stations - 3 else GRAY if top and k < 4 else WHITE, points, faces, 0.022)
-        return [Vector(p) + Vector((-0.02, 0, lift)) for p in points], faces
+        return [Vector(p) + Vector((-0.02, 0, 0)) for p in points], faces
 
     def add(name, points, faces, materials):
         data = bpy.data.meshes.new(name)
@@ -234,7 +236,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--guide", action="store_true")
-    parser.add_argument("--feathers", type=Path)
+    parser.add_argument("--feathers", type=Path, default=FEATHERS)
     parser.add_argument("--out", type=Path, default=ROOT / "assets/map")
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -242,7 +244,7 @@ def main() -> None:
         run_blender("guide")
         print(OUT / "guide.png")
         return
-    run_blender("beats", *([str(fit_feathers(args.feathers))] if args.feathers else []))
+    run_blender("beats", str(fit_feathers(args.feathers)))
     for name, cell in (("bird", CELL), ("shadow", SHADOW_CELL)):
         picture = Image.open(OUT / f"{name}.png").convert("RGBa").resize((POSES * cell, HEADINGS * cell), Image.LANCZOS).convert("RGBA")
         if name == "shadow":
@@ -251,6 +253,10 @@ def main() -> None:
         picture.save(target, optimize=True)
         touching = [side for side in range(0, cell * HEADINGS, cell) if picture.crop((0, side, POSES * cell, side + 1)).getbbox()]
         print(target, picture.size, "rows cut off:", len(touching))
+        if name == "bird":
+            # In the first row the gull flies right, so nothing but the beak is that far to the right.
+            beaks = [picture.crop((column * cell + round(cell * 0.72), 0, (column + 1) * cell, cell)).getbbox() for column in range(POSES)]
+            print("the beak moves by", max(b[1] for b in beaks) - min(b[1] for b in beaks), "pixels while the wings beat")
         if not args.keep:
             (OUT / f"{name}.png").unlink()
 

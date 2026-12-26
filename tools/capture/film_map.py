@@ -3,6 +3,7 @@
     python tools/capture/film_map.py river smoke_cabin             # areas from the list below
     python tools/capture/film_map.py 400,280,460,300 --seconds 8   # x, y, width, height in pixels of the map
     python tools/capture/film_map.py phone --seconds 18 --birds    # with a flock of birds from the start
+    python tools/capture/film_map.py 0,0,360,240 --seconds 9 --follow   # stays with the first bird of a flock
 """
 import argparse
 import shutil
@@ -26,12 +27,12 @@ AREAS = {
 }
 
 
-def film(area: str, seconds: float, out: Path, birds: bool = False) -> None:
+def film(area: str, seconds: float, out: Path, *extra: str) -> None:
     name = area.replace(",", "_")
     frames = out / f"frames_{name}"
     shutil.rmtree(frames, ignore_errors=True)
     frames.mkdir(parents=True)
-    result = run_godot(["--path", str(ROOT), "--fixed-fps", "30", "-s", "res://tools/capture/film_map.gd", "--", f"area={AREAS.get(area, area)}", f"frames={round(seconds * 30)}", f"out={frames.as_posix()}", *(["birds"] if birds else [])], timeout=60)
+    result = run_godot(["--path", str(ROOT), "--fixed-fps", "30", "-s", "res://tools/capture/film_map.gd", "--", f"area={AREAS.get(area, area)}", f"frames={round(seconds * 30)}", f"out={frames.as_posix()}", *extra], timeout=60)
     for line in (result.stdout + result.stderr).splitlines():
         if "ERROR" in line or "error" in line:
             print(line)
@@ -45,7 +46,8 @@ if __name__ == "__main__":
     parser.add_argument("area", nargs="+", help=f"{', '.join(AREAS)}, or x,y,width,height")
     parser.add_argument("--seconds", type=float, default=5.0)
     parser.add_argument("--birds", action="store_true", help="send a flock right away")
+    parser.add_argument("--follow", action="store_true", help="send a flock and stay with its first bird")
     parser.add_argument("--out", type=Path, default=ROOT / "captures/map")
     args = parser.parse_args()
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(lambda area: film(area, args.seconds, args.out, args.birds), args.area))
+        list(pool.map(lambda area: film(area, args.seconds, args.out, *[name for name in ("birds", "follow") if getattr(args, name)]), args.area))
