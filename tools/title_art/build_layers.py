@@ -9,12 +9,15 @@ It reads storm_final.jpg and fighters.png (from find_fighters.py) and writes to 
 - <fighter>.webp: one fighter each. A fighter brings along a soft rim of the sky behind it, so fur and whiskers keep
   their painted edge while the fighter moves a little.
 - bolt_main.jpg, bolt_right.jpg, magic.jpg: light on black, for additive drawing.
-The boxes below are positions on the 2688x1792 painting, and scenes/UI/TitlePainting.tscn uses the same ones.
+The boxes below are positions on the 2688x1792 painting, and scenes/UI/TitlePainting.tscn uses the same ones. Where each
+fighter's layer lies is written into that scene. How the parts of a fighter move stays as it is there, so that needs a
+look when a fighter changes shape.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -23,8 +26,11 @@ from PIL import Image
 
 HERE: Path = Path(__file__).resolve().parent
 OUT: Path = HERE.parents[1] / "assets" / "title"
+SCENE: Path = HERE.parents[1] / "scenes" / "UI" / "TitlePainting.tscn"
 SIZE: tuple[int, int] = (2688, 1792)
-FIGHTERS: list[str] = ["ninja", "knight", "wizard", "jester", "white", "king"]
+FIGHTERS: list[str] = ["ninja", "frisky", "wizard", "jester", "white", "king"]
+# The node of a fighter in the scene, whose material has the same name in small letters.
+NODES: dict[str, str] = {"ninja": "Ninja", "frisky": "Frisky", "wizard": "Wizard", "jester": "Jester", "white": "WhiteMouse", "king": "King"}
 # Left, top, right, bottom of each light, found inside its box only.
 LIGHTS: dict[str, tuple[int, int, int, int]] = {
     "bolt_main": (1180, 190, 1760, 1090),
@@ -63,6 +69,22 @@ def save(image: np.ndarray, name: str, **options: int) -> None:
     path: Path = OUT / name
     Image.fromarray(np.round(image.clip(0, 1) * 255).astype(np.uint8)).save(path, **options)
     print(f"{name}: {image.shape[1]}x{image.shape[0]}, {path.stat().st_size // 1024} KB")
+
+
+def fit_scene(boxes: dict[str, tuple[int, int, int, int]]) -> None:
+    """Writes left, top, width and height of the fighters' layers into the scene."""
+    scene = SCENE.read_bytes().decode("utf-8")
+    for name, (left, top, width, height) in boxes.items():
+        node: str = NODES[name]
+        corner, size = f"Vector2({left}.0, {top}.0)", f"Vector2({width}.0, {height}.0)"
+        for start, value, new in (
+            (f'type="ShaderMaterial" id="{node.lower()}"]', "shader_parameter/origin", corner),
+            (f'type="ShaderMaterial" id="{node.lower()}"]', "shader_parameter/picture_size", size),
+            (f'[node name="{node}" type="Sprite2D"', "position", corner),
+        ):
+            at = scene.index(start)
+            scene = scene[:at] + re.sub(rf"(\n{value} = )Vector2\([^)]*\)", lambda found: found[1] + new, scene[at:], count=1)
+    SCENE.write_bytes(scene.encode("utf-8"))
 
 
 def main() -> None:
@@ -145,6 +167,8 @@ def main() -> None:
         layers[name] = (layer, l, t)
         save(layer, f"{name}.webp", quality=92, method=6, exact=True)
         print(f"  position ({l}, {t}), feet at y {int(np.nonzero(own & (solid > 0.5))[0].max())}")
+
+    fit_scene({name: (l, t, layer.shape[1], layer.shape[0]) for name, (layer, l, t) in layers.items()})
 
     # Put together again, the layers give back the painting (apart from the removed rain).
     again = back.copy()

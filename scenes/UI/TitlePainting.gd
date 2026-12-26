@@ -45,7 +45,7 @@ var light_tween: Tween = null
 @onready var el_wizard: Sprite2D = $Stage/Wizard
 @onready var el_strike_timer: Timer = $StrikeTimer
 @onready var el_threat_timer: Timer = $ThreatTimer
-@onready var cats: Array[Sprite2D] = [$Stage/Wizard, $Stage/Knight, $Stage/Ninja]
+@onready var cats: Array[Sprite2D] = [$Stage/Wizard, $Stage/Frisky, $Stage/Ninja]
 @onready var mice: Array[Sprite2D] = [$Stage/King, $Stage/WhiteMouse, $Stage/Jester]
 
 

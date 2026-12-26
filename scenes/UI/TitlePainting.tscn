@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/title/storm_drift.png" id="8"]
 [ext_resource type="Texture2D" path="res://assets/title/wizard.webp" id="9"]
 [ext_resource type="Texture2D" path="res://assets/title/magic.jpg" id="10"]
-[ext_resource type="Texture2D" path="res://assets/title/knight.webp" id="11"]
+[ext_resource type="Texture2D" path="res://assets/title/frisky.webp" id="11"]
 [ext_resource type="Texture2D" path="res://assets/title/ninja.webp" id="12"]
 [ext_resource type="Texture2D" path="res://assets/title/king.webp" id="13"]
 [ext_resource type="Texture2D" path="res://assets/title/white.webp" id="14"]
@@ -123,7 +123,7 @@ color = Color(0.86, 0.88, 0.96, 0.36)
 resource_local_to_scene = true
 shader = ExtResource("2")
 shader_parameter/origin = Vector2(418.0, 419.0)
-shader_parameter/picture_size = Vector2(739.0, 985.0)
+shader_parameter/picture_size = Vector2(740.0, 985.0)
 shader_parameter/feet = Vector2(790.0, 1260.0)
 shader_parameter/tall = 800.0
 shader_parameter/phase = 0.0
@@ -161,20 +161,20 @@ shader_parameter/cloth = Vector4(660.0, 580.0, 120.0, 90.0)
 shader_parameter/cloth_move = Vector4(3.0, 9.0, 0.03, 0.0)
 shader_parameter/cloth_speed = 3.0
 
-[sub_resource type="ShaderMaterial" id="knight"]
+[sub_resource type="ShaderMaterial" id="frisky"]
 resource_local_to_scene = true
 shader = ExtResource("2")
-shader_parameter/origin = Vector2(645.0, 582.0)
-shader_parameter/picture_size = Vector2(840.0, 903.0)
+shader_parameter/origin = Vector2(574.0, 582.0)
+shader_parameter/picture_size = Vector2(825.0, 903.0)
 shader_parameter/feet = Vector2(1010.0, 1330.0)
 shader_parameter/tall = 640.0
 shader_parameter/phase = 1.3
 shader_parameter/sway = Vector2(12.0, 8.0)
 shader_parameter/lunge = 0.0
 shader_parameter/lunge_move = Vector2(42.0, 12.0)
-shader_parameter/part_a = Vector4(1350.0, 1080.0, 330.0, 250.0)
+shader_parameter/part_a = Vector4(1265.0, 1000.0, 250.0, 220.0)
 shader_parameter/part_a_move = Vector4(12.0, -11.0, 2.2, 1.6)
-shader_parameter/part_b = Vector4(960.0, 1080.0, 190.0, 170.0)
+shader_parameter/part_b = Vector4(960.0, 1030.0, 190.0, 180.0)
 shader_parameter/part_b_move = Vector4(-9.0, 11.0, 1.9, -2.2)
 shader_parameter/part_c = Vector4(1125.0, 800.0, 180.0, 170.0)
 shader_parameter/part_c_move = Vector4(6.0, 5.0, 1.5, 2.6)
@@ -206,16 +206,16 @@ shader_parameter/cloth_speed = 7.0
 [sub_resource type="ShaderMaterial" id="king"]
 resource_local_to_scene = true
 shader = ExtResource("2")
-shader_parameter/origin = Vector2(1540.0, 353.0)
-shader_parameter/picture_size = Vector2(1028.0, 1114.0)
+shader_parameter/origin = Vector2(1537.0, 398.0)
+shader_parameter/picture_size = Vector2(1031.0, 1058.0)
 shader_parameter/feet = Vector2(1830.0, 1330.0)
 shader_parameter/tall = 800.0
 shader_parameter/phase = 0.7
 shader_parameter/sway = Vector2(-11.0, 8.0)
 shader_parameter/lunge = 0.0
 shader_parameter/lunge_move = Vector2(-52.0, 8.0)
-shader_parameter/part_a = Vector4(2200.0, 580.0, 270.0, 250.0)
-shader_parameter/part_a_move = Vector4(-11.0, 17.0, 1.5, -2.6)
+shader_parameter/part_a = Vector4(2080.0, 760.0, 200.0, 190.0)
+shader_parameter/part_a_move = Vector4(-9.0, 9.0, 1.5, -2.6)
 shader_parameter/part_b = Vector4(1840.0, 650.0, 260.0, 230.0)
 shader_parameter/part_b_move = Vector4(-6.0, 6.0, 1.2, 3.0)
 shader_parameter/part_c = Vector4(1835.0, 745.0, 110.0, 80.0)
@@ -227,8 +227,8 @@ shader_parameter/cloth_speed = 3.4
 [sub_resource type="ShaderMaterial" id="whitemouse"]
 resource_local_to_scene = true
 shader = ExtResource("2")
-shader_parameter/origin = Vector2(1227.0, 711.0)
-shader_parameter/picture_size = Vector2(636.0, 686.0)
+shader_parameter/origin = Vector2(1284.0, 711.0)
+shader_parameter/picture_size = Vector2(586.0, 686.0)
 shader_parameter/feet = Vector2(1600.0, 1280.0)
 shader_parameter/tall = 460.0
 shader_parameter/phase = 3.9
@@ -239,7 +239,7 @@ shader_parameter/part_a = Vector4(1400.0, 1010.0, 200.0, 190.0)
 shader_parameter/part_a_move = Vector4(-12.0, -9.0, 2.6, 1.8)
 shader_parameter/part_b = Vector4(1540.0, 890.0, 180.0, 160.0)
 shader_parameter/part_b_move = Vector4(-6.0, 5.0, 1.7, 2.6)
-shader_parameter/part_c = Vector4(1690.0, 1140.0, 130.0, 120.0)
+shader_parameter/part_c = Vector4(1640.0, 1070.0, 130.0, 120.0)
 shader_parameter/part_c_move = Vector4(-8.0, 8.0, 2.1, 2.0)
 shader_parameter/cloth = Vector4(1800.0, 1170.0, 90.0, 70.0)
 shader_parameter/cloth_move = Vector4(3.0, 7.0, 0.04, 0.0)
@@ -248,8 +248,8 @@ shader_parameter/cloth_speed = 3.0
 [sub_resource type="ShaderMaterial" id="jester"]
 resource_local_to_scene = true
 shader = ExtResource("2")
-shader_parameter/origin = Vector2(1866.0, 761.0)
-shader_parameter/picture_size = Vector2(618.0, 766.0)
+shader_parameter/origin = Vector2(1867.0, 757.0)
+shader_parameter/picture_size = Vector2(616.0, 770.0)
 shader_parameter/feet = Vector2(2160.0, 1410.0)
 shader_parameter/tall = 560.0
 shader_parameter/phase = 5.1
@@ -331,9 +331,9 @@ position = Vector2(440.0, 420.0)
 texture = ExtResource("10")
 centered = false
 
-[node name="Knight" type="Sprite2D" parent="Stage"]
-material = SubResource("knight")
-position = Vector2(645.0, 582.0)
+[node name="Frisky" type="Sprite2D" parent="Stage"]
+material = SubResource("frisky")
+position = Vector2(574.0, 582.0)
 texture = ExtResource("11")
 centered = false
 
@@ -345,19 +345,19 @@ centered = false
 
 [node name="King" type="Sprite2D" parent="Stage"]
 material = SubResource("king")
-position = Vector2(1540.0, 353.0)
+position = Vector2(1537.0, 398.0)
 texture = ExtResource("13")
 centered = false
 
 [node name="WhiteMouse" type="Sprite2D" parent="Stage"]
 material = SubResource("whitemouse")
-position = Vector2(1227.0, 711.0)
+position = Vector2(1284.0, 711.0)
 texture = ExtResource("14")
 centered = false
 
 [node name="Jester" type="Sprite2D" parent="Stage"]
 material = SubResource("jester")
-position = Vector2(1866.0, 761.0)
+position = Vector2(1867.0, 757.0)
 texture = ExtResource("15")
 centered = false
 

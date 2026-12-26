@@ -1,7 +1,7 @@
-"""python run.py <name> <aspect> <reference image> ...   prompt in <name>.txt, picture and log beside it. <name>_a and <name>_b can share <name>.txt."""
+"""python run.py <name> <aspect> <reference image> ...   prompt in <name>.txt in the current folder, picture and log beside it. <name>_a and <name>_b can share <name>.txt."""
 import shutil,subprocess,sys,time,re,json
 from pathlib import Path
-here=Path(__file__).resolve().parent; name,aspect,refs=sys.argv[1],sys.argv[2],sys.argv[3:]
+here=Path.cwd(); name,aspect,refs=sys.argv[1],sys.argv[2],sys.argv[3:]
 text=here/(name+'.txt')
 if not text.exists(): text=here/(name.rpartition('_')[0]+'.txt')
 lst="\n".join(f"{i}. {here/r}" for i,r in enumerate(refs,1))

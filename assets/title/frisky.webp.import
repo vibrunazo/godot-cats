@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy45uokp2m4qh"
-path="res://.godot/imported/knight.webp-6a3472d364daa6f9d05c13d6d90bf513.ctex"
+path="res://.godot/imported/frisky.webp-ee3b151afc9bd1a45bbf2097ca6ac33a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/title/knight.webp"
-dest_files=["res://.godot/imported/knight.webp-6a3472d364daa6f9d05c13d6d90bf513.ctex"]
+source_file="res://assets/title/frisky.webp"
+dest_files=["res://.godot/imported/frisky.webp-ee3b151afc9bd1a45bbf2097ca6ac33a.ctex"]
 
 [params]
 
