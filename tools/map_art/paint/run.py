@@ -10,7 +10,7 @@ Don't run shell commands, don't edit files, and don't make a second picture. Onl
 {(here/(name+'.txt')).read_text(encoding='utf-8')}
 PROMPT>>>"""
 t=time.time()
-r=subprocess.run([shutil.which('agy'),'--model','claude-sonnet-5-5-low','--output-format','json','-p',ask],cwd=here,capture_output=True,text=True,encoding='utf-8',timeout=280,stdin=subprocess.DEVNULL)
+r=subprocess.run([shutil.which('agy'),'--model','gemini-4-hydrogen-low','--output-format','json','-p',ask],cwd=here,capture_output=True,text=True,encoding='utf-8',timeout=280,stdin=subprocess.DEVNULL)
 (here/(name+'.log')).write_text(r.stdout+'\n--stderr--\n'+r.stderr,encoding='utf-8')
 m=re.search(r'"conversation_id":"([^"]+)"',r.stdout); got=[]
 if m: got=sorted((Path.home()/'.gemini/antigravity-cli/brain'/m[1]).rglob(name+'*.*'),key=lambda p:p.stat().st_mtime)

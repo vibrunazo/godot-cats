@@ -54,8 +54,11 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   `docs/level_map_stand.jpg` and `docs/level_map_corner.jpg`. The user prefers the cat stand view ("99% there") but found it
   too painterly, and made a version with more real textures from the same blueprint in the Gemini app. `docs/level_map_stand.jpg`
   was then painted again in that look. The user picked ours (2026-12-25), and the river, which came out from under
-  a small mountain, now flows out of the lake: `tools/map_art/paint/takes/stand_river.png`. Next: paint more land around it
-  for tablets and wide phones, enlarge it, and build the screen with medallions, stars, cats and the van on top.
+  a small mountain, now flows out of the lake: `tools/map_art/paint/takes/stand_river.png`. Three more
+  versions were painted from the corrected blueprint: the user is comparing `takes/option_a.jpg` (2) and `takes/option_b.jpg` (3)
+  and likes the metal silo of 3. Versions 1 (`takes/stand_wide.png`) and 3 (`takes/option_b_wide.jpg`) have the extra land for
+  tablets and wide phones, 1935x1290 in the game's pixels with the 1664x768 screen in the middle. The picked one can come
+  from the paid API in 4K, sharp enough for tablets. Next: build the screen with medallions, stars, cats and the van on top.
 - Movement on the map, to try out one by one (user, 2026-12-25): smoke from the chimneys, birds, a water shader for the river
   and the lake, flowers swaying in the wind. The painting leaves these out on purpose, so the game can add them.
 - The back button pauses a battle and goes back a step in menus.
