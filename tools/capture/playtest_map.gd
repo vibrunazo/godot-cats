@@ -240,6 +240,52 @@ func _test_van_view() -> void:
 	_check(cats_in_front, "it drives behind the cats beside the road")
 
 
+## Largest difference between two pictures of the screen inside a rectangle of the map, from 0 to 1.
+func _difference(one: Image, other: Image, area: Rect2, map: Node) -> float:
+	var on_screen: Rect2 = map.el_stage.get_global_transform() * area
+	var share: Vector2 = Vector2(one.get_size()) / root.get_visible_rect().size
+	var largest: float = 0.0
+	for y: int in range(ceili(on_screen.position.y * share.y), floori(on_screen.end.y * share.y)):
+		for x: int in range(ceili(on_screen.position.x * share.x), floori(on_screen.end.x * share.x)):
+			var a: Color = one.get_pixel(x, y)
+			var b: Color = other.get_pixel(x, y)
+			largest = maxf(largest, maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))))
+	return largest
+
+
+func _look() -> Image:
+	await process_frame
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image()
+
+
+## Takes pictures of the diner's sign with the van behind it, since the order of the nodes does not tell what is seen.
+func _test_sign() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_win(5)
+	var map: Node = await _open_map()
+	map.call("_park", _levels[5])
+	map.el_van.el_anim.stop()
+	# The board, without its rim.
+	var board: Rect2 = Rect2(map.el_diner_sign.position + Vector2(11.0, 10.0), Vector2(66.0, 30.0))
+	var worst: float = 0.0
+	var without_layer: float = 0.0
+	for distance: int in range(20, int(map.el_road.curve.get_baked_length()) - 20, 12):
+		map.call("_put_van", float(distance))
+		if absf(map.el_van.position.x - board.get_center().x) > 90.0 or map.el_van.position.y < 640.0:
+			continue
+		map.el_van.visible = false
+		var empty: Image = await _look()
+		map.el_van.visible = true
+		worst = maxf(worst, _difference(empty, await _look(), board, map))
+		map.el_front.visible = false
+		without_layer = maxf(without_layer, _difference(empty, await _look(), board, map))
+		map.el_front.visible = true
+	_check(without_layer > 0.2, "the van passes the diner's sign (%.2f)" % without_layer)
+	_check(worst < 0.03, "nothing of the van shows on the sign (%.2f)" % worst)
+
+
 func _test_taps() -> void:
 	_win(2)
 	var map: Node = await _open_map()
@@ -268,6 +314,7 @@ func _run() -> void:
 	await _test_stops()
 	await _test_van()
 	await _test_van_view()
+	await _test_sign()
 	await _test_taps()
 	print("PLAYTEST MAP RESULT: ", "PASS" if _failures == 0 else "FAIL (%d)" % _failures)
 	quit(0 if _failures == 0 else 1)

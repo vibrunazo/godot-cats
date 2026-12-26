@@ -23,7 +23,7 @@ const SHOWN_ENOUGH: float = 0.6
 ## The van starts to brake this many seconds before it stands still.
 const BRAKING: float = 0.4
 ## Where the post of the diner's sign stands. The van passes behind the sign once it is farther up than this.
-const SIGN_POST_Y: float = 820.0
+const SIGN_POST_Y: float = 822.0
 
 ## Which way the road runs on the ground at each of its points, in degrees: 0 right, 90 away, 180 left. The picture alone
 ## cannot tell, since a road that climbs a bridge looks like one that turns away.
@@ -42,9 +42,10 @@ var road_places: PackedFloat32Array = []
 @onready var el_road: Path2D = $Stage/Road
 @onready var el_stops: Control = $Stage/Stops
 @onready var el_van: MapVan = $Stage/Van
-## Things the van drives behind: the cats beside the road and the sign of the diner, a piece of the ground picture.
+## Layer above the van for what it drives behind: the cats beside the road and the sign of the diner, which
+## `tools/map_art/cut_front.py` cut out of the ground picture.
 @onready var el_front: Control = $Stage/Front
-@onready var el_diner_sign: Polygon2D = $Stage/Front/DinerSign
+@onready var el_diner_sign: Sprite2D = $Stage/Front/DinerSign
 @onready var el_total: Label = $Total/Label
 @onready var el_unlock: Button = $UnlockButton
 @onready var el_drive_audio: AudioStreamPlayer = $AudioDrive

@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/van_honk.wav" id="8"]
 [ext_resource type="AudioStream" path="res://assets/audio/upgrade_buy.wav" id="9"]
 [ext_resource type="AudioStream" path="res://assets/audio/lock_rattle.wav" id="10"]
+[ext_resource type="Texture2D" path="res://assets/map/diner_sign.png" id="11"]
 
 [sub_resource type="Curve2D" id="road"]
 _data = {
@@ -177,11 +178,12 @@ offset_right = 1935.0
 offset_bottom = 1290.0
 mouse_filter = 2
 
-[node name="DinerSign" type="Polygon2D" parent="Stage/Front"]
+[node name="DinerSign" type="Sprite2D" parent="Stage/Front"]
 texture_filter = 4
-texture = ExtResource("3")
-texture_scale = Vector2(1.6, 1.6)
-polygon = PackedVector2Array(1610, 679.75, 1681.75, 679.75, 1685, 683, 1684.75, 689.5, 1681.5, 714, 1679, 716.75, 1650.25, 716.75, 1646.5, 742.5, 1641.75, 772.5, 1633.25, 821.25, 1625.5, 821.25, 1625.75, 816.25, 1630.75, 796.25, 1635.75, 765, 1640, 742.5, 1643.5, 716.75, 1608, 716.25, 1604.5, 712.5, 1605.25, 705, 1607, 683)
+position = Vector2(1600, 672.5)
+scale = Vector2(0.625, 0.625)
+texture = ExtResource("11")
+centered = false
 
 [node name="BackButton" type="Button" parent="."]
 layout_mode = 0
