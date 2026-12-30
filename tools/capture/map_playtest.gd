@@ -78,12 +78,15 @@ func _win(count: int) -> void:
 
 
 ## Largest difference between two pictures of the screen inside a rectangle of the map, from 0 to 1.
+## What of the rectangle lies beyond the edge of the screen is left out.
 func _difference(one: Image, other: Image, area: Rect2, map: Node) -> float:
 	var on_screen: Rect2 = map.el_stage.get_global_transform() * area
 	var share: Vector2 = Vector2(one.get_size()) / root.get_visible_rect().size
+	var from: Vector2i = Vector2i((on_screen.position * share).ceil()).max(Vector2i.ZERO)
+	var to: Vector2i = Vector2i((on_screen.end * share).floor()).min(one.get_size()).min(other.get_size())
 	var largest: float = 0.0
-	for y: int in range(ceili(on_screen.position.y * share.y), floori(on_screen.end.y * share.y)):
-		for x: int in range(ceili(on_screen.position.x * share.x), floori(on_screen.end.x * share.x)):
+	for y: int in range(from.y, to.y):
+		for x: int in range(from.x, to.x):
 			var a: Color = one.get_pixel(x, y)
 			var b: Color = other.get_pixel(x, y)
 			largest = maxf(largest, maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b))))
