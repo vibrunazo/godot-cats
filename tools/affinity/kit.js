@@ -28,6 +28,9 @@ const rgb = (hex, alpha = 255) => {
 const only = (node) => Selection.create(doc, [node]);
 const run = (cmd) => { doc.executeCommand(cmd); return cmd; };
 
+// A design that an earlier script left open would come back as it was then, even though its file has changed since.
+for (const left of [...Document.all]) if ((left.path || '').replace(/\\/g, '/').startsWith(WORK)) left.close();
+
 function open(name) {
   doc = Document.load(`${WORK}/${name}.afdesign`);
   return doc.currentSpread;

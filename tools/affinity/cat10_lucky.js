@@ -1,8 +1,8 @@
 // template: cat01
 // template: cat01_hand
 // crop: cat10_paw = sheet_cat10_paw 40 32 48 64
-// Lucky Cat (Cat10): Cat01 as a maneki-neko, ivory with red ears, a red collar with a gold bell and closed smiling eyes.
-const IVORY = '#fbf5e6', RED = '#d42a2a', RED_EDGE = '#5f0d10', GOLD = '#f6b92c', GOLD_EDGE = '#6e4a0c', PINK = '#ef8f8f';
+// Lucky Cat (Cat10): Cat01 as a maneki-neko, ivory with pink ears, a red collar with a gold bell and closed smiling eyes.
+const IVORY = '#fbf5e6', RED = '#d42a2a', RED_EDGE = '#5f0d10', GOLD = '#f6b92c', GOLD_EDGE = '#6e4a0c', PINK = '#ef8f8f', EAR = '#f5a9a6';
 open('cat01');
 styleFrom(get('body'));
 const head = get('head'), body = get('body'), face = get('Ellipse', 0, head);
@@ -10,9 +10,14 @@ const [ear_l, ear_r] = all('Poly Line', head);
 for (const node of [get('hand_r'), get('hand_l'), body, face, ear_l, ear_r, get('tail')]) recolor(node, IVORY);
 for (const eye of [get('Ellipse', 1, head), get('Ellipse', 2, head)]) show(eye, false);
 
-// Red inner ears, small enough to leave an ivory rim.
-draw('ear_in_l', 'M43.6 47 L47.4 34.4 L56 43.6 C51 44.4 47 45.4 43.6 47 Z', { fill: RED, parent: head, effects: { bevel: [2, 1.4, 0.5], inner: [3, 0.45] } });
-draw('ear_in_r', 'M84.4 47 L80.6 34.4 L72 43.6 C77 44.4 81 45.4 84.4 47 Z', { fill: RED, parent: head, effects: { bevel: [2, 1.4, 0.5], inner: [3, 0.45] } });
+// Pink inner ears as large as those of the Sniper cat. They lie between the ears and the face, which covers their lower edge.
+const inner = { inner: [5, 0.45] };
+const ears = [
+  draw('ear_in_l', 'M42.2 56 C40.6 50 42.2 43.6 44 40.4 C44.8 39 46.2 39 47.4 40.2 C50.4 43.2 53.6 46.8 55.4 51 L54 58 Z', { fill: EAR, parent: head, effects: inner }),
+  draw('ear_in_r', 'M85.8 56 C87.4 50 85.8 43.6 84 40.4 C83.2 39 81.8 39 80.6 40.2 C77.6 43.2 74.4 46.8 72.6 51 L74 58 Z', { fill: EAR, parent: head, effects: inner }),
+  ear_l, ear_r,
+];
+for (const piece of ears) toBack(piece, head);
 
 for (const x of [49.4, 78.6]) {
   draw('eye', `M${x - 6.4} 72.6 C${x - 4} 66.2 ${x + 4} 66.2 ${x + 6.4} 72.6`, { pen: ['#1d1512', 2.6], parent: head });
