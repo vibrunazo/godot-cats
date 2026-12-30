@@ -1,0 +1,20 @@
+{
+  "description": "Candidates for the song of the title screen, one job per style. The title is an epic war painting played straight, for the contrast with the silly game.",
+  "args": {
+    "duration": 90,
+    "timesig": "4",
+    "lyrics": "[Main Theme]\n[Theme Variation]\n[Build]\n[Climax]\n[Main Theme]"
+  },
+  "jobs": [
+    {"name": "war", "samples": 4, "seed": 91001, "bpm": 100, "key": "D minor",
+     "caption": "Epic orchestral fantasy war theme, instrumental. Pounding war drums and taiko, bold French horns and trombones play a heroic memorable melody from the first second, driving staccato strings, wordless choir, stormy and grand, deadly serious, cinematic game title music, clear mix, steady tempo, strong ending chord"},
+    {"name": "mischief", "samples": 4, "seed": 91101, "bpm": 112, "key": "D minor",
+     "caption": "Mock-heroic orchestral adventure theme, instrumental. Sneaky pizzicato strings, bassoon and clarinet tiptoe a catchy mischievous melody, then full brass, snare drums and timpani take the same melody as a grand heroic march, playful and epic, funny cartoon battle, game title music, clear mix, steady tempo"},
+    {"name": "metal", "samples": 4, "seed": 91201, "bpm": 140, "key": "E minor",
+     "caption": "Symphonic metal showdown theme, instrumental. Heavy palm-muted electric guitar riff, soaring lead guitar melody, pounding rock drums, brass stabs and fast string ostinato, fighting game versus screen energy, catchy, powerful, heroic, tight punchy production, steady tempo"},
+    {"name": "standoff", "samples": 4, "seed": 91301, "bpm": 104, "key": "A minor",
+     "caption": "Spaghetti western standoff theme, instrumental. Lonely whistled melody, twangy baritone guitar with tremolo, galloping acoustic guitar, castanets, tubular bell, bold mariachi trumpet and wordless choir rising to a dramatic duel, tense and tongue-in-cheek, catchy, game title music, clear mix, steady tempo"},
+    {"name": "agency", "samples": 4, "seed": 91401, "bpm": 120, "key": "C minor",
+     "caption": "Sneaky big band spy jazz theme, instrumental. Walking upright bass, finger snaps, brushed drums, muted trumpet and baritone saxophone play a sly catchy riff, vibraphone, big brass hits, cool professionals on the job, playful and stylish, game title music, warm clear mix, steady swing tempo"}
+  ]
+}

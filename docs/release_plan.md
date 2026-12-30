@@ -82,6 +82,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 ### 4. Music
 - One matching set: title, map, calm battle, tense battle, Rat King, win and lose.
 - Candidates come from the Smooth Generator (ACE-Step is fine for shipped games). The user picks music by ear.
+- Started on 2026-12-30 with the title song, as the user asked. `tools/music/title.json` holds five styles: epic war, mock-heroic,
+  metal showdown, western standoff and agency jazz. The style the user picks sets the other songs.
 
 ### 5. First minutes
 - Level 1 teaches placing and upgrading a cat. Each new mouse gets a short introduction.
