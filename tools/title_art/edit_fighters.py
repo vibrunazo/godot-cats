@@ -2,10 +2,11 @@
 
 Run in tools/title_art:
     python edit_fighters.py crop               close-ups of both teams, edit/cats_before.jpg and edit/mice_before.jpg
-    cd edit && python ../../map_art/paint/run.py cats_strict 1:1 cats_before.jpg ../ref_cats.png     (prompt: cats_strict.txt)
-    python edit_fighters.py merge strict       puts edit/cats_strict.jpg and edit/mice_strict.jpg into storm_final.jpg
+    cd edit && python ../../map_art/paint/run.py cats_light 1:1 cats_before.jpg ../ref_cats.png      (prompt: cats_light.txt)
+    python ../../map_art/paint/run.py cats_lean 1:1 cats_light.jpg     (a second change starts from the picture of the first)
+    python edit_fighters.py merge lean         puts edit/cats_lean.jpg and edit/mice_lean.jpg into storm_final.jpg
 
-Both start from takes/storm_armored.jpg. A close-up comes back at 1024x1024, which is about as sharp as the painting, while
+Cutting out and putting back both start from takes/storm_armored.jpg. A close-up comes back at 1024x1024, which is about as sharp as the painting, while
 an edit of the whole painting would leave every fighter with a third of that. Afterwards find_fighters.py and
 build_layers.py need to run again; points of find_fighters.py that lay on something removed need another place.
 """

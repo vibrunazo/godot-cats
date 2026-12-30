@@ -55,8 +55,9 @@ New jobs in new places are an easy way to add levels after the release.
   friendly little game (user, 2026-12-24). The user picked
   "Storm" out of five candidates (`docs/title_takes.jpg`), and it is in the game: `docs/title_screen.jpg`. A first version
   drawn in Affinity was turned down. The fighters first wore armor and
-  carried weapons the game does not have; since 2026-12-26 they have only what their sprites have, as the user asked. How the
-  picture was made is in `AGENTS.md`, under the art workflow.
+  carried weapons the game does not have. Since 2026-12-29 they wear what their sprites have and what goes with it, such as a
+  robe for the witch, and have the bodies of real cats and mice instead of muscles, as the user asked. How the picture was
+  made is in `AGENTS.md`, under the art workflow.
 - **Level map:** the region with its ten places, and the agency's van driving from job to job.
 - **Winning:** the client's review and the new colleague. **Losing:** an angry review with no stars, and a tip beside it. The
   clients and their lines are in the translations, as `client_<level>` and `review_<level>_<stars>`.
