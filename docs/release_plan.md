@@ -1,7 +1,7 @@
 # Release plan: everything around the battles
 
 Status: proposed 2026-12-23 and written down at the user's request. Done so far: the story, the title screen, saved
-progress, the level map, the win and lose screens, and the options. The battles are considered polished; music is still to do.
+progress, the level map, the win and lose screens, and the options. The battles are considered polished; of the music only the title song is done.
 
 Suggested focus: hold new cats, mice and active abilities until these rounds are done. The ten levels take about
 40 minutes at normal speed without retries, which is enough for a first release if stars give a reason to replay.
@@ -84,6 +84,9 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Candidates come from the Smooth Generator (ACE-Step is fine for shipped games). The user picks music by ear.
 - Started on 2026-12-30 with the title song, as the user asked. `tools/music/title.json` holds five styles: epic war, mock-heroic,
   metal showdown, western standoff and agency jazz. The style the user picks sets the other songs.
+- Title: done on 2026-12-30. The user picked the metal showdown (take 3A of the listening page) by ear. It starts with the first
+  lightning, loops without its opening and fades over to the song of the map, which is still "Happy Memories". The other songs
+  should fit it.
 
 ### 5. First minutes
 - Level 1 teaches placing and upgrading a cat. Each new mouse gets a short introduction.
@@ -99,7 +102,8 @@ Read from search results on 2026-12-23, except where noted; the license pages we
 | Track | Used in | What was found |
 |---|---|---|
 | "Distance", Anno Domini Beats | Levels 2 and 4 | CC0 according to the user (2026-12-26). A placeholder that will be replaced |
-| "Happy Memories" and the stingers, One Man Symphony | Menu, pause, win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
+| `title.ogg`, made for this game with ACE-Step 1.5 (MIT) | Title | Settings of the take are in `tools/music/takes/manifest.json` |
+| "Happy Memories" and the stingers, One Man Symphony | Level map, win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
 | "Mall", Komiku | Default for levels | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. A placeholder that will be replaced |
 
 Sound effects by others, from the tags in the files and search results of 2026-12-26: qubodup's punches and magic, rubberduck's

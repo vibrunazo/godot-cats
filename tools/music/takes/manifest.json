@@ -1,0 +1,45 @@
+{
+ "files": {
+  "title_metal.flac": {
+   "tool": "music.generate.ace-step",
+   "model": "ACE-Step/Ace-Step1.5 (turbo DiT + 5Hz LM 1.7B)",
+   "license": "mit",
+   "created": "2026-12-30T15:49:50",
+   "params": {
+    "lyrics": "[Main Theme]\n[Theme Variation]\n[Build]\n[Climax]\n[Main Theme]",
+    "timesig": "4",
+    "duration": 90,
+    "steps": 8,
+    "shift": 3.0,
+    "cfg": 7.0,
+    "thinking": true,
+    "cot_caption": false,
+    "lm_temp": 0.85,
+    "samples": 4,
+    "dit": "acestep-v15-turbo",
+    "lm": "acestep-5Hz-lm-1.7B",
+    "backend": "vllm",
+    "offload": false,
+    "force": false,
+    "seed": 91201,
+    "bpm": 140,
+    "key": "E minor",
+    "caption": "Symphonic metal showdown theme, instrumental. Heavy palm-muted electric guitar riff, soaring lead guitar melody, pounding rock drums, brass stabs and fast string ostinato, fighting game versus screen energy, catchy, powerful, heroic, tight punchy production, steady tempo",
+    "jobs": "D:\\docs\\godot\\cats\\tools\\music\\title.json"
+   },
+   "seed": 91202,
+   "seconds_to_generate": 9.4,
+   "lm_metadata": {
+    "bpm": 140,
+    "keyscale": "E minor",
+    "timesignature": "4",
+    "duration": 90
+   },
+   "duration_seconds": 90.0,
+   "sample_rate": 48000,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -14.79
+  }
+ }
+}

@@ -6,6 +6,7 @@
 [ext_resource path="res://scenes/UI/LevelMap.tscn" type="PackedScene" id="5"]
 [ext_resource path="res://assets/audio/music/One Man Symphony - Royalty Free Soundtrack Collection - 74 Happy Memories.mp3" type="AudioStream" id="6"]
 [ext_resource path="res://scenes/UI/OptionsMenu.tscn" type="PackedScene" id="7"]
+[ext_resource path="res://assets/audio/music/title.ogg" type="AudioStream" id="8"]
 
 [sub_resource type="Animation" id="reset"]
 length = 0.001
@@ -127,9 +128,12 @@ autoplay = &"drift"
 [node name="Anim" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("screens")
 
-[node name="AudioMusic" type="AudioStreamPlayer" parent="."]
+[node name="AudioTitle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8")
+bus = "music"
+
+[node name="AudioMap" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6")
-autoplay = true
 bus = "music"
 
 [connection signal="struck" from="CanvasLayer/Painting" to="." method="_on_Painting_struck"]

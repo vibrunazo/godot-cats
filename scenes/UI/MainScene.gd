@@ -9,12 +9,18 @@ const SCENE: String = "res://scenes/maps/MainScene.tscn"
 ## The next time this scene opens, it shows the map instead of the title.
 static var starts_on_map: bool = false
 
+## How long a song takes to fade out when the other screen's song starts, in seconds.
+@export var music_fade: float = 1.2
+
 @onready var el_mainmenu: MainMenu = $"%MainMenu"
 @onready var el_options: OptionsMenu = $CanvasLayer/OptionsMenu
 @onready var el_map: LevelMap = $CanvasLayer/LevelMap
 @onready var el_painting: TitlePainting = $CanvasLayer/Painting
+@onready var el_title_music: AudioStreamPlayer = $AudioTitle
+@onready var el_map_music: AudioStreamPlayer = $AudioMap
 enum State {START, MAP}
 var state: int = State.START
+var music_tween: Tween
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -57,6 +63,7 @@ func _show_map() -> void:
 	$Anim.play("out")
 	state = State.MAP
 	el_painting.calm = true
+	_change_music(el_title_music, el_map_music)
 	el_map.show()
 	el_map.open()
 
@@ -64,12 +71,29 @@ func _on_LevelMap_back_pressed() -> void:
 	$Anim.play_backwards("out")
 	state = State.START
 	el_painting.calm = false
+	_change_music(el_map_music, el_title_music)
 	_show_title(true)
 	el_mainmenu.set_focus()
 
-## The lightning brings in the title.
+## The lightning brings in the title, and the first one also the song, which opens with a hit.
 func _on_Painting_struck(power: float) -> void:
 	el_mainmenu.strike_title(power)
+	if state == State.START and not el_title_music.playing:
+		el_title_music.play()
+
+## Starts the song of the screen that opens, while the one of the screen that closes fades out. A song that is still
+## fading out when its screen opens again comes back instead of starting over.
+func _change_music(from: AudioStreamPlayer, to: AudioStreamPlayer) -> void:
+	if music_tween:
+		music_tween.kill()
+	if not to.playing:
+		to.volume_linear = 1.0
+		to.play()
+	if from.playing:
+		music_tween = create_tween().set_parallel()
+		music_tween.tween_property(to, "volume_linear", 1.0, music_fade)
+		music_tween.tween_property(from, "volume_linear", 0.0, music_fade)
+		music_tween.tween_callback(from.stop).set_delay(music_fade)
 
 func _on_Anim_animation_finished(_anim_name: StringName) -> void:
 	_show_title(state == State.START)
