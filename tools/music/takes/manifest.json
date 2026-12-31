@@ -418,6 +418,48 @@
    "peak_dbfs": -1.0,
    "rms_dbfs": -14.55,
    "take": "10_street_b_s93053"
+  },
+  "theater.ogg": {
+   "tool": "music.generate.ace-step",
+   "model": "ACE-Step/Ace-Step1.5 (turbo DiT + 5Hz LM 1.7B)",
+   "license": "mit",
+   "created": "2026-12-31T18:56:23",
+   "params": {
+    "lyrics": "[Main Theme]\n[Theme Variation]\n[Bridge]\n[Theme Variation]\n[Main Theme]",
+    "timesig": "4",
+    "duration": 120,
+    "steps": 8,
+    "shift": 3.0,
+    "cfg": 7.0,
+    "thinking": true,
+    "cot_caption": false,
+    "lm_temp": 0.85,
+    "samples": 4,
+    "dit": "acestep-v15-turbo",
+    "lm": "acestep-5Hz-lm-1.7B",
+    "backend": "vllm",
+    "offload": false,
+    "force": false,
+    "seed": 93121,
+    "bpm": 124,
+    "key": "G minor",
+    "caption": "Dramatic tango metal theme, instrumental. Passionate violin and bandoneon play a catchy sly tango melody over heavy palm-muted electric guitars, staccato piano, driving rock drums and bass, elegant stage duel in the spotlight, mischievous, video game level music, tight punchy mix, steady tempo, consistent energy",
+    "jobs": "tools/music/levels.json"
+   },
+   "seed": 93122,
+   "seconds_to_generate": 11.8,
+   "lm_metadata": {
+    "bpm": 124,
+    "keyscale": "G minor",
+    "timesignature": "4",
+    "duration": 120
+   },
+   "duration_seconds": 120.0,
+   "sample_rate": 48000,
+   "channels": 2,
+   "peak_dbfs": -1.0,
+   "rms_dbfs": -14.76,
+   "take": "07_theater_e_s93122"
   }
  }
 }

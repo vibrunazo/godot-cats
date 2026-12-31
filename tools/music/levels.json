@@ -8,7 +8,7 @@
     "7C": "07_theater_c_s93101", "7D": "07_theater_e_s93122", "7E": "07_theater_f_s93132", "8A": "08_ski_a_s92801", "8B": "08_ski_b_s92852",
     "9A": "09_harbor_a_s92902", "9B": "09_harbor_b_s92953", "10A": "10_street_a_s93003", "10B": "10_street_b_s93053"
   },
-  "picked": ["MA", "2B", "3B", "4B", "5A", "6B", "8B", "9B", "10B"],
+  "picked": ["MA", "2B", "3B", "4B", "5A", "6B", "7D", "8B", "9B", "10B"],
   "args": {
     "duration": 120,
     "timesig": "4",

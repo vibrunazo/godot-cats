@@ -88,12 +88,11 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Title: done on 2026-12-30. The user picked the metal showdown (take 3A of the listening page) by ear. It starts with the first
   lightning, loops without its opening and fades over to the song of the map. The other songs
   should fit it.
-- Level themes and the map: done on 2026-12-31, except for level 7. `tools/music/levels.json` holds the styles the user chose from by
+- Level themes and the map: done on 2026-12-31. `tools/music/levels.json` holds the styles the user chose from by
   ear: for each place a relaxed one with instruments of the place, and the same place with the guitars of the title song. The
-  picks were MA, 2B, 3B, 4B, 5A, 6B, 8B, 9B and 10B, so mostly the ones with guitars; its "offered" list tells which take that is.
+  picks were MA, 2B, 3B, 4B, 5A, 6B, 7D, 8B, 9B and 10B, so mostly the ones with guitars; its "offered" list tells which take that is.
   Level 1 keeps "Mall", which the user likes. "Distance" and "Happy Memories" are gone.
-- Level 7: the user found both swing songs horrible and asked for three more, which are 7C, 7D and 7E. The user also thought of
-  "Mall" for it, which it plays until a pick is made.
+- Level 7: the user found both swing songs horrible and asked for three more. The tango with metal guitars (7D) is "amazing".
 - Still to do: the win and lose songs.
 
 ### 5. First minutes
@@ -115,9 +114,9 @@ Read from search results on 2026-12-23, except where noted; the license pages we
 
 | Track | Used in | What was found |
 |---|---|---|
-| The `.ogg` songs, made for this game with ACE-Step 1.5 (MIT) | Title, level map, levels 2 to 10 except 7 | Settings of the takes are in `tools/music/takes/manifest.json` |
+| The `.ogg` songs, made for this game with ACE-Step 1.5 (MIT) | Title, level map, levels 2 to 10 | Settings of the takes are in `tools/music/takes/manifest.json` |
 | The stingers, One Man Symphony | Win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
-| "Mall", Komiku | Level 1, and any level without a song of its own (now 7) | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. Level 1 keeps it: the user likes it |
+| "Mall", Komiku | Level 1, and any new level without a song of its own | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. Level 1 keeps it: the user likes it |
 
 Sound effects by others, from the tags in the files and search results of 2026-12-26: qubodup's punches and magic, rubberduck's
 breaking glass and the crunches of StarNinjas (recorded by their brother Tito) are CC0. The van's engine comes from

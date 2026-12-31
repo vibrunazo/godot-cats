@@ -33,6 +33,7 @@ RECIPES: dict[str, dict] = {
     "site": {"take": "site.ogg", "enter": 20.844, "leave": 104.232, "blend": 0.15, "lufs": -17.0},
     "desert": {"take": "desert.ogg", "enter": 34.814, "leave": 111.613, "blend": 0.15, "lufs": -17.0},
     "manor": {"take": "manor.ogg", "enter": 21.213, "leave": 109.634, "blend": 0.15, "lufs": -17.0},
+    "theater": {"take": "theater.ogg", "enter": 35.307, "leave": 110.791, "blend": 0.15, "lufs": -17.0},
     "ski": {"take": "ski.ogg", "enter": 6.538, "leave": 103.929, "blend": 0.15, "lufs": -17.0},
     "harbor": {"take": "harbor.ogg", "enter": 44.474, "leave": 109.779, "blend": 0.15, "lufs": -17.0},
     "street": {"take": "street.ogg", "enter": 9.224, "leave": 98.824, "blend": 0.15, "lufs": -17.0},
