@@ -1,7 +1,7 @@
 # Release plan: everything around the battles
 
 Status: proposed 2026-12-23 and written down at the user's request. Done so far: the story, the title screen, saved
-progress, the level map, the win and lose screens, and the options. The battles are considered polished; of the music only the title song is done.
+progress, the level map, the win and lose screens, and the options. The battles are considered polished; of the music, the songs for winning and losing are missing.
 
 Suggested focus: hold new cats, mice and active abilities until these rounds are done. The ten levels take about
 40 minutes at normal speed without retries, which is enough for a first release if stars give a reason to replay.
@@ -86,13 +86,15 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Started on 2026-12-30 with the title song, as the user asked. `tools/music/title.json` holds five styles: epic war, mock-heroic,
   metal showdown, western standoff and agency jazz. The style the user picks sets the other songs.
 - Title: done on 2026-12-30. The user picked the metal showdown (take 3A of the listening page) by ear. It starts with the first
-  lightning, loops without its opening and fades over to the song of the map, which is still "Happy Memories". The other songs
+  lightning, loops without its opening and fades over to the song of the map. The other songs
   should fit it.
-- Level themes: started on 2026-12-31. The user likes the song of level 1 ("Mall"), so it stays. The one of levels 2 and 4
-  ("Distance") was removed as the user asked, and both play "Mall" until their themes are picked. `tools/music/levels.json` holds two
-  styles for the level map and for each of the levels 2 to 10: a relaxed one with instruments of the place, and the same place with
-  the guitars of the title song. Its "offered" list says which take is behind each letter of the listening page the user picks from,
-  where MC is "Happy Memories" as it is now.
+- Level themes and the map: done on 2026-12-31, except for level 7. `tools/music/levels.json` holds the styles the user chose from by
+  ear: for each place a relaxed one with instruments of the place, and the same place with the guitars of the title song. The
+  picks were MA, 2B, 3B, 4B, 5A, 6B, 8B, 9B and 10B, so mostly the ones with guitars; its "offered" list tells which take that is.
+  Level 1 keeps "Mall", which the user likes. "Distance" and "Happy Memories" are gone.
+- Level 7: the user found both swing songs horrible and asked for three more, which are 7C, 7D and 7E. The user also thought of
+  "Mall" for it, which it plays until a pick is made.
+- Still to do: the win and lose songs.
 
 ### 5. First minutes
 - Level 1 teaches placing and upgrading a cat. Each new mouse gets a short introduction.
@@ -101,15 +103,21 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - App icon (adaptive), splash, the name from round 0, no "dev #N" stamp in
   release builds, privacy policy, screenshots, store text, content rating.
 
+### Later, after the release rounds
+- Extra jobs at each house once the story is won (user, 2026-12-31): a few more levels per place, on the same ground and with the
+  same song. `docs/story.md` has the reason in the story. `LevelMap` and `Progress` expect one level per stop so far, so a stop
+  needs a way to choose between its jobs.
+- The home base for upgrading cats (see the level map above), which would give the stars and coins of extra jobs a use.
+
 ## Music and sound rights
 
 Read from search results on 2026-12-23, except where noted; the license pages were not opened.
 
 | Track | Used in | What was found |
 |---|---|---|
-| `title.ogg`, made for this game with ACE-Step 1.5 (MIT) | Title | Settings of the take are in `tools/music/takes/manifest.json` |
-| "Happy Memories" and the stingers, One Man Symphony | Level map, win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
-| "Mall", Komiku | Default for levels | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. Level 1 keeps it: the user likes it |
+| The `.ogg` songs, made for this game with ACE-Step 1.5 (MIT) | Title, level map, levels 2 to 10 except 7 | Settings of the takes are in `tools/music/takes/manifest.json` |
+| The stingers, One Man Symphony | Win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
+| "Mall", Komiku | Level 1, and any level without a song of its own (now 7) | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. Level 1 keeps it: the user likes it |
 
 Sound effects by others, from the tags in the files and search results of 2026-12-26: qubodup's punches and magic, rubberduck's
 breaking glass and the crunches of StarNinjas (recorded by their brother Tito) are CC0. The van's engine comes from

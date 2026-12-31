@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource path="res://scenes/maps/Map.tscn" type="PackedScene" id="1"]
 [ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="2"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/temple.ogg" id="song"]
 
 [sub_resource type="Curve2D" id="1"]
 resource_local_to_scene = true
@@ -198,5 +199,8 @@ theme_override_fonts/font = SubResource("3")
 theme_override_font_sizes/font_size = 60
 theme_override_constants/outline_size = 2
 theme_override_colors/font_outline_color = Color( 0, 0, 0, 1 )
+
+[node name="AudioMusic" parent="."]
+stream = ExtResource("song")
 
 [editable path="UI/Menus/PauseMenu"]

@@ -40,6 +40,12 @@ The cats and mice are those each level already has (see `roster_plan.md`), so ro
 
 New jobs in new places are an easy way to add levels after the release.
 
+**After the story** (idea of the user, 2026-12-31, not planned in detail yet): the ten levels are the story. Once the Rat King
+is beaten, a few more levels open at each house. The clients calling the team back is a natural reason for it. Each place
+keeps its spot on the map, its ground and its song, so an extra job mostly needs a road, waves and a line from the client.
+All ten cats are there by then, so every extra job can mix any mice, unlike the story levels, which only bring what the cats
+so far can answer.
+
 ## Telling it
 
 - A short opening, a job card before each level (client, place, problem), a line or two when a cat joins, the

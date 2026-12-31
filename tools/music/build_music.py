@@ -26,6 +26,16 @@ RECIPES: dict[str, dict] = {
     # 140 beats per minute, so two bars take 3.429 s. The last hit is at 82.329 and rings over the guitar of the opening,
     # which leads to the second hit of the opening at 3.472. Both places are 20 ms before the hit.
     "title": {"take": "title_metal.flac", "enter": 3.452, "leave": 82.329 + 2 * 4 * 60 / 140 - 0.02, "blend": 0.25, "lufs": -17.0},
+    # The places of the others come from find_loops.py. The song of the map is calmer than the battles, and softer as well.
+    "map": {"take": "map.ogg", "enter": 10.778, "leave": 100.778, "blend": 0.15, "lufs": -19.0},
+    "farm": {"take": "farm.ogg", "enter": 10.992, "leave": 93.492, "blend": 0.15, "lufs": -17.0},
+    "temple": {"take": "temple.ogg", "enter": 12.630, "leave": 89.152, "blend": 0.15, "lufs": -17.0},
+    "site": {"take": "site.ogg", "enter": 20.844, "leave": 104.232, "blend": 0.15, "lufs": -17.0},
+    "desert": {"take": "desert.ogg", "enter": 34.814, "leave": 111.613, "blend": 0.15, "lufs": -17.0},
+    "manor": {"take": "manor.ogg", "enter": 21.213, "leave": 109.634, "blend": 0.15, "lufs": -17.0},
+    "ski": {"take": "ski.ogg", "enter": 6.538, "leave": 103.929, "blend": 0.15, "lufs": -17.0},
+    "harbor": {"take": "harbor.ogg", "enter": 44.474, "leave": 109.779, "blend": 0.15, "lufs": -17.0},
+    "street": {"take": "street.ogg", "enter": 9.224, "leave": 98.824, "blend": 0.15, "lufs": -17.0},
 }
 
 

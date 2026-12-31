@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" uid="uid://bbsagqwxhh84p" path="res://scenes/maps/Map.tscn" id="1_map"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/manor.ogg" id="song"]
 
 [sub_resource type="Curve2D" id="Curve2D_map06"]
 resource_local_to_scene = true
@@ -150,3 +151,6 @@ curve = SubResource("Curve2D_map06")
 
 [node name="Cheese" parent="."]
 position = Vector2(1216, 1344)
+
+[node name="AudioMusic" parent="."]
+stream = ExtResource("song")

@@ -1,12 +1,14 @@
 {
-  "description": "Candidates for the theme of each level from 2 on, and for the level map ('map'). Level 1 keeps its song, which the user likes. Two styles for each: 'a' is relaxed and made of instruments that belong to the place, 'b' is the same place with the guitars and drums of the title song. The places are in docs/story.md.",
+  "description": "Candidates for the theme of each level from 2 on, and for the level map ('map'). Level 1 keeps its song, which the user likes. Two styles for each: 'a' is relaxed and made of instruments that belong to the place, 'b' is the same place with the guitars and drums of the title song. The user found both for the theater horrible, so 'c' to 'f' are further ones for it, without swing. 'picked' is what the user chose. The places are in docs/story.md.",
   "offered": {
     "MA": "map_a_s92101", "MB": "map_b_s92151", "2A": "02_farm_a_s92201", "2B": "02_farm_b_s92251",
     "3A": "03_temple_a_s92301", "3B": "03_temple_b_s92351", "4A": "04_site_a_s92401", "4B": "04_site_b_s92453",
     "5A": "05_desert_a_s92502", "5B": "05_desert_b_s92551", "6A": "06_manor_a_s92602", "6B": "06_manor_b_s92652",
-    "7A": "07_theater_a_s92701", "7B": "07_theater_b_s92752", "8A": "08_ski_a_s92801", "8B": "08_ski_b_s92852",
+    "7A": "07_theater_a_s92701", "7B": "07_theater_b_s92752",
+    "7C": "07_theater_c_s93101", "7D": "07_theater_e_s93122", "7E": "07_theater_f_s93132", "8A": "08_ski_a_s92801", "8B": "08_ski_b_s92852",
     "9A": "09_harbor_a_s92902", "9B": "09_harbor_b_s92953", "10A": "10_street_a_s93003", "10B": "10_street_b_s93053"
   },
+  "picked": ["MA", "2B", "3B", "4B", "5A", "6B", "8B", "9B", "10B"],
   "args": {
     "duration": 120,
     "timesig": "4",
@@ -47,6 +49,14 @@
      "caption": "Theater opening night, Broadway show swing theme, instrumental. Bright piano, clarinet and muted trumpets play a catchy glamorous melody, walking bass, brushed swing drums, tap dance rhythm, big band hits, elegant and funny vaudeville video game level music, clear mix, steady swing tempo, consistent energy"},
     {"name": "07_theater_b", "samples": 3, "seed": 92751, "bpm": 144, "key": "Bb minor",
      "caption": "Theater chaos swing rock theme, instrumental. Roaring big band brass and wild clarinet play a catchy melody over overdriven electric guitar riffs, fast swing rock drums and walking bass, glamorous, mischievous, over the top show battle, video game level music, tight punchy mix, steady tempo, consistent energy"},
+    {"name": "07_theater_c", "samples": 4, "seed": 93101, "bpm": 140, "key": "D minor",
+     "caption": "Opera house overture metal theme, instrumental. Galloping string section and brass fanfares play a catchy dramatic melody over heavy palm-muted electric guitars, pounding rock drums, timpani rolls and cymbal crashes, curtain rises on opening night, grand, theatrical, heroic and funny, video game level music, tight punchy mix, steady tempo, consistent energy"},
+    {"name": "07_theater_d", "samples": 4, "seed": 93111, "bpm": 126, "key": "C major",
+     "caption": "Rock opera theme, instrumental. Pounding grand piano and harmonized lead electric guitars play a catchy flamboyant melody, crunchy arena rock riffs, big stage drums, timpani, dramatic stops, glamorous diva steals the show, over the top and joyful, video game level music, tight punchy mix, steady tempo, consistent energy"},
+    {"name": "07_theater_e", "samples": 4, "seed": 93121, "bpm": 124, "key": "G minor",
+     "caption": "Dramatic tango metal theme, instrumental. Passionate violin and bandoneon play a catchy sly tango melody over heavy palm-muted electric guitars, staccato piano, driving rock drums and bass, elegant stage duel in the spotlight, mischievous, video game level music, tight punchy mix, steady tempo, consistent energy"},
+    {"name": "07_theater_f", "samples": 4, "seed": 93131, "bpm": 160, "key": "A minor",
+     "caption": "Prankster circus punk rock theme, instrumental. Bouncy xylophone, tuba and calliope play a catchy cheeky can-can melody over fast distorted electric guitars, energetic punk drums and bass, jesters ruin the show, chaotic, funny chase, video game level music, tight punchy mix, steady tempo, consistent energy"},
 
     {"name": "08_ski_a", "samples": 3, "seed": 92801, "bpm": 108, "key": "F major",
      "caption": "Cozy ski lodge in the snow, alpine folk theme, instrumental. Accordion and glockenspiel play a catchy warm melody, acoustic guitar, tuba bass, sleigh bells and light drums, celesta sparkles like snowflakes, friendly winter video game level music, clear mix, steady tempo, consistent energy"},

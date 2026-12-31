@@ -1,7 +1,8 @@
 extends SceneTree
 
-## Gameplay test harness (not shipped): the songs of the title and the level map. Checks that the first lightning starts
-## the title song, that each screen has its own song with a fade between them, and that the title song loops without a gap.
+## Gameplay test harness (not shipped): the songs of the title, the level map and the levels. Checks that the first
+## lightning starts the title song, that each screen has its own song with a fade between them, and that every song loops,
+## the ones made by tools/music/build_music.py without a gap.
 
 const MAIN: String = "res://scenes/maps/MainScene.tscn"
 
@@ -40,7 +41,7 @@ func _run() -> void:
 	await _check_lightning()
 	await _check_screens()
 	await _check_after_battle()
-	_check_loop()
+	_check_songs()
 	print("PLAYTEST MUSIC %s" % ("PASS" if _failures == 0 else "FAIL (%d)" % _failures))
 	quit(0 if _failures == 0 else 1)
 
@@ -102,11 +103,29 @@ func _compare(heard: PackedVector2Array, from: int, expected: PackedVector2Array
 	return both / sqrt(one * two + 0.000001)
 
 
-## Plays the end of the title song and compares what follows with the place where it should go on.
-func _check_loop() -> void:
-	var song: AudioStreamOggVorbis = (current_scene.get_node("AudioTitle") as AudioStreamPlayer).stream
+## Every song once, however many screens and levels share it.
+func _check_songs() -> void:
+	var songs: Dictionary[AudioStream, String] = {}
+	for player: String in ["AudioTitle", "AudioMap"]:
+		songs[(current_scene.get_node(player) as AudioStreamPlayer).stream] = player
+	var levels: Array = root.get_node("GameData").get("LEVELS")
+	for level: String in levels:
+		var map: Node = (load("res://scenes/maps/%s.tscn" % level) as PackedScene).instantiate()
+		var song: AudioStream = (map.get_node("AudioMusic") as AudioStreamPlayer).stream
+		songs[song] = songs[song] + ", " + level if songs.has(song) else level
+		map.free()
+	for song: AudioStream in songs:
+		var file: String = "%s (%s)" % [song.resource_path.get_file(), songs[song]]
+		if song is AudioStreamOggVorbis:
+			_check_loop(song as AudioStreamOggVorbis, file)
+		else:
+			_check(song.get("loop") == true, "%s loops" % file)
+
+
+## Plays the end of a song and compares what follows with the place where it should go on.
+func _check_loop(song: AudioStreamOggVorbis, file: String) -> void:
 	var rate: float = AudioServer.get_mix_rate()
-	_check(song.loop and song.loop_offset > 0.0, "the title song loops, without its opening")
+	_check(song.loop and song.loop_offset > 0.0, "%s loops, without its opening" % file)
 	var lead: int = int(rate)
 	var end: AudioStreamPlayback = song.instantiate_playback()
 	end.start(song.get_length() - 1.0)
