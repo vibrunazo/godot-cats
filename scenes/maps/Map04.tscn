@@ -1,7 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" uid="uid://bbsagqwxhh84p" path="res://scenes/maps/Map.tscn" id="1_map"]
-[ext_resource type="AudioStream" uid="uid://d0e7x5jcp74ji" path="res://assets/audio/music/Distance - Anno Domini Beats [vbr].mp3" id="2_music"]
 
 [sub_resource type="Curve2D" id="Curve2D_map04"]
 resource_local_to_scene = true
@@ -189,6 +188,3 @@ curve = SubResource("Curve2D_map04")
 
 [node name="Cheese" parent="."]
 position = Vector2(704, 448)
-
-[node name="AudioMusic" parent="."]
-stream = ExtResource("2_music")

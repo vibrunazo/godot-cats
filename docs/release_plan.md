@@ -80,13 +80,18 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - The pause menu is still plain text. It could get the look of the options and the report.
 
 ### 4. Music
-- One matching set: title, map, calm battle, tense battle, Rat King, win and lose.
+- One matching set: title, level map, a theme for each level that fits its place, win and lose. The user asked for the themes
+  on 2026-12-31, instead of the calm and tense battle songs planned before.
 - Candidates come from the Smooth Generator (ACE-Step is fine for shipped games). The user picks music by ear.
 - Started on 2026-12-30 with the title song, as the user asked. `tools/music/title.json` holds five styles: epic war, mock-heroic,
   metal showdown, western standoff and agency jazz. The style the user picks sets the other songs.
 - Title: done on 2026-12-30. The user picked the metal showdown (take 3A of the listening page) by ear. It starts with the first
   lightning, loops without its opening and fades over to the song of the map, which is still "Happy Memories". The other songs
   should fit it.
+- Level themes: started on 2026-12-31. The user likes the song of level 1 ("Mall"), so it stays. The one of levels 2 and 4
+  ("Distance") was removed as the user asked, and both play "Mall" until their themes are picked. `tools/music/levels.json` holds two
+  styles for the level map and for each of the levels 2 to 10: a relaxed one with instruments of the place, and the same place with
+  the guitars of the title song. The user picks by ear.
 
 ### 5. First minutes
 - Level 1 teaches placing and upgrading a cat. Each new mouse gets a short introduction.
@@ -101,10 +106,9 @@ Read from search results on 2026-12-23, except where noted; the license pages we
 
 | Track | Used in | What was found |
 |---|---|---|
-| "Distance", Anno Domini Beats | Levels 2 and 4 | CC0 according to the user (2026-12-26). A placeholder that will be replaced |
 | `title.ogg`, made for this game with ACE-Step 1.5 (MIT) | Title | Settings of the take are in `tools/music/takes/manifest.json` |
 | "Happy Memories" and the stingers, One Man Symphony | Level map, win, game over | CC BY 4.0, commercial use allowed. The author's pages disagree on whether credit is needed, so the credits name them |
-| "Mall", Komiku | Default for levels | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. A placeholder that will be replaced |
+| "Mall", Komiku | Default for levels | CC0 according to its page on the Free Music Archive (search result, 2026-12-26). A comment there reports copyright claims on YouTube videos that use it, which could hit trailers. Level 1 keeps it: the user likes it |
 
 Sound effects by others, from the tags in the files and search results of 2026-12-26: qubodup's punches and magic, rubberduck's
 breaking glass and the crunches of StarNinjas (recorded by their brother Tito) are CC0. The van's engine comes from

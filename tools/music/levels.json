@@ -1,0 +1,59 @@
+{
+  "description": "Candidates for the theme of each level from 2 on, and for the level map ('map'). Level 1 keeps its song, which the user likes. Two styles for each: 'a' is relaxed and made of instruments that belong to the place, 'b' is the same place with the guitars and drums of the title song. The places are in docs/story.md.",
+  "args": {
+    "duration": 120,
+    "timesig": "4",
+    "lyrics": "[Main Theme]\n[Theme Variation]\n[Bridge]\n[Theme Variation]\n[Main Theme]"
+  },
+  "jobs": [
+    {"name": "map_a", "samples": 3, "seed": 92101, "bpm": 96, "key": "G major",
+     "caption": "Cozy countryside road trip theme, instrumental. Fingerpicked acoustic guitar and a warm clean electric guitar play a catchy friendly melody, soft organ, light brushed drums, upright bass, shaker, sunny morning drive in an old van, relaxed cartoon video game world map music, clear mix, steady tempo, consistent energy"},
+    {"name": "map_b", "samples": 3, "seed": 92151, "bpm": 116, "key": "E minor",
+     "caption": "Easygoing road trip rock theme, instrumental. Crunchy but friendly electric guitar riff, catchy lead guitar melody, acoustic guitar, organ, steady rock drums and bass, cool pest control crew driving to the next job, relaxed adventurous cartoon video game world map music, clear mix, steady tempo, consistent energy"},
+
+    {"name": "02_farm_a", "samples": 3, "seed": 92201, "bpm": 112, "key": "G major",
+     "caption": "Cheerful farm at harvest time, bluegrass folk theme, instrumental. Plucky banjo and fiddle play a catchy sunny melody over acoustic guitar, upright bass, light brushed drums and hand claps, warm, playful, easygoing cartoon video game level music, clear mix, steady tempo, consistent energy"},
+    {"name": "02_farm_b", "samples": 3, "seed": 92251, "bpm": 128, "key": "G major",
+     "caption": "Harvest farm country rock theme, instrumental. Fast banjo picking and fiddle trade a catchy melody with crunchy overdriven electric guitar riffs, driving rock drums and bass, rowdy, cheerful, playful battle, cartoon video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "03_temple_a", "samples": 3, "seed": 92301, "bpm": 92, "key": "D minor",
+     "caption": "Mountain temple theme with Japanese instruments, instrumental. Koto plays a catchy pentatonic melody, breathy shakuhachi flute answers, soft taiko, wood blocks and small bells keep a gentle steady groove, calm but alert, mist over a zen garden, video game level music, clear mix, consistent energy"},
+    {"name": "03_temple_b", "samples": 3, "seed": 92351, "bpm": 136, "key": "D minor",
+     "caption": "Ninja temple battle theme, Japanese folk metal, instrumental. Fast shamisen and koto play a catchy pentatonic melody over heavy palm-muted electric guitars, pounding taiko and rock drums, shakuhachi flute accents, agile, heroic, video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "04_site_a", "samples": 3, "seed": 92401, "bpm": 104, "key": "E minor",
+     "caption": "Building site funk theme, instrumental. Slap bass and clavinet play a catchy bouncy groove, percussion made of hammers, wrenches, metal pipes and wood planks, muted funk guitar, short brass riffs, busy workers on the job, playful cartoon video game level music, clear mix, steady tempo, consistent energy"},
+    {"name": "04_site_b", "samples": 3, "seed": 92451, "bpm": 118, "key": "E minor",
+     "caption": "Construction site stomp rock theme, instrumental. Heavy catchy electric guitar riff, big stomping drums, clanging anvil and metal pipe percussion, gritty bass, brass stabs, hard working and funny, video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "05_desert_a", "samples": 3, "seed": 92501, "bpm": 100, "key": "A minor",
+     "caption": "Dusty desert road diner theme, instrumental. Twangy baritone guitar with tremolo and slide guitar play a lazy catchy melody over acoustic guitar, upright bass, shakers and light drums, hot sun, laid-back southwestern groove, playful video game level music, warm clear mix, steady tempo, consistent energy"},
+    {"name": "05_desert_b", "samples": 3, "seed": 92551, "bpm": 152, "key": "A minor",
+     "caption": "Desert diner surf rock and rockabilly theme, instrumental. Fast reverb-drenched twangy electric guitar plays a catchy bouncing melody, slapping upright bass, galloping drums, mariachi trumpet accents, jumpy, wild, funny chase, video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "06_manor_a", "samples": 3, "seed": 92601, "bpm": 96, "key": "C minor",
+     "caption": "Foggy haunted manor at night, sneaky mystery theme, instrumental. Harpsichord and pizzicato strings tiptoe a catchy mischievous melody, bassoon, celesta, a ghostly theremin and a ticking clock, a detective on the case, spooky but playful video game level music, clear mix, steady tempo, consistent energy"},
+    {"name": "06_manor_b", "samples": 3, "seed": 92651, "bpm": 132, "key": "C minor",
+     "caption": "Haunted manor gothic rock theme, instrumental. Pipe organ and harpsichord play a catchy spooky melody over heavy palm-muted electric guitars, driving rock drums, dramatic strings, playful horror, video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "07_theater_a", "samples": 3, "seed": 92701, "bpm": 126, "key": "Bb major",
+     "caption": "Theater opening night, Broadway show swing theme, instrumental. Bright piano, clarinet and muted trumpets play a catchy glamorous melody, walking bass, brushed swing drums, tap dance rhythm, big band hits, elegant and funny vaudeville video game level music, clear mix, steady swing tempo, consistent energy"},
+    {"name": "07_theater_b", "samples": 3, "seed": 92751, "bpm": 144, "key": "Bb minor",
+     "caption": "Theater chaos swing rock theme, instrumental. Roaring big band brass and wild clarinet play a catchy melody over overdriven electric guitar riffs, fast swing rock drums and walking bass, glamorous, mischievous, over the top show battle, video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "08_ski_a", "samples": 3, "seed": 92801, "bpm": 108, "key": "F major",
+     "caption": "Cozy ski lodge in the snow, alpine folk theme, instrumental. Accordion and glockenspiel play a catchy warm melody, acoustic guitar, tuba bass, sleigh bells and light drums, celesta sparkles like snowflakes, friendly winter video game level music, clear mix, steady tempo, consistent energy"},
+    {"name": "08_ski_b", "samples": 3, "seed": 92851, "bpm": 138, "key": "D minor",
+     "caption": "Snowy mountain alpine folk metal theme, instrumental. Accordion and fiddle play a fast catchy melody over heavy electric guitars, driving rock drums and sleigh bells, alphorn calls, icy wind, brave and funny, video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "09_harbor_a", "samples": 3, "seed": 92901, "bpm": 106, "key": "D dorian",
+     "caption": "Fishing harbor sea shanty theme, instrumental. Concertina, fiddle and tin whistle play a catchy swaying melody over acoustic guitar, foot stomps, hand drum and upright bass, salty breeze, cheerful dock workers, video game level music, clear mix, steady tempo, consistent energy"},
+    {"name": "09_harbor_b", "samples": 3, "seed": 92951, "bpm": 146, "key": "D minor",
+     "caption": "Pirate harbor folk metal theme, instrumental. Fast fiddle and accordion play a catchy sea shanty melody over heavy electric guitars, galloping rock drums and bass, tin whistle, rowdy, heroic, stormy docks, video game level music, tight punchy mix, steady tempo, consistent energy"},
+
+    {"name": "10_street_a", "samples": 3, "seed": 93001, "bpm": 116, "key": "E minor",
+     "caption": "Night street showdown spy jazz theme, instrumental. Dark walking bass, finger snaps and brushed drums, muted trumpet and baritone saxophone play a sly catchy menacing melody, low brass and timpani swells announce the villain, stylish and tense final level video game music, clear mix, steady tempo, consistent energy"},
+    {"name": "10_street_b", "samples": 3, "seed": 93051, "bpm": 148, "key": "E minor",
+     "caption": "Final boss symphonic metal theme for the king of the rats, instrumental. Heavy palm-muted electric guitar riffs, soaring lead guitar melody, pounding double bass drums, menacing pipe organ, brass stabs and fast string ostinato, grand, evil, heroic last stand, catchy, video game boss music, tight punchy mix, steady tempo"}
+  ]
+}
