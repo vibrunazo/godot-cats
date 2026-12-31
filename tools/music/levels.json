@@ -1,5 +1,12 @@
 {
   "description": "Candidates for the theme of each level from 2 on, and for the level map ('map'). Level 1 keeps its song, which the user likes. Two styles for each: 'a' is relaxed and made of instruments that belong to the place, 'b' is the same place with the guitars and drums of the title song. The places are in docs/story.md.",
+  "offered": {
+    "MA": "map_a_s92101", "MB": "map_b_s92151", "2A": "02_farm_a_s92201", "2B": "02_farm_b_s92251",
+    "3A": "03_temple_a_s92301", "3B": "03_temple_b_s92351", "4A": "04_site_a_s92401", "4B": "04_site_b_s92453",
+    "5A": "05_desert_a_s92502", "5B": "05_desert_b_s92551", "6A": "06_manor_a_s92602", "6B": "06_manor_b_s92652",
+    "7A": "07_theater_a_s92701", "7B": "07_theater_b_s92752", "8A": "08_ski_a_s92801", "8B": "08_ski_b_s92852",
+    "9A": "09_harbor_a_s92902", "9B": "09_harbor_b_s92953", "10A": "10_street_a_s93003", "10B": "10_street_b_s93053"
+  },
   "args": {
     "duration": 120,
     "timesig": "4",

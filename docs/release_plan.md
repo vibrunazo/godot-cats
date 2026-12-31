@@ -91,7 +91,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Level themes: started on 2026-12-31. The user likes the song of level 1 ("Mall"), so it stays. The one of levels 2 and 4
   ("Distance") was removed as the user asked, and both play "Mall" until their themes are picked. `tools/music/levels.json` holds two
   styles for the level map and for each of the levels 2 to 10: a relaxed one with instruments of the place, and the same place with
-  the guitars of the title song. The user picks by ear.
+  the guitars of the title song. Its "offered" list says which take is behind each letter of the listening page the user picks from,
+  where MC is "Happy Memories" as it is now.
 
 ### 5. First minutes
 - Level 1 teaches placing and upgrading a cat. Each new mouse gets a short introduction.
