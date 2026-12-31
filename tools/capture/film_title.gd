@@ -11,8 +11,8 @@ func _init() -> void:
 
 
 func _run() -> void:
-	create_timer(55.0, true, false, true).timeout.connect(func() -> void: quit(1))
-	var given: Dictionary[String, String] = {"size": "1248x576", "frames": "210", "out": ""}
+	create_timer(105.0, true, false, true).timeout.connect(func() -> void: quit(1))
+	var given: Dictionary[String, String] = {"size": "1248x576", "frames": "210", "out": "", "song": ""}
 	for argument: String in OS.get_cmdline_user_args():
 		given[argument.get_slice("=", 0)] = argument.get_slice("=", 1)
 	TranslationServer.set_locale("en")
@@ -22,6 +22,13 @@ func _run() -> void:
 	current_scene = title
 	root.get_node("BuildStamp").set("visible", false)
 	var painting: Node = title.find_children("*", "TitlePainting", true, false)[0]
+	if given["song"] != "":
+		# Godot's movie writer takes the pictures and the sound, and `--quit-after` ends it.
+		await painting.struck
+		await process_frame
+		if given["song"].to_float() > 0.0:
+			(title.get_node("AudioTitle") as AudioStreamPlayer).seek(given["song"].to_float())
+		return
 	var fighters: Array[Node] = []
 	fighters.append_array(painting.get("cats"))
 	fighters.append_array(painting.get("mice"))

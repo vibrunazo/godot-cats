@@ -86,7 +86,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - Started on 2026-12-30 with the title song, as the user asked. `tools/music/title.json` holds five styles: epic war, mock-heroic,
   metal showdown, western standoff and agency jazz. The style the user picks sets the other songs.
 - Title: done on 2026-12-30. The user picked the metal showdown (take 3A of the listening page) by ear. It starts with the first
-  lightning, loops without its opening and fades over to the song of the map. The other songs
+  lightning, loops without its opening and fades over to the song of the map. Since 2026-12-31 the lightning strikes on its big
+  hits, as the user asked. The other songs
   should fit it.
 - Level themes and the map: done on 2026-12-31. `tools/music/levels.json` holds the styles the user chose from by
   ear: for each place a relaxed one with instruments of the place, and the same place with the guitars of the title song. The

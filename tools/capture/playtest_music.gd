@@ -1,7 +1,7 @@
 extends SceneTree
 
 ## Gameplay test harness (not shipped): the songs of the title, the level map and the levels. Checks that the first
-## lightning starts the title song, that each screen has its own song with a fade between them, and that every song loops,
+## lightning starts the title song and the others strike on its big hits, that each screen has its own song with a fade between them, and that every song loops,
 ## the ones made by tools/music/build_music.py without a gap.
 
 const MAIN: String = "res://scenes/maps/MainScene.tscn"
@@ -39,6 +39,7 @@ func _open() -> Node:
 
 func _run() -> void:
 	await _check_lightning()
+	await _check_hits()
 	await _check_screens()
 	await _check_after_battle()
 	_check_songs()
@@ -58,6 +59,50 @@ func _check_lightning() -> void:
 	main.get_node("CanvasLayer/Painting").struck.emit(1.0)
 	await create_timer(0.2).timeout
 	_check(before > 0.0 and title.get_playback_position() > before, "later lightning does not start it again")
+
+
+## Plays the song around some of its hits, two of them close together and one after the song went back to where it loops.
+func _check_hits() -> void:
+	var painting: Node = current_scene.get_node("CanvasLayer/Painting")
+	var title: AudioStreamPlayer = current_scene.get_node("AudioTitle")
+	var hits: PackedVector2Array = painting.get("song_hits")
+	var length: float = title.stream.get_length()
+	var in_order: bool = hits.size() > 0
+	for i: int in range(hits.size()):
+		in_order = in_order and hits[i].x < length and hits[i].y > 0.0 and hits[i].y <= 1.0 and (i == 0 or hits[i].x > hits[i - 1].x)
+	_check(in_order, "the %d hits of the title song are in order and inside of it" % hits.size())
+	var strikes: Array[float] = []
+	var note: Callable = func(_power: float) -> void:
+		strikes.append(title.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency())
+	painting.connect("struck", note)
+	var closest: int = 1
+	for i: int in range(2, hits.size()):
+		if hits[i].x - hits[i - 1].x < hits[closest].x - hits[closest - 1].x:
+			closest = i
+	var loop_offset: float = (title.stream as AudioStreamOggVorbis).loop_offset
+	for part: Vector2 in [Vector2(hits[1].x - 0.5, 1.0), Vector2(hits[closest - 1].x - 0.3, 1.2), Vector2(length - 0.4, 1.0)]:
+		strikes.clear()
+		title.seek(part.x)
+		await create_timer(part.y).timeout
+		var expected: Array[float] = []
+		for hit: Vector2 in hits:
+			var after: float = hit.x - part.x if hit.x > part.x else length - part.x + hit.x - loop_offset
+			if hit.x >= loop_offset and after > 0.05 and after < part.y - 0.1:
+				expected.append(hit.x)
+		var furthest: float = 0.0
+		for i: int in range(mini(strikes.size(), expected.size())):
+			# The bolt of a hit right after the jump starts before it.
+			var off: float = strikes[i] + painting.get("FLASH_LEAD") - expected[i]
+			furthest = maxf(furthest, minf(absf(off), absf(off - length + loop_offset)))
+		_check(expected.size() > 0 and strikes.size() == expected.size() and furthest < 0.04,
+			"from %.2f s on lightning strikes with the hits at %s (%d strikes, at most %.3f s off)" % [part.x, expected, strikes.size(), furthest])
+	painting.set("calm", true)
+	strikes.clear()
+	title.seek(hits[1].x - 0.3)
+	await create_timer(0.6).timeout
+	_check(strikes.is_empty(), "no lightning while a menu lies over the title")
+	painting.set("calm", false)
+	painting.disconnect("struck", note)
 
 
 func _check_screens() -> void:

@@ -109,8 +109,10 @@ script = ExtResource("1")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 
-[node name="Painting" parent="CanvasLayer" instance=ExtResource("2")]
+[node name="Painting" parent="CanvasLayer" node_paths=PackedStringArray("song") instance=ExtResource("2")]
 pivot_offset_ratio = Vector2(0.5, 0.5)
+song = NodePath("../../AudioTitle")
+song_hits = PackedVector2Array(0.028, 1, 3.47, 1, 6.681, 1, 10.327, 1, 12.755, 0.65, 13.753, 1, 20.609, 0.6, 27.468, 0.6, 34.324, 0.7, 41.182, 0.9, 48.039, 0.7, 54.897, 1, 60.896, 0.7, 61.754, 1, 64.326, 0.65, 68.61, 1, 70.753, 0.7, 71.611, 0.75, 72.038, 1, 75.468, 0.9, 77.61, 0.7, 78.468, 0.75, 78.897, 1, 82.327, 1, 84.899, 0.65)
 
 [node name="MainMenu" parent="CanvasLayer" instance=ExtResource("4")]
 unique_name_in_owner = true

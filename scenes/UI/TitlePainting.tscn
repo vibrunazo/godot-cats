@@ -392,11 +392,7 @@ preprocess = 0.85
 visibility_rect = Rect2(-1000, -250, 2400, 2500)
 process_material = SubResource("rain_near")
 
-[node name="StrikeTimer" type="Timer" parent="."]
-one_shot = true
-
 [node name="ThreatTimer" type="Timer" parent="."]
 one_shot = true
 
-[connection signal="timeout" from="StrikeTimer" to="." method="_on_StrikeTimer_timeout"]
 [connection signal="timeout" from="ThreatTimer" to="." method="_on_ThreatTimer_timeout"]
