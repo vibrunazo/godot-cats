@@ -6,7 +6,8 @@
 const { TransformBuilder } = require('/geometry.js');
 const TWICE = { width: 2048, height: 2048 };
 const CELL = 102, ACROSS = 10;
-const save2 = (name) => { doc.export(`${WORK}/out/${name}.png`, FileExportOptions.createWithPresetName('PNG'), null, TWICE); console.log(`exported ${name}`); };
+const FOUR_TIMES = { width: 4096, height: 4096 };
+const save2 = (name, size = TWICE) => { doc.export(`${WORK}/out/${name}.png`, FileExportOptions.createWithPresetName('PNG'), null, size); console.log(`exported ${name}`); };
 
 const named = (node) => node.userDescription || node.defaultDescription;
 const wanted = (part) => !ONLY.length || ONLY.includes(part);
@@ -47,6 +48,9 @@ for (let sheet = 1; sheet <= 4; sheet++) {
     const x = (i % ACROSS + 0.5) * CELL, y = (Math.floor(i / ACROSS) + 0.5) * CELL;
     run(DocumentCommand.createTransform(only(blade), new TransformBuilder().translateXY(x - box.x - box.width / 2, y - box.y - box.height / 2).transform));
   });
-  save2(`blades_${sheet}`);
+  for (const [name, color] of [['black', '#000000'], ['white', '#ffffff']]) {
+    for (const blade of shown) repen(blade, color);
+    save2(`blades_${name}_${sheet}`, FOUR_TIMES);
+  }
   doc.close();
 }
