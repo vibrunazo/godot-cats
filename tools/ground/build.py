@@ -74,11 +74,12 @@ class Meadow:
     """Plants blades by their root. Each blade was drawn lying its own way, so the light comes from the top left on all of them."""
 
     CELL: int = 320
-    ## Sizes of a blade, 1 is that of the design.
+    ## Sizes of a blade beside each other, 1 is the usual one.
     SIZES: tuple[float, ...] = (0.8, 1.0, 1.2, 1.45)
 
-    def __init__(self, parts: Path, rng: np.random.Generator) -> None:
-        self.rng = rng
+    def __init__(self, parts: Path, rng: np.random.Generator, short: float) -> None:
+        """`short` is the size of the usual blade, 1 is that of the design."""
+        self.rng, self.short = rng, short
         sheet = Image.open(parts / "blades.png")
         facts = json.loads((parts / "blades.json").read_text(encoding="utf8"))
         across = sheet.width // self.CELL
@@ -86,7 +87,7 @@ class Meadow:
         self.sizes: list[list[Blade]] = []
         for size in self.SIZES:
             # The sheet is four times as large as the design.
-            k, row = size * SCALE / 4, []
+            k, row = size * short * SCALE / 4, []
             for i, f in enumerate(facts):
                 x, y = i % across * self.CELL, i // across * self.CELL
                 small = sheet.crop((x, y, x + self.CELL, y + self.CELL)).resize((round(self.CELL * k),) * 2, Image.LANCZOS)
@@ -112,29 +113,32 @@ def grow(ground: np.ndarray, meadow: Meadow, room: np.ndarray, rng: np.random.Ge
     sun, lush, patchy = noise(rng, room.shape, 620), noise(rng, room.shape, 380) * 0.65 + noise(rng, room.shape, 150) * 0.35, noise(rng, room.shape, 130)
     lean = noise(rng, room.shape, 500) * 2 * np.pi
     warm = np.array([1.14, 1.0, 0.86])
+    # Short blades cover less, so there are more of them, and everything about a tuft is closer together.
+    short = meadow.short
+    places = h * w / short**2
 
     def reaches(x: float, y: float, blade: Blade, over: float) -> bool:
-        places = [(int(x + part[0]), int(y + part[1])) for part in (blade.middle, blade.tip)]
-        return all(room[row, column] > -over * SCALE for column, row in places if 0 <= column < w and 0 <= row < h)
+        ends = [(int(x + part[0]), int(y + part[1])) for part in (blade.middle, blade.tip)]
+        return all(room[row, column] > -over * SCALE for column, row in ends if 0 <= column < w and 0 <= row < h)
 
     def tint(x: int, y: int) -> np.ndarray:
         dusty = np.clip(1 - room[y, x] / (30 * SCALE), 0, 1) * 0.35 + sun[y, x] * 0.5
         return 1 + (warm - 1) * dusty
 
-    for _ in range(h * w // 300):
+    for _ in range(int(places / 300)):
         x, y = int(rng.integers(w)), int(rng.integers(h))
         if room[y, x] < 2:
             continue
         blade = meadow.pick(lean[y, x] + rng.normal(0, 0.9), int(rng.integers(2)))
-        if reaches(x, y, blade, 5):
+        if reaches(x, y, blade, 5 * short):
             meadow.plant(ground, x, y, blade, tint(x, y) * rng.uniform(0.78, 1.06), 0.5 + 0.3 * sun[y, x])
     tufts: list[tuple[int, int, float, bool]] = []
-    for _ in range(h * w // 2300):
+    for _ in range(int(places / 2300)):
         x, y = int(rng.integers(w)), int(rng.integers(h))
-        if room[y, x] > 6 * SCALE and rng.random() < lush[y, x] ** 2.4:
+        if room[y, x] > 6 * SCALE * short and rng.random() < lush[y, x] ** 2.4:
             tufts.append((x, y, lush[y, x], False))
-    rim = np.argwhere((room > 1 * SCALE) & (room < 4 * SCALE))
-    for y, x in rim[rng.permutation(len(rim))[: len(rim) // 150]]:
+    rim = np.argwhere((room > 1) & (room < 4))
+    for y, x in rim[rng.permutation(len(rim))[: int(len(rim) / (60 * short))]]:
         if rng.random() < 0.25 + 0.9 * patchy[y, x] ** 1.5:
             tufts.append((int(x), int(y), patchy[y, x], True))
     slope_y, slope_x = np.gradient(ndimage.gaussian_filter(room, 4))
@@ -145,16 +149,16 @@ def grow(ground: np.ndarray, meadow: Meadow, room: np.ndarray, rng: np.random.Ge
         for i in range(count):
             light = 0.86 + 0.34 * (i + 1) / count
             way = outward + rng.normal(0, 0.6) if edge else rng.uniform(0, 2 * np.pi)
-            over = rng.uniform(4, 15) if edge else 5.0
+            over = (rng.uniform(4, 15) if edge else 5.0) * short
             # A blade that would reach too far over the road is swapped for a shorter one.
             for size in range(int(rng.integers(0, 3)) + (rich > 0.6), -1, -1):
                 blade = meadow.pick(way, size)
-                root = np.array([x + rng.normal(0, 3), y + rng.normal(0, 2.5)])
+                root = np.array([x + rng.normal(0, 3 * short), y + rng.normal(0, 2.5 * short)])
                 if edge:
                     # Rooted as far back in the grass as it takes for only the tip to hang over the edge.
-                    root += np.array([-to_road[1], to_road[0]]) * rng.normal(0, 9) - to_road * max(0.0, float(to_road @ blade.tip) - over * SCALE)
+                    root += np.array([-to_road[1], to_road[0]]) * rng.normal(0, 9 * short) - to_road * max(0.0, float(to_road @ blade.tip) - over * SCALE)
                 column, row = int(np.clip(root[0], 0, w - 1)), int(np.clip(root[1], 0, h - 1))
-                if room[row, column] > 1 and reaches(root[0], root[1], blade, over + 2):
+                if room[row, column] > 1 and reaches(root[0], root[1], blade, over + 2 * short):
                     meadow.plant(ground, root[0], root[1], blade, tint(x, y) * light, 0.92)
                     break
 
@@ -231,7 +235,7 @@ def plant(ground: np.ndarray, parts: Path, clear: np.ndarray, rng: np.random.Gen
         put(ground, piece, x, y, plain, strength)
 
 
-def build(level: str, parts: Path, size: tuple[int, int], seed: int, smooth: bool) -> Image.Image:
+def build(level: str, parts: Path, size: tuple[int, int], seed: int, smooth: bool, short: float) -> Image.Image:
     rng = np.random.default_rng(seed)
     shape = (size[1] * SCALE, size[0] * SCALE)
     black, white = read(parts / "road_black.png"), read(parts / "road_white.png")
@@ -262,7 +266,7 @@ def build(level: str, parts: Path, size: tuple[int, int], seed: int, smooth: boo
         plant(ground, parts, room, rng)
         return Image.fromarray((np.clip(ground, 0, 1) * 255 + 0.5).astype(np.uint8))
 
-    grow(ground, Meadow(parts, rng), room, rng)
+    grow(ground, Meadow(parts, rng, short), room, rng)
     details = read(parts / "details.png")
     plain = np.ones(3)
     for _ in range(46):
@@ -283,10 +287,11 @@ def main() -> None:
     parser.add_argument("--smooth", action="store_true", help="a smooth lawn with round tufts, in the look of the cats")
     parser.add_argument("--parts", type=Path, default=ROOT / "tools/ground/parts")
     parser.add_argument("--size", type=int, nargs=2, default=(1664, 768), help="in pixels of the game")
+    parser.add_argument("--short", type=float, default=0.35, help="length of the blades, 1 is that of the design")
     parser.add_argument("--seed", type=int, default=3)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    picture = build(args.level, args.parts, tuple(args.size), args.seed, args.smooth)
+    picture = build(args.level, args.parts, tuple(args.size), args.seed, args.smooth, args.short)
     picture.save(args.out)
     print(f"{args.out} {picture.size}")
 
