@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
@@ -144,7 +145,79 @@ def drawn_grass(meadow: Meadow, shape: tuple[int, int], clear: np.ndarray, rng: 
     return ground
 
 
-def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, earth: Path | None, seed: int, contrast: float) -> Image.Image:
+def cells(path: Path, width: int, height: int) -> list[np.ndarray]:
+    """The pieces of a sheet whose cells are `width` x `height` pixels of the game."""
+    image, w, h = read(path), width * SCALE, height * SCALE
+    return [image[y : y + h, x : x + w] for y in range(0, image.shape[0], h) for x in range(0, image.shape[1], w)]
+
+
+def spread(rng: np.random.Generator, shape: tuple[int, int], count: int, apart: float, fits: Callable[[int, int], bool]) -> list[tuple[int, int]]:
+    """Up to `count` random places that fit and keep their distance, from the back to the front."""
+    found: list[tuple[int, int]] = []
+    for _ in range(count * 30):
+        x, y = int(rng.integers(shape[1])), int(rng.integers(shape[0]))
+        if len(found) < count and fits(x, y) and all(np.hypot(x - a, y - b) > apart * SCALE for a, b in found):
+            found.append((x, y))
+    return sorted(found, key=lambda place: place[1])
+
+
+def smooth_lawn(shape: tuple[int, int], rng: np.random.Generator) -> np.ndarray:
+    """A lawn as smooth as the cats: low rises with a light side toward the top left, and a fill that darkens downwards on each."""
+    height = noise(rng, shape, 760) * 0.7 + noise(rng, shape, 420) * 0.3
+    step = np.clip((height - 0.36) / 0.28, 0, 1)
+    rise = ndimage.gaussian_filter(step * step * (3 - 2 * step), 10 * SCALE)
+    slope_y, slope_x = np.gradient(ndimage.gaussian_filter(rise, 8 * SCALE))
+    facing = (slope_x + slope_y) * 40 * SCALE
+    low, high = np.array([46, 122, 44]) / 255, np.array([70, 150, 54]) / 255
+    ground = low + (high - low) * (0.2 + 0.45 * rise + 0.35 * height)[..., None]
+    return ground * (1 + 0.11 * np.tanh(facing * 1.6))[..., None]
+
+
+def resized(piece: np.ndarray, k: float) -> np.ndarray:
+    image = Image.fromarray((piece * 255 + 0.5).astype(np.uint8))
+    return np.asarray(image.resize((round(image.width * k), round(image.height * k)), Image.LANCZOS), np.float32) / 255
+
+
+def plant(ground: np.ndarray, parts: Path, clear: np.ndarray, rng: np.random.Generator) -> None:
+    """Grows tufts, flowers and pebbles in small groups on a smooth lawn: many at the sides, few where the cats stand."""
+    h, w = clear.shape
+    tufts, bits, plain = cells(parts / "tufts.png", 80, 80), cells(parts / "bits.png", 48, 48), np.ones(3)
+    found: list[tuple[float, float, np.ndarray, float]] = []
+
+    def side(x: int, y: int) -> bool:
+        return abs(x / w - 0.5) > 0.37 or abs(y / h - 0.5) > 0.36
+
+    def add(x: float, y: float, piece: np.ndarray, size: float, strength: float = 1.0) -> None:
+        column, row = int(np.clip(x, 0, w - 1)), int(np.clip(y, 0, h - 1))
+        if clear[row, column] > 13 * SCALE * size:
+            found.append((x, y, resized(piece, size), strength))
+
+    # A large tuft with smaller ones leaning on it, and now and then flowers or a stone beside them.
+    for x, y in spread(rng, clear.shape, 17, 150, lambda x, y: clear[y, x] > 22 * SCALE and (side(x, y) or clear[y, x] < 36 * SCALE)):
+        add(x, y, tufts[int(rng.integers(5))], rng.uniform(1.0, 1.3))
+        for _ in range(int(rng.integers(1, 4))):
+            way = rng.uniform(0, 2 * np.pi)
+            add(x + np.cos(way) * rng.uniform(22, 36) * SCALE, y + np.sin(way) * rng.uniform(12, 22) * SCALE, tufts[int(rng.integers(5))], rng.uniform(0.6, 0.85))
+        beside = rng.random()
+        way = float(rng.choice([-1, 1]))
+        if beside < 0.45:
+            flower = int(rng.integers(3))
+            for i in range(int(rng.integers(3, 6))):
+                add(x + way * (30 + i * 7) * SCALE + rng.normal(0, 10), y + rng.normal(8, 13) * SCALE, bits[flower], rng.uniform(0.75, 1.05))
+        elif beside < 0.8:
+            add(x + way * 34 * SCALE, y + 9 * SCALE, bits[int(rng.choice([5, 7, 9]))], 1.15)
+            add(x + way * 50 * SCALE, y + 15 * SCALE, bits[int(rng.choice([6, 8]))], 1.0)
+    # Short grass in twos and threes everywhere, so the middle is not bare.
+    for x, y in spread(rng, clear.shape, 34, 88, lambda x, y: clear[y, x] > 16 * SCALE):
+        for _ in range(int(rng.integers(1, 4))):
+            add(x + rng.normal(0, 17) * SCALE, y + rng.normal(0, 9) * SCALE, tufts[5 + int(rng.integers(3))], rng.uniform(0.75, 1.1), 0.8)
+        if rng.random() < 0.18:
+            add(x + 20 * SCALE, y, bits[int(rng.choice([1, 2, 3, 4]))], 0.9)
+    for x, y, piece, strength in sorted(found, key=lambda place: place[1]):
+        put(ground, piece, x, y, plain, strength)
+
+
+def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, earth: Path | None, seed: int, contrast: float, smooth: bool) -> Image.Image:
     rng = np.random.default_rng(seed)
     shape = (size[1] * SCALE, size[0] * SCALE)
     black, white = read(parts / "road_black.png"), read(parts / "road_white.png")
@@ -158,10 +231,13 @@ def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, ea
         inside[here] = b[..., 3] > 0.99
     clear = ndimage.distance_transform_edt(~inside)
     meadow = Meadow(parts, rng)
-    ground = calmed(material(grass, shape), contrast) if grass else drawn_grass(meadow, shape, clear, rng)
+    if smooth:
+        ground = smooth_lawn(shape, rng)
+    else:
+        ground = calmed(material(grass, shape), contrast) if grass else drawn_grass(meadow, shape, clear, rng)
 
     # Dry, trodden grass along the road.
-    worn = np.clip(1 - clear / (26 * SCALE * (0.5 + noise(rng, shape, 120))), 0, 1)[..., None] * 0.3
+    worn = np.clip(1 - clear / (26 * SCALE * (0.5 + noise(rng, shape, 120))), 0, 1)[..., None] * (0.12 if smooth else 0.3)
     ground = ground * (1 - worn) + (ground.mean(2, keepdims=True) * np.array([1.25, 1.12, 0.62])) * worn
 
     if earth:
@@ -170,6 +246,10 @@ def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, ea
         grain = rng.standard_normal(shape)
         road = np.array([82, 82, 61]) / 255 * (1 + 0.07 * grain)[..., None]
     ground = ground * (1 - alpha[..., None]) + np.clip(road * gain + lift, 0, 1) * alpha[..., None]
+
+    if smooth:
+        plant(ground, parts, clear, rng)
+        return Image.fromarray((np.clip(ground, 0, 1) * 255 + 0.5).astype(np.uint8))
 
     # A few tufts hang over the rim, in the color of the grass around them.
     tint = ground[clear > 30 * SCALE].mean(0) / meadow.color * 1.1
@@ -204,13 +284,14 @@ def main() -> None:
     parser.add_argument("out", type=Path)
     parser.add_argument("--grass", type=Path)
     parser.add_argument("--earth", type=Path)
+    parser.add_argument("--smooth", action="store_true", help="a smooth lawn with round tufts, in the look of the cats")
     parser.add_argument("--contrast", type=float, default=0.7, help="of the fine parts of painted materials, 1 leaves them as painted")
     parser.add_argument("--parts", type=Path, default=ROOT / "tools/ground/parts")
     parser.add_argument("--size", type=int, nargs=2, default=(1664, 768), help="in pixels of the game")
     parser.add_argument("--seed", type=int, default=3)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    picture = build(args.level, args.parts, tuple(args.size), args.grass, args.earth, args.seed, args.contrast)
+    picture = build(args.level, args.parts, tuple(args.size), args.grass, args.earth, args.seed, args.contrast, args.smooth)
     picture.save(args.out)
     print(f"{args.out} {picture.size}")
 
