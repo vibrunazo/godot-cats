@@ -131,6 +131,7 @@ func _ready() -> void:
 		button.el_tooltip.button_height = button.custom_minimum_size.y
 		button.register_tooltip()
 	_setup_camera_and_bounds()
+	_show_ground()
 	ini_waves()
 	update_coins()
 	update_UI_mousebar()
@@ -514,6 +515,15 @@ func _setup_camera_and_bounds() -> void:
 	if $Camera3D.has_method("set_bounds"):
 		$Camera3D.set_bounds(Rect2(0.0, 0.0, map_w, map_h))
 	_update_bg_radial(map_w, map_h)
+
+
+## A level with a picture on its `Ground` shows that and keeps the tiles only to tell where the road runs. The picture comes from
+## `tools/ground/build.py`, which reads the road from those tiles. Levels without one draw the tiles.
+func _show_ground() -> void:
+	if $Ground.texture == null:
+		return
+	$TileMap.hide()
+	$TileRoad.hide()
 
 
 ## Resizes `bg-radial` vignette and out-of-bounds margin masks to cover `(map_w, map_h)`.

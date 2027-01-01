@@ -729,6 +729,15 @@ tile_set = SubResource("TileSet_road")
 format = 2
 layer_0/tile_data = PackedInt32Array(65537, 0, 4, 65538, 0, 2, 65539, 131072, 2, 65541, 65536, 2, 65542, 0, 2, 65543, 0, 2, 65544, 0, 2, 65545, 131072, 2, 131075, 0, 3, 131077, 0, 3, 131081, 0, 3, 196611, 0, 3, 196613, 0, 3, 196617, 0, 3, 262147, 0, 3, 262149, 0, 3, 262151, 65536, 2, 262152, 0, 2, 262153, 131072, 3, 262155, 131072, 4, 327683, 65536, 3, 327684, 0, 2, 327685, 131072, 3, 327687, 65536, 3, 327688, 0, 2, 327689, 0, 2, 327690, 0, 2, 327691, 131072, 3)
 
+[node name="Ground" type="Sprite2D" parent="."]
+texture_filter = 4
+texture_repeat = 3
+position = Vector2(-32, -32)
+scale = Vector2(0.6666667, 0.6666667)
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 3504, 3120)
+
 [node name="bg-radial" type="Sprite2D" parent="." unique_id=1976895904]
 modulate = Color(0.101961, 0.0196078, 0.101961, 0.352941)
 

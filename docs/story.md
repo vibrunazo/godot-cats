@@ -78,8 +78,9 @@ trademark check. "Cats vs Mice" is close to several existing games about cats de
 
 ## What it takes
 
-- **Ground:** each level draws grass and road from one picture, `assets/terrain.png` (source `terrain.afdesign`). A biome is a
-  new picture in the same layout plus a way for a level to choose its picture. Nine are needed.
+- **Ground:** level 1 has its own picture since 2027-01-01, a meadow without tiles made by `tools/ground/build.py` from the blades
+  in `terrain.afdesign` (see "Grounds of the levels" in `AGENTS.md`). The other levels still draw `assets/terrain.png`. Those on
+  grass can use the same blades; desert, snow and floors need a material of their own in the same script.
 - **Food:** one sprite per level instead of `cheese.png`, on the road's end and next to the life counter. The bait on the
   Handy cat's traps can stay cheese.
 - **Texts:** English and pt_BR.

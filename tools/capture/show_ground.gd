@@ -22,15 +22,10 @@ func _run() -> void:
 	await process_frame
 	map.add_coins(9999)
 	if args["ground"] != "none":
-		var ground: Sprite2D = Sprite2D.new()
-		ground.texture = ImageTexture.create_from_image(Image.load_from_file(args["ground"]))
-		ground.centered = false
-		ground.scale = Vector2.ONE * 1664.0 / ground.texture.get_width()
-		ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		map.add_child(ground)
-		map.move_child(ground, map.get_node("TileRoad").get_index() + 1)
-		map.get_node("TileMap").hide()
-		map.get_node("TileRoad").hide()
+		var picture: Image = Image.load_from_file(args["ground"])
+		picture.generate_mipmaps()
+		map.get_node("Ground").texture = ImageTexture.create_from_image(picture)
+		map.call("_show_ground")
 	for order: String in str(args["cats"]).split(";", false):
 		var cell: PackedStringArray = order.get_slice("@", 1).split(",")
 		map.action_pressed(order.get_slice("@", 0), null)

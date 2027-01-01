@@ -27,7 +27,8 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
 - The user pointed out on 2026-12-23 that screens like the title need this first: why do the cats fight these mice?
 - Decided on 2026-12-24: the cats are hired exterminators, so each level can be another client in another biome. The
   premise, the ten jobs (approved) and name ideas are in `docs/story.md`.
-- New ground pictures for the biomes are part of the work now, and changing them is easiest before the level map is drawn.
+- New ground pictures for the biomes are part of the work now. Done on 2027-01-01: the meadow of level 1, which the user picked
+  after several versions. Left: the other nine, `docs/story.md` says what each place is.
 - The name stays "Cats vs Mice" ("Gatos x Ratos" in Portuguese) for now (user, 2026-12-24).
 - The game is meant to earn money (user, 2026-12-23). How is not decided, and it affects the menus, the level map, the
   privacy policy and the store page. The repository is public and has no license file, which is worth a thought

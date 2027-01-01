@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="1"]
 [ext_resource path="res://scenes/maps/Map.tscn" type="PackedScene" id="2"]
+[ext_resource path="res://assets/ground/Map01.jpg" type="Texture2D" id="3"]
 
 [sub_resource type="Curve2D" id="1"]
 resource_local_to_scene = true
@@ -63,7 +64,10 @@ wave_list = [{
 [node name="TileRoad" parent="." index="1"]
 layer_0/tile_data = PackedInt32Array(65537, 131072, 4, 131073, 0, 3, 196609, 65536, 3, 196610, 0, 2, 196611, 0, 2, 196612, 0, 2, 196613, 0, 2, 196614, 131072, 2, 262150, 65536, 3, 262151, 0, 2, 262152, 0, 2, 262153, 0, 2, 262154, 0, 2, 262155, 65536, 4)
 
-[node name="Path2D" parent="." index="3"]
+[node name="Ground" parent="." index="2"]
+texture = ExtResource("3")
+
+[node name="Path2D" parent="." index="5"]
 curve = SubResource("1")
 
 [node name="TimeLabel" parent="UI/HUD/TopBar" index="2"]
