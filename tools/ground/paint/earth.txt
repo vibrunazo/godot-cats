@@ -1,0 +1,13 @@
+The surface of a country road in a cozy cat game: packed earth, and nothing else.
+
+CAMERA: exactly straight down from above, like a drone photo of the ground. No horizon, no perspective, no slant. The ground fills the whole picture from edge to edge, equally sharp everywhere, with no frame, no vignette and no blur.
+
+SCALE: the picture shows an area about 13 cats wide. Grains are fine, and the largest pebble is about a hundredth of the width of the picture.
+
+SURFACE: dry, well trodden earth in a warm gray brown of medium darkness, with fine grit, a few small flat pebbles pressed into it, faint hairline cracks and broad, soft, slightly lighter and darker areas. Even from edge to edge, with no direction: no ruts, no tracks, no footprints, no rows, no repeating pattern.
+
+CONTRAST: low. Small white, gray and brown mice will run over it and have to stand out from it.
+
+STYLE: a real-time cozy 3D game, rendered in a game engine, with real materials in fine detail. Natural, slightly muted colors. Soft sunlight from the top left, so everything has a light side toward the top left and a soft shadow toward the bottom right. No drawn outlines, no brush strokes, no painted or illustrated look.
+
+No grass, no plants, no road edges, no puddles, no animals, no people, no text, no interface.

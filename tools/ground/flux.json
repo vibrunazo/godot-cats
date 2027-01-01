@@ -1,0 +1,35 @@
+{
+  "args": {
+    "width": 1664,
+    "height": 960,
+    "steps": 28,
+    "guidance": 3.0
+  },
+  "jobs": [
+    {
+      "name": "lawn_0_31",
+      "seed": 31,
+      "prompt": "Seamless tileable grass texture, top view, orthographic, flat even lighting. Short lush lawn grass, fine small blades, soft clumps, slight patches of lighter and deeper green, warm medium green. Stylized hand crafted 3D game ground texture, PBR albedo, uniform from edge to edge, no perspective, no vignette"
+    },
+    {
+      "name": "lawn_0_32",
+      "seed": 32,
+      "prompt": "Seamless tileable grass texture, top view, orthographic, flat even lighting. Short lush lawn grass, fine small blades, soft clumps, slight patches of lighter and deeper green, warm medium green. Stylized hand crafted 3D game ground texture, PBR albedo, uniform from edge to edge, no perspective, no vignette"
+    },
+    {
+      "name": "lawn_1_31",
+      "seed": 31,
+      "prompt": "Top-down video game terrain texture of a soft green meadow, viewed straight from above, tiny grass blades lying in all directions, low contrast, uniform lighting, lightly varied green tones, cozy stylized 3D game, seamless material, flat, no horizon, no shadows of large objects"
+    },
+    {
+      "name": "lawn_1_32",
+      "seed": 32,
+      "prompt": "Top-down video game terrain texture of a soft green meadow, viewed straight from above, tiny grass blades lying in all directions, low contrast, uniform lighting, lightly varied green tones, cozy stylized 3D game, seamless material, flat, no horizon, no shadows of large objects"
+    },
+    {
+      "name": "dirt_41",
+      "seed": 41,
+      "prompt": "Seamless tileable packed dirt road texture, top view, orthographic, flat even lighting. Dry trodden earth, warm gray brown, fine grit, a few tiny pebbles, low contrast. Stylized 3D game ground texture, uniform from edge to edge, no tracks, no grass, no vignette"
+    }
+  ]
+}

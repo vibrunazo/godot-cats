@@ -1,0 +1,13 @@
+The ground of a battlefield in a cozy cat game: a meadow of short, soft grass, and nothing else.
+
+CAMERA: exactly straight down from above, like a drone photo of the ground. No horizon, no perspective, no slant. The ground fills the whole picture from edge to edge, equally sharp everywhere, with no frame, no vignette and no blur.
+
+SCALE: the picture shows a lawn about 13 cats wide. Single blades are small and fine, and one clump of grass is about a fortieth of the width of the picture.
+
+GROWTH: natural and uneven, as in a real meadow. Full, soft clumps with visible volume lie beside shorter, thinner grass. Broad, soft areas are a little lighter and sunnier, others a little deeper green. No rows, no grid, no repeating pattern. A few tiny white daisies, some clover and two or three small pebbles lie near the left and right borders only. The middle stays calm.
+
+CONTRAST: low. Small cats and mice will stand on this ground and have to stand out from it, so nothing in it draws attention: no dark holes, no bright spots, no bare earth. Warm, medium green.
+
+STYLE: a real-time cozy 3D game, rendered in a game engine, with real materials in fine detail. Natural, slightly muted colors. Soft sunlight from the top left, so everything has a light side toward the top left and a soft shadow toward the bottom right. No drawn outlines, no brush strokes, no painted or illustrated look.
+
+No road, no path, no trees, no bushes, no fence, no animals, no people, no text, no interface.

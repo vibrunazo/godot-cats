@@ -21,3 +21,6 @@ captures/
 
 # Python
 __pycache__/
+
+# Answers of the image model, kept only on this computer
+tools/**/paint/*.log
