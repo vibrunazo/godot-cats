@@ -287,7 +287,7 @@ def main() -> None:
     parser.add_argument("--smooth", action="store_true", help="a smooth lawn with round tufts, in the look of the cats")
     parser.add_argument("--parts", type=Path, default=ROOT / "tools/ground/parts")
     parser.add_argument("--size", type=int, nargs=2, default=(1664, 768), help="in pixels of the game")
-    parser.add_argument("--short", type=float, default=0.35, help="length of the blades, 1 is that of the design")
+    parser.add_argument("--short", type=float, default=0.25, help="length of the blades, 1 is that of the design")
     parser.add_argument("--seed", type=int, default=3)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
