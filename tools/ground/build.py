@@ -1,7 +1,10 @@
 """Lays out the ground of a level as one picture, without tiles, and puts the level's road on it.
 
     python tools/ground/build.py Map01 captures/ground/a.png                          # blades from terrain.afdesign
-    python tools/ground/build.py Map01 b.png --grass meadow.jpg --earth earth.jpg     # painted materials
+    python tools/ground/build.py Map01 b.png --grass tools/ground/paint/takes/grass.jpg --earth tools/ground/paint/takes/earth.jpg
+
+The second one uses materials painted by Nano Banana 3 from the prompts in `paint/` (`gen image generate --engine nano-banana
+--aspect 16:9 --size 2K --thinking high`, about $0.05 each). There is no seed, so the pictures are kept in `paint/takes/`.
 
 The road keeps the shading of the road tiles in `terrain.afdesign`: a sunken bevel and a soft inner shadow. Affinity exports the
 tiles once filled with black and once with white (`tools/affinity/ground_parts.js`), and since every layer effect changes a color
@@ -54,6 +57,12 @@ def material(path: Path, shape: tuple[int, int]) -> np.ndarray:
     return np.asarray(image.crop((x, y, x + shape[1], y + shape[0])), np.float32) / 255
 
 
+def calmed(ground: np.ndarray, contrast: float) -> np.ndarray:
+    """The same picture with weaker fine contrast, so cats and mice stand out from it. Its broad light and dark areas stay."""
+    broad = ndimage.gaussian_filter(ground, (12 * SCALE, 12 * SCALE, 0))
+    return np.clip(broad + (ground - broad) * contrast, 0, 1)
+
+
 def blades(parts: Path) -> list[tuple[np.ndarray, float, float]]:
     """Every blade with the direction it lies in, from 0 to pi, and its length."""
     found = []
@@ -93,6 +102,8 @@ class Meadow:
         self.rng = rng
         self.blades = blades(parts)
         self.ways = np.array([b[1] for b in self.blades])
+        weight = sum(b[0][..., 3].sum() for b in self.blades)
+        self.color: np.ndarray = sum((b[0][..., :3] * b[0][..., 3:]).sum((0, 1)) for b in self.blades) / weight
 
     def pick(self, way: float) -> tuple[np.ndarray, float, float]:
         off = np.abs((self.ways - way + np.pi / 2) % np.pi - np.pi / 2)
@@ -133,7 +144,7 @@ def drawn_grass(meadow: Meadow, shape: tuple[int, int], clear: np.ndarray, rng: 
     return ground
 
 
-def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, earth: Path | None, seed: int) -> Image.Image:
+def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, earth: Path | None, seed: int, contrast: float) -> Image.Image:
     rng = np.random.default_rng(seed)
     shape = (size[1] * SCALE, size[0] * SCALE)
     black, white = read(parts / "road_black.png"), read(parts / "road_white.png")
@@ -147,22 +158,21 @@ def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, ea
         inside[here] = b[..., 3] > 0.99
     clear = ndimage.distance_transform_edt(~inside)
     meadow = Meadow(parts, rng)
-    ground = material(grass, shape) if grass else drawn_grass(meadow, shape, clear, rng)
+    ground = calmed(material(grass, shape), contrast) if grass else drawn_grass(meadow, shape, clear, rng)
 
     # Dry, trodden grass along the road.
     worn = np.clip(1 - clear / (26 * SCALE * (0.5 + noise(rng, shape, 120))), 0, 1)[..., None] * 0.3
     ground = ground * (1 - worn) + (ground.mean(2, keepdims=True) * np.array([1.25, 1.12, 0.62])) * worn
 
     if earth:
-        road = material(earth, shape)
+        road = calmed(material(earth, shape), contrast)
     else:
         grain = rng.standard_normal(shape)
         road = np.array([82, 82, 61]) / 255 * (1 + 0.07 * grain)[..., None]
     ground = ground * (1 - alpha[..., None]) + np.clip(road * gain + lift, 0, 1) * alpha[..., None]
 
-    # A few tufts hang over the rim, as thick as the grass there is green.
-    color = ground[clear > 30 * SCALE].mean(0)
-    tint = color / np.array([0.135, 0.40, 0.145]) * np.array([2.0, 1.55, 1.3]) * 0.85
+    # A few tufts hang over the rim, in the color of the grass around them.
+    tint = ground[clear > 30 * SCALE].mean(0) / meadow.color * 1.1
     rim = np.argwhere((clear > 1) & (clear < 4))
     slope_y, slope_x = np.gradient(ndimage.gaussian_filter(clear, 3))
     patchy = noise(rng, shape, 110)
@@ -172,6 +182,9 @@ def build(level: str, parts: Path, size: tuple[int, int], grass: Path | None, ea
         toward = np.arctan2(-slope_y[y, x], -slope_x[y, x])
         meadow.tuft(ground, x + np.cos(toward) * -6, y + np.sin(toward) * -6, int(rng.integers(4, 8)), tint, (toward - 1.1, toward + 1.1))
 
+    # A painted meadow has its own flowers and stones.
+    if grass:
+        return Image.fromarray((np.clip(ground, 0, 1) * 255 + 0.5).astype(np.uint8))
     details = read(parts / "details.png")
     plain = np.ones(3)
     for _ in range(46):
@@ -191,12 +204,13 @@ def main() -> None:
     parser.add_argument("out", type=Path)
     parser.add_argument("--grass", type=Path)
     parser.add_argument("--earth", type=Path)
+    parser.add_argument("--contrast", type=float, default=0.7, help="of the fine parts of painted materials, 1 leaves them as painted")
     parser.add_argument("--parts", type=Path, default=ROOT / "tools/ground/parts")
     parser.add_argument("--size", type=int, nargs=2, default=(1664, 768), help="in pixels of the game")
     parser.add_argument("--seed", type=int, default=3)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    picture = build(args.level, args.parts, tuple(args.size), args.grass, args.earth, args.seed)
+    picture = build(args.level, args.parts, tuple(args.size), args.grass, args.earth, args.seed, args.contrast)
     picture.save(args.out)
     print(f"{args.out} {picture.size}")
 
