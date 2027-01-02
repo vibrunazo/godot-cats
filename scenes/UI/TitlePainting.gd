@@ -77,9 +77,10 @@ func _fit() -> void:
 	el_stage.position = (size - PAINTING_SIZE * cover) / 2.0
 
 
-## Starts the fight with the first lightning, once the player can see the battlefield.
+## Starts the fight with the first lightning, once the player can see the battlefield. It starts the song as well, so it is
+## as strong as the first hit of it.
 func open() -> void:
-	strike(el_bolt_main, 1.0)
+	_strike_with(1.0 if song_hits.is_empty() else song_hits[0].y)
 	threaten(cats.pick_random())
 	threaten(mice.pick_random())
 	calm = calm
