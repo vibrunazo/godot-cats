@@ -7,6 +7,7 @@
 A song plays once from its start to `leave` and then goes on at `enter`, so its opening is heard only once. Both are places
 in the take, in seconds, with the same music before them. A loud hit right after them hides the change. The last moments
 before `leave` fade over into the ones before `enter`, and the game goes on at `enter` (`loop_offset` in the .import file).
+A `patch` is a file with a part of the take that was changed, and the second it belongs at.
 
 Needs numpy and ffmpeg.
 """
@@ -25,7 +26,8 @@ RATE = 44100
 RECIPES: dict[str, dict] = {
     # 140 beats per minute, so two bars take 3.429 s. The last hit is at 82.329 and rings over the guitar of the opening,
     # which leads to the second hit of the opening at 3.472. Both places are 20 ms before the hit.
-    "title": {"take": "title_metal.flac", "enter": 3.452, "leave": 82.329 + 2 * 4 * 60 / 140 - 0.02, "blend": 0.25, "lufs": -17.0},
+    # The patch has a lead guitar in the place of high strings, which the user found shrill.
+    "title": {"take": "title_metal.flac", "patch": ("title_guitar.flac", 41.166), "enter": 3.452, "leave": 82.329 + 2 * 4 * 60 / 140 - 0.02, "blend": 0.25, "lufs": -17.0},
     # The places of the others come from find_loops.py. The song of the map is calmer than the battles, and softer as well.
     "map": {"take": "map.ogg", "enter": 10.778, "leave": 100.778, "blend": 0.15, "lufs": -19.0},
     "farm": {"take": "farm.ogg", "enter": 10.992, "leave": 93.492, "blend": 0.15, "lufs": -17.0},
@@ -61,6 +63,11 @@ def loudness(sound: np.ndarray) -> float:
 def build(name: str, seams: bool) -> None:
     recipe = RECIPES[name]
     take = read(HERE / "takes" / recipe["take"])
+    if "patch" in recipe:
+        file, second = recipe["patch"]
+        patch = read(HERE / "takes" / file)
+        start = round(second * RATE)
+        take[start:start + len(patch)] = patch
     enter, leave, blend = (round(recipe[key] * RATE) for key in ("enter", "leave", "blend"))
     song = take[:leave].copy()
     share = np.linspace(0.0, 1.0, blend)[:, None]

@@ -41,6 +41,38 @@
    "peak_dbfs": -1.0,
    "rms_dbfs": -14.79
   },
+  "title_guitar.flac": {
+   "tool": "music.cover.ace-step",
+   "model": "ACE-Step/Ace-Step1.5 (turbo DiT + 5Hz LM 1.7B)",
+   "license": "mit",
+   "created": "2027-01-02T15:38:54",
+   "params": {
+    "lyrics": "[Instrumental]",
+    "language": "en",
+    "strength": 1,
+    "noise": 0.45,
+    "edit_min": 0.0,
+    "edit_max": 1.0,
+    "timesig": "4",
+    "steps": 8,
+    "shift": 3.0,
+    "samples": 1,
+    "dit": "acestep-v15-turbo",
+    "offload": false,
+    "force": false,
+    "bpm": 140,
+    "key": "E minor",
+    "caption": "solo electric lead guitar playing a slow heroic melody, singing sustained notes, warm high gain distortion, vibrato, twin guitar harmony, symphonic metal, no drums, no bass, isolated guitar track",
+    "seed": 4200
+   },
+   "seed": 4200,
+   "seconds_to_generate": 18.1,
+   "lm_metadata": {},
+   "duration_seconds": 13.711,
+   "sample_rate": 44100,
+   "channels": 2,
+   "note": "Seconds 41.166 to 54.877 of title_metal.flac with a lead guitar in the place of high strings that were too shrill. Demucs (htdemucs_6s, MIT) took the strings out, their melody was read off the beat, a computed guitar played it an octave lower, and a cover of that with these settings gave the sound."
+  },
   "map.ogg": {
    "tool": "music.generate.ace-step",
    "model": "ACE-Step/Ace-Step1.5 (turbo DiT + 5Hz LM 1.7B)",

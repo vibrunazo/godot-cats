@@ -89,8 +89,7 @@ depend on progress being saved. Saving and unlocking levels do not depend on the
   metal showdown, western standoff and agency jazz. The style the user picks sets the other songs.
 - Title: done on 2026-12-30. The user picked the metal showdown (take 3A of the listening page) by ear. It starts with the first
   lightning, loops without its opening and fades over to the song of the map. Since 2026-12-31 the lightning strikes on its big
-  hits, as the user asked. The other songs
-  should fit it.
+  hits, as the user asked. On 2027-01-02 a lead guitar took the place of its shrill strings. The other songs should fit it.
 - Level themes and the map: done on 2026-12-31. `tools/music/levels.json` holds the styles the user chose from by
   ear: for each place a relaxed one with instruments of the place, and the same place with the guitars of the title song. The
   picks were MA, 2B, 3B, 4B, 5A, 6B, 7D, 8B, 9B and 10B, so mostly the ones with guitars; its "offered" list tells which take that is.
