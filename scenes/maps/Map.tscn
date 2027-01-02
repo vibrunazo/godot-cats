@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bbsagqwxhh84p"]
 
 [ext_resource type="Script" path="res://scenes/maps/RoadGround.gd" id="road_ground"]
+[ext_resource type="Script" path="res://scenes/maps/Scenery.gd" id="scenery"]
 [ext_resource type="PackedScene" path="res://scenes/UI/CircleButton.tscn" id="1"]
 [ext_resource type="Texture2D" uid="uid://cjukm0yly1jlu" path="res://assets/cat02.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://b27sihraj3ckn" path="res://assets/cheese.png" id="3"]
@@ -36,6 +37,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/cheese_stolen.wav" id="snd_cheese_stolen"]
 [ext_resource type="AudioStream" path="res://assets/audio/pups_squeak.wav" id="snd_pups_squeak"]
 [ext_resource type="AudioStream" path="res://assets/audio/king_fall.wav" id="snd_king_fall"]
+
+[sub_resource type="CanvasItemMaterial" id="premultiplied"]
+blend_mode = 4
 
 [sub_resource type="Shortcut" id="Shortcut_pause"]
 events = [Object(InputEventAction,"resource_local_to_scene":false,"resource_name":"","device":0,"action":"pause","pressed":false,"pressed_script":false,"script":null)]
@@ -739,11 +743,18 @@ centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 3504, 3120)
 
-[node name="Road" type="Node2D" parent="." node_paths=PackedStringArray("road_tiles", "meadow")]
+[node name="Road" type="Node2D" parent="." node_paths=PackedStringArray("road_tiles", "meadow", "scenery")]
 texture_filter = 4
 script = ExtResource("road_ground")
 road_tiles = NodePath("../TileRoad")
 meadow = NodePath("../Ground")
+scenery = NodePath("../TileScenery")
+
+[node name="TileScenery" type="TileMapLayer" parent="."]
+texture_filter = 4
+material = SubResource("premultiplied")
+scale = Vector2(0.5, 0.5)
+script = ExtResource("scenery")
 
 [node name="bg-radial" type="Sprite2D" parent="." unique_id=1976895904]
 modulate = Color(0.101961, 0.0196078, 0.101961, 0.352941)

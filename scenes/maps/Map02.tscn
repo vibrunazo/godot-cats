@@ -1,10 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="1"]
 [ext_resource path="res://scenes/maps/Map.tscn" type="PackedScene" id="2"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/farm.ogg" id="song"]
 [ext_resource path="res://assets/ground/field.jpg" type="Texture2D" id="ground"]
 [ext_resource path="res://assets/ground/field.tres" type="Resource" id="kit"]
+[ext_resource path="res://assets/ground/farm.tres" type="TileSet" id="scenery"]
 
 [sub_resource type="Curve2D" id="2"]
 resource_local_to_scene = true
@@ -114,7 +115,11 @@ texture = ExtResource("ground")
 [node name="Road" parent="." index="3"]
 kit = ExtResource("kit")
 
-[node name="Path2D" parent="." index="4"]
+[node name="TileScenery" parent="." index="4"]
+tile_map_data = PackedByteArray("AAAGAAQAAAACAAAAAAADAAQAAAAAAAEAAAAFAAUAAAAAAAMAAAADAAMAAAABAAMAAAACAAUAAAADAAMAAAAHAAIAAAACAAMAAAAMAAMAAAACAAEAAAALAAUAAAAAAAAAAAAIAAUAAAACAAIAAAAKAAIAAAABAAMAAAAAAAUAAAADAAIAAAACAAAAAAABAAMAAAACAAcAAAACAAEAAAADAAgAAAACAAEAAAAGAAcAAAAAAAAAAAAJAAcAAAADAAMAAAAKAAgAAAADAAMAAAAMAAcAAAABAAMAAAAFAAkAAAADAAEAAAA=")
+tile_set = ExtResource("scenery")
+
+[node name="Path2D" parent="." index="7"]
 curve = SubResource("2")
 
 [node name="TimeLabel" parent="UI/HUD/TopBar" index="2"]

@@ -564,6 +564,7 @@ func can_build(pos: Vector2) -> bool:
 	var id: int = $TileRoad.get_cell_source_id(0, cell_pos)
 	
 	if id == 0 : return false
+	if $TileScenery.is_solid(cell_pos): return false
 	if cats_dict.get(cell_pos): return false
 	if !is_inside_map(cell_pos): return false
 	return true

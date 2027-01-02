@@ -185,7 +185,7 @@ wave_list = [{
 "start": 231
 }]
 
-[node name="Path2D" parent="." index="4"]
+[node name="Path2D" parent="." index="7"]
 curve = SubResource("1")
 
 [node name="TimeLabel" parent="UI/HUD/TopBar" index="2"]

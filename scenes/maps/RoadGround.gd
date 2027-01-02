@@ -37,6 +37,8 @@ const FAR: float = 99.0
 @export var road_tiles: TileMap
 ## The picture of the meadow, which the details are spread over.
 @export var meadow: Sprite2D
+## What stands on the ground, which daisies and stones leave room for.
+@export var scenery: Scenery
 ## The part of the level where cats stand and mice walk, in pixels. Fewer details grow in its middle and beside it.
 @export var field: Vector2 = Vector2(1408.0, 768.0)
 ## Another number plants other blades.
@@ -58,6 +60,8 @@ var _waiting: bool = false
 var _until_look: float = 0.0
 ## The tiles of the road as they were laid.
 var _laid_tiles: PackedInt32Array = PackedInt32Array()
+## The scenery as it was then.
+var _laid_scenery: PackedByteArray = PackedByteArray()
 var _grass: MeshInstance2D = null
 
 
@@ -102,9 +106,11 @@ func _process(delta: float) -> void:
 		follow_changes()
 
 
-## Lays the road again if its tiles changed. A TileMap does not tell when its cells do, so this has to look.
+## Lays the road again if its tiles or the scenery changed. A TileMap does not tell when its cells do, so this has to look.
 func follow_changes() -> void:
-	if kit != null and road_tiles != null and road_tiles.get("layer_0/tile_data") != _laid_tiles:
+	if kit == null or road_tiles == null:
+		return
+	if road_tiles.get("layer_0/tile_data") != _laid_tiles or (scenery != null and scenery.tile_map_data != _laid_scenery):
 		lay()
 
 
@@ -128,6 +134,8 @@ func lay() -> void:
 	if kit == null or road_tiles == null:
 		return
 	_laid_tiles = road_tiles.get("layer_0/tile_data")
+	if scenery != null:
+		_laid_scenery = scenery.tile_map_data
 	for cell: Vector2i in road_tiles.get_used_cells(0):
 		var kind: int = kit.places.find(road_tiles.get_cell_atlas_coords(0, cell))
 		if kind != -1:
@@ -288,6 +296,7 @@ func _spread_details() -> Bed:
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()
 	random.seed = random_seed
 	var plain: Color = Color(1.0 / BRIGHTEST, 1.0 / BRIGHTEST, 1.0 / BRIGHTEST)
+	var covered: Dictionary[Vector2i, bool] = scenery.get_covered() if scenery != null else {} as Dictionary[Vector2i, bool]
 	for i: int in range(int(area.get_area() / DETAILS)):
 		var place: Vector2 = area.position + Vector2(random.randf(), random.randf()) * area.size
 		var share: Vector2 = place / field
@@ -297,7 +306,7 @@ func _spread_details() -> Bed:
 		var kind: int = random.rand_weighted(DETAIL_SHARES)
 		for one: int in range(random.randi_range(2, 4) if kind < 3 else 1):
 			var root: Vector2 = place + Vector2(random.randfn(0.0, 13.0), random.randfn(0.0, 11.0))
-			if room_at(root) > DETAIL_ROOM * 0.5:
+			if room_at(root) > DETAIL_ROOM * 0.5 and not covered.has(Vector2i((root / CELL).floor())):
 				bed.add(kit, kit.details, kind, root, 1.0, plain)
 	return bed
 

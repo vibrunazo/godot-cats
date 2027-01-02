@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="1"]
 [ext_resource path="res://scenes/maps/Map.tscn" type="PackedScene" id="2"]
 [ext_resource path="res://assets/ground/meadow.jpg" type="Texture2D" id="3"]
 [ext_resource path="res://assets/ground/meadow.tres" type="Resource" id="4"]
+[ext_resource path="res://assets/ground/garden.tres" type="TileSet" id="scenery"]
 
 [sub_resource type="Curve2D" id="1"]
 resource_local_to_scene = true
@@ -71,7 +72,11 @@ texture = ExtResource("3")
 [node name="Road" parent="." index="3"]
 kit = ExtResource("4")
 
-[node name="Path2D" parent="." index="6"]
+[node name="TileScenery" parent="." index="4"]
+tile_map_data = PackedByteArray("AAAIAAEAAAACAAAAAAAKAAAAAAAAAAIAAAAGAAEAAAACAAIAAAAHAAEAAAACAAIAAAADAAEAAAADAAIAAAAHAAIAAAACAAMAAAACAAAAAAABAAMAAAAAAAUAAAAAAAMAAAADAAUAAAAAAAAAAAACAAUAAAABAAEAAAAGAAUAAAACAAMAAAAMAAMAAAAAAAEAAAAMAAUAAAABAAIAAAAJAAUAAAABAAMAAAABAAcAAAAAAAIAAAAIAAcAAAADAAMAAAAKAAcAAAADAAIAAAAMAAgAAAAAAAMAAAAEAAgAAAABAAMAAAAGAAkAAAABAAIAAAA=")
+tile_set = ExtResource("scenery")
+
+[node name="Path2D" parent="." index="7"]
 curve = SubResource("1")
 
 [node name="TimeLabel" parent="UI/HUD/TopBar" index="2"]

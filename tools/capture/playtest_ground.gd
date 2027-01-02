@@ -39,7 +39,7 @@ func _run() -> void:
 		var road: RoadGround = map.get_node("Road") as RoadGround
 		var tiles: CanvasItem = map.get_node("TileMap") as CanvasItem
 		var order: Array[int] = []
-		for part: String in ["TileMap", "TileRoad", "Ground", "Road", "bg-radial", "Traps", "Path2D", "Cheese"]:
+		for part: String in ["TileMap", "TileRoad", "Ground", "Road", "TileScenery", "bg-radial", "Traps", "Path2D", "Cheese"]:
 			order.append(map.get_node(part).get_index())
 		var sorted: Array[int] = order.duplicate()
 		sorted.sort()
@@ -69,7 +69,9 @@ func _check_road(map: Node2D, road: RoadGround, level: String) -> void:
 	_check(not used.is_empty() and laid == used, "%s: all %d tiles of the road are laid" % [level, used.size()])
 	for layer: Node in map.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).hide()
-	(map.get_node("Cheese") as CanvasItem).hide()
+	# What stands on the ground has colors of its own. `playtest_scenery.gd` checks that none of it lies on the road.
+	for thing: String in ["Cheese", "TileScenery"]:
+		(map.get_node(thing) as CanvasItem).hide()
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var picture: Image = root.get_texture().get_image()

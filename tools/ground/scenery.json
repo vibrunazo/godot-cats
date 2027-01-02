@@ -1,0 +1,37 @@
+{
+  "garden": {
+    "look": "meadow",
+    "sheets": ["garden"],
+    "things": {
+      "cabbage bed": {"cell": [0, 0], "size": [2, 1], "solid": true, "grass": "around"},
+      "pond": {"cell": [2, 0], "size": [2, 2], "solid": true, "grass": "around", "rough": 0.3},
+      "geraniums": {"cell": [0, 1], "solid": true, "grass": "front"},
+      "watering can": {"cell": [1, 1], "solid": true, "grass": "front", "rough": 0.3},
+      "toadstools": {"cell": [0, 2], "solid": false, "grass": "front"},
+      "stump": {"cell": [1, 2], "solid": true, "grass": "front"},
+      "stepping stones": {"cell": [2, 2], "solid": false, "grass": "around"},
+      "pansies": {"cell": [3, 2], "solid": false, "grass": "front"},
+      "hydrangea": {"cell": [0, 3], "solid": true, "grass": "front"},
+      "tall grass": {"cell": [1, 3], "solid": false, "made": "tuft"},
+      "daisies": {"cell": [2, 3], "solid": false, "grass": "front"},
+      "bird bath": {"cell": [3, 3], "solid": true, "grass": "front", "rough": 0.5}
+    }
+  },
+  "farm": {
+    "look": "field",
+    "sheets": ["farm_large", "farm_small"],
+    "things": {
+      "pumpkin patch": {"cell": [0, 0], "size": [2, 1], "solid": true, "grass": "front"},
+      "scarecrow": {"cell": [2, 0], "size": [2, 1], "solid": true, "grass": "front", "straw": "round"},
+      "cart": {"cell": [0, 1], "size": [2, 2], "solid": true, "grass": "front", "straw": "heap"},
+      "bale": {"cell": [2, 1], "solid": true, "grass": "front", "straw": "along"},
+      "pumpkin": {"cell": [3, 1], "solid": true, "grass": "front"},
+      "small pumpkins": {"cell": [2, 2], "solid": true, "grass": "front"},
+      "crate of corn": {"cell": [3, 2], "solid": true, "grass": "front"},
+      "sacks of grain": {"cell": [0, 3], "solid": true, "grass": "front"},
+      "sunflowers": {"cell": [1, 3], "solid": false, "grass": "front"},
+      "corn": {"cell": [2, 3], "solid": false, "grass": "around"},
+      "sheaf": {"cell": [3, 3], "solid": true, "made": "sheaf"}
+    }
+  }
+}
