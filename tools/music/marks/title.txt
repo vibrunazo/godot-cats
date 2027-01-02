@@ -1,5 +1,5 @@
 # title.ogg, 85.738 s
-0.028 Small lightning
+0.028 Big lightning
 3.470 Big lightning
 6.681 Big lightning
 10.327 Big lightning
