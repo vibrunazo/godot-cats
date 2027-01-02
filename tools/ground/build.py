@@ -48,6 +48,59 @@ FOOT: float = 10.0
 BLADES: float = 3.0
 
 
+class Look(NamedTuple):
+    """What a ground is made of. The blades are painted green; `grass` says what fresh, deep and dry green turn into."""
+    grass: tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]] | None
+    road: tuple[float, float, float]
+    ## Some blades stay greener than the others, up to this share of the way.
+    greener: float = 0.0
+    details: str = "details.png"
+    ## More blades with a `.json` like that of the blades, drawn in their own colors.
+    more: str | None = None
+    ## Without the curved blades, as wheat has straight stalks. They are the first half of the blades.
+    straight: bool = False
+    ## How much warmer the dust of the road makes the blades beside it. It would turn gold into orange.
+    dust: float = 0.35
+
+
+## The greens of `surface()` in blades.py.
+GREENS: np.ndarray = np.array([[0.27, 0.55, 0.17], [0.13, 0.36, 0.11], [0.66, 0.62, 0.30]])
+LOOKS: dict[str, Look] = {
+    "meadow": Look(None, (82, 82, 61)),
+    "field": Look(((0.97, 0.90, 0.66), (0.66, 0.60, 0.38), (1.0, 0.97, 0.83)), (98, 76, 54), 0.25, "details_field.png", "ears", True, 0.0),
+    "field_gold": Look(((0.93, 0.78, 0.40), (0.58, 0.44, 0.18), (0.98, 0.90, 0.62)), (98, 76, 54), 0.25, "details_field.png", "ears", True, 0.0),
+}
+
+
+def dye(look: Look, share: float = 1.0) -> np.ndarray:
+    """What turns the greens into the colors of this ground. As it is a matrix, light and shade on a blade stay as they are."""
+    if look.grass is None:
+        return np.eye(3)
+    full = np.linalg.solve(GREENS, np.array(look.grass))
+    return np.eye(3) + (full - np.eye(3)) * share
+
+
+def drawn_blades(parts: Path, look: Look) -> list[tuple[Image.Image, dict[str, float]]]:
+    """Every blade in the colors of this ground, four times as large as in the design, with its root, direction and length."""
+    rng, found = np.random.default_rng(11), []
+    for name in ("blades", look.more):
+        if name is None:
+            continue
+        sheet = np.asarray(Image.open(parts / f"{name}.png").convert("RGBA"), np.float32) / 255
+        facts = json.loads((parts / f"{name}.json").read_text(encoding="utf8"))
+        across = sheet.shape[1] // Meadow.CELL
+        for i, f in enumerate(facts):
+            if name == "blades" and look.straight and i < len(facts) // 2:
+                continue
+            y, x = i // across * Meadow.CELL, i % across * Meadow.CELL
+            cell = sheet[y : y + Meadow.CELL, x : x + Meadow.CELL]
+            if name == "blades" and look.grass is not None:
+                color = np.clip(cell[..., :3] @ dye(look, 1 - look.greener * rng.random() ** 2), 0, 1)
+                cell = np.dstack([color, cell[..., 3]])
+            found.append((Image.fromarray((cell * 255 + 0.5).astype(np.uint8)), f))
+    return found
+
+
 def read(path: Path) -> np.ndarray:
     return np.asarray(Image.open(path).convert("RGBA"), np.float32) / 255
 
@@ -88,20 +141,16 @@ class Meadow:
     ## Sizes of a blade beside each other, 1 is the usual one.
     SIZES: tuple[float, ...] = (0.8, 1.0, 1.2, 1.45)
 
-    def __init__(self, parts: Path, rng: np.random.Generator, short: float) -> None:
+    def __init__(self, drawn: list[tuple[Image.Image, dict[str, float]]], rng: np.random.Generator, short: float) -> None:
         """`short` is the size of the usual blade, 1 is that of the design."""
         self.rng, self.short = rng, short
-        sheet = Image.open(parts / "blades.png")
-        facts = json.loads((parts / "blades.json").read_text(encoding="utf8"))
-        across = sheet.width // self.CELL
-        self.ways = np.array([f["way"] for f in facts])
+        self.ways = np.array([f["way"] for _, f in drawn])
         self.sizes: list[list[Blade]] = []
         for size in self.SIZES:
             # The sheet is four times as large as the design.
             k, row = size * short * SCALE / 4, []
-            for i, f in enumerate(facts):
-                x, y = i % across * self.CELL, i // across * self.CELL
-                small = sheet.crop((x, y, x + self.CELL, y + self.CELL)).resize((round(self.CELL * k),) * 2, Image.LANCZOS)
+            for picture, f in drawn:
+                small = picture.resize((round(self.CELL * k),) * 2, Image.LANCZOS)
                 left, top, right, bottom = small.getchannel("A").point(lambda a: 255 if a > 4 else 0).getbbox()
                 picture = np.asarray(small.crop((left, top, right, bottom)), np.float32) / 255
                 reach = f["length"] * k
@@ -153,12 +202,13 @@ def weather(rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
     return noise(rng, shape, 620), noise(rng, shape, 380) * 0.65 + noise(rng, shape, 150) * 0.35
 
 
-def build_meadow(parts: Path, sun: np.ndarray, lush: np.ndarray, rng: np.random.Generator, short: float) -> Image.Image:
+def build_meadow(look: Look, drawn: list[tuple[Image.Image, dict[str, float]]], sun: np.ndarray, lush: np.ndarray, rng: np.random.Generator, short: float) -> Image.Image:
     shape = sun.shape
     # What shows between the blades: the shade at the foot of the grass.
     grain = ndimage.gaussian_filter(rng.standard_normal(shape), 1.1)
     ground = (np.array([0.17, 0.40, 0.125]) + np.array([0.07, 0.10, 0.03]) * noise(rng, shape, 620)[..., None]) * (1 + 0.06 * grain / grain.std())[..., None]
-    grow(ground, Meadow(parts, rng, short), sun, lush, rng)
+    ground = ground @ dye(look)
+    grow(ground, Meadow(drawn, rng, short), sun, lush, rng)
     picture = Image.fromarray((np.clip(ground, 0, 1) * 255 + 0.5).astype(np.uint8))
     size = (round(shape[1] * FINISHED / SCALE), round(shape[0] * FINISHED / SCALE))
     return picture.resize(size, Image.LANCZOS)
@@ -175,7 +225,7 @@ class RoadTile(NamedTuple):
     length: float
 
 
-def build_road(parts: Path, rng: np.random.Generator) -> tuple[Image.Image, list[RoadTile]]:
+def build_road(parts: Path, look: Look, rng: np.random.Generator) -> tuple[Image.Image, list[RoadTile]]:
     """The road tiles with the bare foot of the grass around them, and what the game has to know about their edges."""
     black, white = read(parts / "road_black.png"), read(parts / "road_white.png")
     tile, around = CELL * SCALE, CELL * SCALE + 2 * MARGIN
@@ -191,9 +241,9 @@ def build_road(parts: Path, rng: np.random.Generator) -> tuple[Image.Image, list
             # The road goes on beyond the tile, so its end there is no edge.
             wide = np.pad(inside, 64, mode="edge")
             room = (ndimage.distance_transform_edt(~wide) - ndimage.distance_transform_edt(wide))[64:-64, 64:-64]
-            road = np.clip(np.array([82, 82, 61]) / 255 * (1 + 0.07 * rng.standard_normal((tile, tile)))[..., None] * (w[..., :3] - b[..., :3]) + b[..., :3], 0, 1)
+            road = np.clip(np.array(look.road) / 255 * (1 + 0.07 * rng.standard_normal((tile, tile)))[..., None] * (w[..., :3] - b[..., :3]) + b[..., :3], 0, 1)
             alpha = b[..., 3:]
-            foot = np.array([0.243, 0.404, 0.147]) * (1 + 0.06 * ndimage.gaussian_filter(rng.standard_normal((tile, tile)), 1.1) * 3.9)[..., None]
+            foot = np.array([0.243, 0.404, 0.147]) @ dye(look) * (1 + 0.06 * ndimage.gaussian_filter(rng.standard_normal((tile, tile)), 1.1) * 3.9)[..., None]
             covers = (1 - alpha) * np.clip((FOOT * SCALE - room) / (0.6 * FOOT * SCALE), 0, 1)[..., None]
             total = alpha + covers
             # Empty pixels keep the color of the grass, so they leave no dark rim when the picture is scaled.
@@ -212,28 +262,24 @@ def build_road(parts: Path, rng: np.random.Generator) -> tuple[Image.Image, list
     return Image.fromarray((np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)), tiles
 
 
-def build_blades(parts: Path, short: float) -> tuple[Image.Image, np.ndarray, np.ndarray, np.ndarray]:
+def build_blades(parts: Path, look: Look, drawn: list[tuple[Image.Image, dict[str, float]]], short: float) -> tuple[Image.Image, np.ndarray, np.ndarray, np.ndarray]:
     """All blades and details closely packed in one picture. For each: its place in the picture (x, y, width, height), its top
     left corner from its root and its size, and for blades also their middle and their tip from the root, in pixels of the game.
     The last array has the eight blades nearest to each of 64 directions."""
-    drawn = Image.open(parts / "blades.png")
-    facts = json.loads((parts / "blades.json").read_text(encoding="utf8"))
-    cell, across = Meadow.CELL, drawn.width // Meadow.CELL
     k = short * BLADES / 4
     pieces: list[tuple[Image.Image, list[float]]] = []
-    for i, f in enumerate(facts):
-        x, y = i % across * cell, i // across * cell
-        small = drawn.crop((x, y, x + cell, y + cell)).resize((round(cell * k),) * 2, Image.LANCZOS)
+    for picture, f in drawn:
+        small = picture.resize((round(Meadow.CELL * k),) * 2, Image.LANCZOS)
         left, top, right, bottom = small.getchannel("A").point(lambda a: 255 if a > 4 else 0).getbbox()
         root, game = (f["x"] * k, f["y"] * k), 1 / BLADES
         reach = f["length"] * short / 4
         pieces.append((small.crop((left, top, right, bottom)), [
             (left - root[0]) * game, (top - root[1]) * game, (right - left) * game, (bottom - top) * game,
             (f["middle_x"] - f["x"]) * short / 4, (f["middle_y"] - f["y"]) * short / 4, np.cos(f["way"]) * reach, np.sin(f["way"]) * reach]))
-    details = Image.open(parts / "details.png").convert("RGBA")
+    details = Image.open(parts / look.details).convert("RGBA")
     for i in range(details.width // 64):
         pieces.append((details.crop((i * 64, 0, i * 64 + 64, 64)), [-16.0, -16.0, 32.0, 32.0, 0.0, 0.0, 0.0, 0.0]))
-    sheet, rows = Image.new("RGBA", (512, 2048), (60, 120, 40, 0)), np.zeros((len(pieces), 12))
+    sheet, rows = Image.new("RGBA", (512, 2048), (*(np.array([0.235, 0.47, 0.157]) @ dye(look) * 255).astype(int).tolist(), 0)), np.zeros((len(pieces), 12))
     x = y = high = 2
     for i in sorted(range(len(pieces)), key=lambda n: -pieces[n][0].height):
         picture, where = pieces[i]
@@ -244,12 +290,17 @@ def build_blades(parts: Path, short: float) -> tuple[Image.Image, np.ndarray, np
         x, high = x + picture.width + 2, max(high, picture.height)
     sheet = sheet.crop((0, 0, sheet.width, (y + high + 2 + 3) // 4 * 4))
     rows[:, :4] /= [sheet.width, sheet.height, sheet.width, sheet.height]
-    ways = np.array([f["way"] for f in facts])
+    ways = np.array([f["way"] for _, f in drawn])
     off = np.abs((ways[None] - np.arange(64)[:, None] * 2 * np.pi / 64 + np.pi) % (2 * np.pi) - np.pi)
-    return sheet, rows[: len(facts)], rows[len(facts) :], np.argsort(off, 1)[:, :8]
+    return sheet, rows[: len(drawn)], rows[len(drawn) :], np.argsort(off, 1)[:, :8]
 
 
-def write_kit(path: Path, tiles: list[RoadTile], blades: np.ndarray, details: np.ndarray, nearest: np.ndarray, sun: np.ndarray, lush: np.ndarray) -> None:
+def file_of(name: str, part: str) -> str:
+    """The name of a picture of the road or the blades: those of the meadow came first and have no other name in front."""
+    return f"{part}.png" if name == "meadow" else f"{name}_{part}.png"
+
+
+def write_kit(path: Path, name: str, look: Look, tiles: list[RoadTile], blades: np.ndarray, details: np.ndarray, nearest: np.ndarray, sun: np.ndarray, lush: np.ndarray) -> None:
     """The numbers for the game, as a `GroundKit`."""
     sun, lush = (field[16 * SCALE :: 32 * SCALE, 16 * SCALE :: 32 * SCALE].round(3) for field in (sun, lush))
 
@@ -261,8 +312,8 @@ def write_kit(path: Path, tiles: list[RoadTile], blades: np.ndarray, details: np
         f"""[gd_resource type="Resource" script_class="GroundKit" format=3]
 
 [ext_resource type="Script" path="res://scripts/GroundKit.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/ground/road.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/ground/blades.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/ground/{file_of(name, "road")}" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ground/{file_of(name, "blades")}" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -280,27 +331,31 @@ nearest = {numbers("PackedInt32Array", nearest)}
 sun = {numbers("PackedFloat32Array", sun)}
 lush = {numbers("PackedFloat32Array", lush)}
 meadow_size = Vector2i({sun.shape[1]}, {sun.shape[0]})
+dust = {look.dust}
 """, encoding="utf8", newline="\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("out", type=Path, nargs="?", default=ROOT / "assets/ground")
+    parser.add_argument("--look", choices=list(LOOKS), default="meadow", help="which ground to make")
     parser.add_argument("--parts", type=Path, default=ROOT / "tools/ground/parts")
     parser.add_argument("--short", type=float, default=0.25, help="length of the blades, 1 is that of the design")
     parser.add_argument("--seed", type=int, default=3)
     parser.add_argument("--keep-meadow", action="store_true", help="leave the picture of the meadow as it is, which saves most of the time")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
+    look, name = LOOKS[args.look], args.look
+    drawn = drawn_blades(args.parts, look)
     rng = np.random.default_rng(args.seed)
     sun, lush = weather(rng)
     if not args.keep_meadow:
-        build_meadow(args.parts, sun, lush, rng, args.short).save(args.out / "meadow.jpg", quality=90)
-    road, tiles = build_road(args.parts, np.random.default_rng(args.seed + 1))
-    road.save(args.out / "road.png", optimize=True)
-    plants, blades, details, nearest = build_blades(args.parts, args.short)
-    plants.save(args.out / "blades.png", optimize=True)
-    write_kit(args.out / "meadow.tres", tiles, blades, details, nearest, sun, lush)
+        build_meadow(look, drawn, sun, lush, rng, args.short).save(args.out / f"{name}.jpg", quality=90)
+    road, tiles = build_road(args.parts, look, np.random.default_rng(args.seed + 1))
+    road.save(args.out / file_of(name, "road"), optimize=True)
+    plants, blades, details, nearest = build_blades(args.parts, look, drawn, args.short)
+    plants.save(args.out / file_of(name, "blades"), optimize=True)
+    write_kit(args.out / f"{name}.tres", name, look, tiles, blades, details, nearest, sun, lush)
     print(f"{len(tiles)} road tiles, {len(blades)} blades on {plants.size}")
     for file in sorted(args.out.iterdir()):
         if file.suffix in (".jpg", ".png", ".tres"):

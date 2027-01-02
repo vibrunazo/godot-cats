@@ -273,7 +273,7 @@ func _reaches(rooms: PackedByteArray, blades: PackedFloat32Array, blade: int, ro
 ## The color of a blade: warm in the sun and where the dust of the road reaches. It is multiplied by its strength, as the picture
 ## of the blades is by its alpha. Otherwise the dark shadows around a blade get into its color when the game draws it smaller.
 func _tint(room: float, sun: float, light: float, strength: float) -> Color:
-	var warmth: float = clampf(1.0 - room / 30.0, 0.0, 1.0) * 0.35 + sun * 0.5
+	var warmth: float = clampf(1.0 - room / 30.0, 0.0, 1.0) * kit.dust + sun * 0.5
 	var bright: Vector3 = (Vector3.ONE + WARM * warmth) * light * strength / BRIGHTEST
 	return Color(bright.x, bright.y, bright.z, strength)
 

@@ -38,3 +38,5 @@ const NEAREST: int = 8
 ## How well the grass grows there, in the same places.
 @export var lush: PackedFloat32Array = PackedFloat32Array()
 @export var meadow_size: Vector2i = Vector2i.ONE
+## How much warmer the dust of the road makes the blades beside it, from 0 to 1.
+@export var dust: float = 0.35

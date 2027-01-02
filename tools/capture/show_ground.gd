@@ -26,8 +26,9 @@ func _run() -> void:
 		picture.generate_mipmaps()
 		map.get_node("Ground").texture = ImageTexture.create_from_image(picture)
 		map.call("_show_ground")
-		if map.get_node("Road").get("kit") == null:
-			map.get_node("Road").set("kit", load("res://assets/ground/meadow.tres"))
+		# The road and the blades that belong to the picture, or those of the meadow.
+		var kit: String = "res://assets/ground/%s.tres" % str(args["ground"]).get_file().get_basename()
+		map.get_node("Road").set("kit", load(kit if ResourceLoader.exists(kit) else "res://assets/ground/meadow.tres"))
 	for order: String in str(args["cats"]).split(";", false):
 		var cell: PackedStringArray = order.get_slice("@", 1).split(",")
 		map.action_pressed(order.get_slice("@", 0), null)
