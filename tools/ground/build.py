@@ -67,8 +67,7 @@ class Look(NamedTuple):
 GREENS: np.ndarray = np.array([[0.27, 0.55, 0.17], [0.13, 0.36, 0.11], [0.66, 0.62, 0.30]])
 LOOKS: dict[str, Look] = {
     "meadow": Look(None, (82, 82, 61)),
-    "field": Look(((0.97, 0.90, 0.66), (0.66, 0.60, 0.38), (1.0, 0.97, 0.83)), (98, 76, 54), 0.25, "details_field.png", "ears", True, 0.0),
-    "field_gold": Look(((0.93, 0.78, 0.40), (0.58, 0.44, 0.18), (0.98, 0.90, 0.62)), (98, 76, 54), 0.25, "details_field.png", "ears", True, 0.0),
+    "field": Look(((0.93, 0.78, 0.40), (0.58, 0.44, 0.18), (0.98, 0.90, 0.62)), (98, 76, 54), 0.25, "details_field.png", "ears", True, 0.0),
 }
 
 

@@ -80,8 +80,9 @@ trademark check. "Cats vs Mice" is close to several existing games about cats de
 
 - **Ground:** level 1 lies on a meadow made by `tools/ground/build.py` from the blades in `terrain.afdesign`, and the game lays its
   road on it (see "Grounds of the levels" in `AGENTS.md`). Any other level can use the same picture with its own road. The
-  other levels still draw `assets/terrain.png`. The golden field and the dark lawn can use the same blades in other colors;
-  desert, snow and floors need a material of their own in the same script.
+  golden field of level 2 is made from the same blades in other colors, with ears of wheat, poppies and cornflowers. The other
+  levels still draw `assets/terrain.png`. The dark lawn of level 6 can use the same blades; desert, snow and floors need a
+  material of their own in the same script.
 - **Food:** one sprite per level instead of `cheese.png`, on the road's end and next to the life counter. The bait on the
   Handy cat's traps can stay cheese.
 - **Texts:** English and pt_BR.

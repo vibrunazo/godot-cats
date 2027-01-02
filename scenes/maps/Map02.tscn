@@ -1,8 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource path="res://assets/fonts/Merienda-Regular.ttf" type="FontFile" id="1"]
 [ext_resource path="res://scenes/maps/Map.tscn" type="PackedScene" id="2"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/farm.ogg" id="song"]
+[ext_resource path="res://assets/ground/field.jpg" type="Texture2D" id="ground"]
+[ext_resource path="res://assets/ground/field.tres" type="Resource" id="kit"]
 
 [sub_resource type="Curve2D" id="2"]
 resource_local_to_scene = true
@@ -105,6 +107,12 @@ wave_list = [{
 
 [node name="TileRoad" parent="." index="1"]
 layer_0/tile_data = PackedInt32Array(65537, 65536, 2, 65538, 0, 2, 65539, 0, 2, 65540, 131072, 2, 65542, 65536, 2, 65543, 0, 2, 65544, 0, 2, 65545, 131072, 2, 131073, 0, 3, 131076, 65536, 3, 131077, 0, 2, 131078, 131072, 3, 131081, 0, 3, 196609, 0, 3, 196617, 0, 3, 262145, 131072, 5, 262153, 65536, 3, 262154, 0, 2, 262155, 65536, 4)
+
+[node name="Ground" parent="." index="2"]
+texture = ExtResource("ground")
+
+[node name="Road" parent="." index="3"]
+kit = ExtResource("kit")
 
 [node name="Path2D" parent="." index="4"]
 curve = SubResource("2")
