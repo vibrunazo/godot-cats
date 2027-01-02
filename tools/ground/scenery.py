@@ -4,10 +4,11 @@
     python tools/ground/scenery.py farm captures/ground/try   # to try something out
 
 Affinity draws the things (`tools/affinity/scenery_garden.js`, `scenery_farm.js`), and their pictures lie in `parts/`. This script
-gives them what ties them to the ground around them: a fine grain as the road has it, blades of the same grass over their foot,
-and straw from the same blades on everything that is made of it. Tall grass and the sheaf consist of blades alone.
+gives them what ties them to the ground around them: a fine grain as the road has it, the long shadow that the user's scratching
+posts throw to the right behind them, blades of the same grass over their foot, and straw from the same blades on everything that is made of it. Tall grass and the sheaf consist of blades alone.
 `scenery.json` says which cells of a sheet each thing has, whether it is solid, so no cat can stand there, and how the grass grows
-over it: `around` something flat, or mostly in `front` of something that stands. It takes a few seconds.
+over it: `around` something flat, or mostly in `front` of something that stands. `low` is the height of something flat in pixels
+of the drawing, which gets a short shadow, and `deep` how far up its picture grass may grow in front. It takes a few seconds.
 The light comes from the top left in all of them, so flipping or turning a tile in the editor makes it look wrong.
 """
 
@@ -25,6 +26,11 @@ from scipy import ndimage
 from build import CELL, LOOKS, ROOT, SCALE, Meadow, drawn_blades, read
 
 TILE: int = CELL * SCALE
+## Room around each thing in the finished picture, so its shadow and the grass at its foot may reach out of its cells.
+ROOM: int = 48
+## How far a shadow leans to the right and how long it is, both for each pixel of height, as on the scratching posts.
+LEAN: float = 0.45
+LONG: float = 0.5
 ## What the drawings fill straw with, on average, before this script covers it.
 GRAY: float = 0.68
 
@@ -59,18 +65,19 @@ def outline(solid: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return room, across / steep, down / steep
 
 
-def grass_over(ground: np.ndarray, meadow: Meadow, rng: np.random.Generator, grows: str) -> None:
+def grass_over(ground: np.ndarray, meadow: Meadow, rng: np.random.Generator, grows: str, deep: int) -> None:
     """Grass rooted just outside a thing, with its tips over the edge, as along the road. In `front` most of it grows below the
-    thing, since that hides the grass behind it."""
+    thing, since that hides the grass behind it, and none higher than `deep` above its lowest place, where it is off the ground."""
     # Gaps between petals are no edges, and thin things such as a handle lie on top of the grass.
     solid = ndimage.binary_opening(ndimage.binary_closing(np.pad(ground[..., 3] > 0.93, 20), iterations=9), iterations=8)[20:-20, 20:-20]
     room, out_x, out_y = outline(solid)
+    foot = np.nonzero(solid.any(1))[0][-1]
     places = np.argwhere((room > 0.5) & (room < 9))
     length = ((room > 0) & (room <= 1)).sum() / SCALE
     count = int(length * (1.25 if grows == "around" else 1.4))
     for y, x in sorted(places[rng.integers(0, len(places), count)].tolist()):
         u, v = out_x[y, x], out_y[y, x]
-        if grows == "front" and rng.random() > np.clip(0.42 + 0.9 * v, 0.06, 1):
+        if grows == "front" and (y < foot - deep or rng.random() > np.clip(0.42 + 0.9 * v, 0.06, 1)):
             continue
         for size in range(int(rng.integers(0, 3)), -1, -1):
             way = np.arctan2(-v, -u) + rng.normal(0, 0.75)
@@ -82,21 +89,24 @@ def grass_over(ground: np.ndarray, meadow: Meadow, rng: np.random.Generator, gro
 
 
 def straw_on(shape: np.ndarray, meadow: Meadow, rng: np.random.Generator, lies: str) -> np.ndarray:
-    """Covers a gray shape with straw and keeps its light and shade. It lies `along` a bale, `round` a hat or in a `heap`."""
+    """Covers a gray shape with straw and keeps its light and shade. It lies `along` a bale, in a `heap`, or `round` a hat,
+    where smaller pieces elsewhere, such as at the cuffs, point away from it."""
     h, w = shape.shape[:2]
     solid = shape[..., 3] > 0.5
     straw = np.ones((h, w, 4), np.float32) * np.array([0.50, 0.36, 0.13, 1], np.float32)
     places = np.argwhere(ndimage.binary_dilation(solid, iterations=10))
-    middle = np.argwhere(solid).mean(0)
+    parts, count = ndimage.label(ndimage.binary_dilation(solid, iterations=10))
+    hat = 1 + int(np.argmax(ndimage.sum_labels(solid, parts, range(1, count + 1))))
+    middle = np.argwhere(solid & (parts == hat)).mean(0)
     for y, x in places[rng.integers(0, len(places), len(places) // 26)]:
         way = {"along": rng.integers(2) * np.pi + rng.normal(0, 0.16), "heap": rng.uniform(0, 2 * np.pi),
-               "round": np.arctan2(y - middle[0], x - middle[1]) + np.pi * (0.5 + rng.integers(2)) + rng.normal(0, 0.16)}[lies]
+               "round": np.arctan2(y - middle[0], x - middle[1]) + (np.pi * (0.5 + rng.integers(2)) if parts[y, x] == hat else 0) + rng.normal(0, 0.16)}[lies]
         plant(straw, meadow, x, y, way, int(rng.integers(1, 4)), rng.uniform(0.82, 1.22))
-    covered = multiplied(np.dstack([np.clip(straw[..., :3] * shape[..., :3] / GRAY * 1.1, 0, 1), shape[..., 3]]))
+    covered = multiplied(np.dstack([np.clip(straw[..., :3] * (shape[..., :3] / GRAY) ** 1.35 * 1.1, 0, 1), shape[..., 3]]))
     # Single straws stick out.
     room, out_x, out_y = outline(solid)
     rim = np.argwhere((room < -3) & (room > -9))
-    for y, x in rim[rng.integers(0, len(rim), int(((room > 0) & (room <= 1)).sum() / (30 if lies == "round" else 9)))]:
+    for y, x in rim[rng.integers(0, len(rim), int(((room > 0) & (room <= 1)).sum() / (70 if lies == "round" else 9)))]:
         plant(covered, meadow, x, y, np.arctan2(out_y[y, x], out_x[y, x]) + rng.normal(0, 0.7), int(rng.integers(0, 2)), rng.uniform(0.95, 1.25))
     return covered
 
@@ -105,6 +115,32 @@ def shadowed(piece: np.ndarray, soft: float = 8.0) -> np.ndarray:
     """The picture with a shadow around it, like the outer shadow of the drawings."""
     ground = np.zeros_like(piece)
     ground[..., 3] = np.clip(ndimage.gaussian_filter(piece[..., 3], soft) * 0.75, 0, 0.6)
+    over(ground, piece)
+    return ground
+
+
+def cast(piece: np.ndarray, low: int) -> np.ndarray:
+    """The shadow that the light from the top left throws to the right behind a thing. Each part of it that stands by itself,
+    such as a toadstool, throws its own from its foot."""
+    shade = np.zeros(piece.shape[:2], np.float32)
+    solid = ndimage.binary_closing(piece[..., 3] > 0.5, iterations=3)
+    if low:
+        for shift in range(0, int(low * LEAN * 1.6) + 1, 2):
+            shade = np.maximum(shade, ndimage.shift(solid.astype(np.float32), (0, shift), order=0))
+    else:
+        parts, count = ndimage.label(solid)
+        for i in range(1, count + 1):
+            part = parts == i
+            if part.sum() < 300:
+                continue
+            foot = np.nonzero(part.any(1))[0][-1] - 6
+            lean = [[1 / LONG, 0], [LEAN / LONG, 1]]
+            shade = np.maximum(shade, ndimage.affine_transform(part.astype(np.float32), lean, (foot - foot / LONG, -foot * LEAN / LONG), order=1))
+    shade = ndimage.gaussian_filter(shade, 4 if low else 8) * 0.55
+    # It ends softly where the picture does.
+    edge = np.minimum.outer(*(np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / 36, 0, 1) for n in shade.shape))
+    ground = np.zeros_like(piece)
+    ground[..., 3] = shade * edge
     over(ground, piece)
     return ground
 
@@ -149,8 +185,9 @@ def build(name: str, parts: Path, out: Path, seed: int) -> None:
                 piece = read(path)
                 layers[layer] = np.maximum(layers[layer], piece) if layer in layers else piece
     # Two sheets never fill the same cell, and an empty pixel is zero, so the larger value is the drawn one.
-    shape = layers[""].shape
-    sheet = np.zeros(shape, np.float32)
+    rows, columns = (n // TILE for n in layers[""].shape[:2])
+    region = TILE + 2 * ROOM
+    sheet = np.zeros((rows * region, columns * region, 4), np.float32)
     for thing in facts["things"].values():
         (column, row), (wide, high) = thing["cell"], thing.get("size", [1, 1])
         part = np.s_[row * TILE : (row + high) * TILE, column * TILE : (column + wide) * TILE]
@@ -168,9 +205,12 @@ def build(name: str, parts: Path, out: Path, seed: int) -> None:
         size = picture.shape[:2]
         fine, broad = (ndimage.gaussian_filter(rng.standard_normal(size), soft) for soft in (1.0, 5.0))
         picture[..., :3] = np.minimum(picture[..., :3] * (1 + rough * (0.045 * fine / fine.std() + 0.025 * broad / broad.std()))[..., None], picture[..., 3:])
+        # A thing of several cells lies in the middle of as many regions of the finished picture.
+        picture = np.pad(picture, ((high * ROOM, high * ROOM), (wide * ROOM, wide * ROOM), (0, 0)))
+        picture = cast(picture, thing.get("low", 0))
         if "grass" in thing:
-            grass_over(picture, meadow, rng, thing["grass"])
-        sheet[part] = picture
+            grass_over(picture, meadow, rng, thing["grass"], thing.get("deep", 34))
+        sheet[row * region : (row + high) * region, column * region : (column + wide) * region] = picture
     color = np.where(sheet[..., 3:] > 0, sheet[..., :3] / np.maximum(sheet[..., 3:], 1e-6), 0)
     finished = np.clip(np.dstack([color, sheet[..., 3]]), 0, 1)
     out.mkdir(parents=True, exist_ok=True)
@@ -198,7 +238,7 @@ def write_tiles(path: Path, name: str, things: dict[str, Any]) -> None:
 [sub_resource type="TileSetAtlasSource" id="{name}"]
 resource_name = "{name}"
 texture = ExtResource("1")
-texture_region_size = Vector2i({TILE}, {TILE})
+texture_region_size = Vector2i({TILE + 2 * ROOM}, {TILE + 2 * ROOM})
 use_texture_padding = false
 {chr(10).join(tiles)}
 

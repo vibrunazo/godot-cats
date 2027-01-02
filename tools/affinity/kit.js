@@ -16,7 +16,7 @@ const { ShapeEllipse } = require('/shapes.js');
 let doc = null;
 // One layer whose bevel, inner shadow and outer shadow are the source for every new layer's effects.
 let style = null;
-// The Cat01 document that lends its effects to a canvas(), closed together with it.
+// The document that lends its effects to a canvas(), closed together with it.
 let lender = null;
 // Added to every coordinate of path() and oval(), so a small prop can be drawn from its own 0, 0.
 let origin = [0, 0];
@@ -36,10 +36,10 @@ function open(name) {
   return doc.currentSpread;
 }
 
-/** Starts an empty transparent document in pixels, for art larger than the sprites. Its effects come from Cat01. */
-function canvas(width, height) {
-  open('cat01');
-  styleFrom(get('body'));
+/** Starts an empty transparent document in pixels, for art larger than the sprites. Its effects come from a layer of a design. */
+function canvas(width, height, design = 'cat01', part = 'body') {
+  open(design);
+  styleFrom(get(part));
   lender = doc;
   const options = NewDocumentOptions.createDefault();
   options.units = lender.units;
