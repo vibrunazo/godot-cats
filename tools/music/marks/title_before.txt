@@ -1,0 +1,26 @@
+# title.ogg, 85.738 s: the lightning of build 25, before it was marked by ear
+0.028 Big lightning
+3.470 Big lightning
+6.681 Big lightning
+10.327 Big lightning
+12.755 Small lightning
+13.753 Big lightning
+20.609 Small lightning
+27.468 Small lightning
+34.324 Small lightning
+41.182 Big lightning
+48.039 Small lightning
+54.897 Big lightning
+60.896 Small lightning
+61.754 Big lightning
+64.326 Small lightning
+68.610 Big lightning
+70.753 Small lightning
+71.611 Small lightning
+72.038 Big lightning
+75.468 Big lightning
+77.610 Small lightning
+78.468 Small lightning
+78.897 Big lightning
+82.327 Big lightning
+84.899 Small lightning

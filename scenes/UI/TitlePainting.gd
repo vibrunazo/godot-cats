@@ -19,8 +19,6 @@ const SAME_STRIKE: float = 0.25
 
 ## Light on the whole painting at the peak of a strike.
 @export var flash_color: Color = Color(1.32, 1.3, 1.5)
-## Light on the painting before the first strike reveals it.
-@export var dark_color: Color = Color(0.1, 0.09, 0.17)
 ## The song that lightning keeps time with. Without one, only the first strike falls.
 @export var song: AudioStreamPlayer
 ## The big hits of the song, in order: x is the second it falls on, y how strong its lightning is, from 0 to 1. Those from
@@ -70,7 +68,6 @@ func _ready() -> void:
 	el_bolt_right.hide()
 	resized.connect(_fit)
 	_fit()
-	_reveal()
 
 
 ## Scales the painting so it covers the whole screen, whatever its shape.
@@ -80,10 +77,8 @@ func _fit() -> void:
 	el_stage.position = (size - PAINTING_SIZE * cover) / 2.0
 
 
-## Opens on a dark battlefield, which the first lightning lights up.
-func _reveal() -> void:
-	el_stage.modulate = dark_color
-	await get_tree().create_timer(0.35).timeout
+## Starts the fight with the first lightning, once the player can see the battlefield.
+func open() -> void:
 	strike(el_bolt_main, 1.0)
 	threaten(cats.pick_random())
 	threaten(mice.pick_random())

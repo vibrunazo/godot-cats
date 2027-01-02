@@ -33,9 +33,9 @@ func _run() -> void:
 	fighters.append_array(painting.get("cats"))
 	fighters.append_array(painting.get("mice"))
 	for frame: int in range(given["frames"].to_int()):
-		# A cat and a mouse at a time, after the first lightning.
-		if frame >= 60 and frame % 40 == 20:
-			var pair: int = (frame / 40 - 1) % 3
+		# A cat and a mouse at a time, after the first lightning, which waits until the title has faded in.
+		if frame >= 100 and frame % 40 == 20:
+			var pair: int = (frame / 40 - 2) % 3
 			painting.call("threaten", fighters[pair])
 			painting.call("threaten", fighters[pair + 3])
 		await RenderingServer.frame_post_draw

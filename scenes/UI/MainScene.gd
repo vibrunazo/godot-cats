@@ -11,16 +11,22 @@ static var starts_on_map: bool = false
 
 ## How long a song takes to fade out when the other screen's song starts, in seconds.
 @export var music_fade: float = 1.2
+## How long the title takes to appear out of the dark when the game starts, in seconds. Lightning and music wait for it.
+@export var fade_in: float = 2.0
 
 @onready var el_mainmenu: MainMenu = $"%MainMenu"
 @onready var el_options: OptionsMenu = $CanvasLayer/OptionsMenu
 @onready var el_map: LevelMap = $CanvasLayer/LevelMap
 @onready var el_painting: TitlePainting = $CanvasLayer/Painting
+@onready var el_curtain: ColorRect = $CanvasLayer/Curtain
 @onready var el_title_music: AudioStreamPlayer = $AudioTitle
 @onready var el_map_music: AudioStreamPlayer = $AudioMap
 enum State {START, MAP}
 var state: int = State.START
 var music_tween: Tween
+var curtain_tween: Tween
+## The first lightning has struck, which brings in the name of the game and its song.
+var opened: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -28,11 +34,39 @@ func _ready() -> void:
 #	el_mainmenu.set_focus()
 	if starts_on_map:
 		starts_on_map = false
+		el_curtain.hide()
 		_show_map()
 		# Only the end of the fade is left, so the map is there at once.
 		$Anim.advance($Anim.current_animation_length)
 	else:
 		reset_focus()
+		_fade_in()
+
+
+## Shows the title out of the dark. The fight starts only when it is there in full, so nobody misses the first hit.
+func _fade_in() -> void:
+	el_curtain.show()
+	# The first frames after loading can take long, which would swallow a part of the fade.
+	for i: int in range(2):
+		await get_tree().process_frame
+	# Someone in a hurry may have pressed a button in the meantime.
+	if not opened:
+		_lift_curtain(fade_in)
+		curtain_tween.tween_callback(_open_title)
+
+
+func _lift_curtain(seconds: float) -> void:
+	if curtain_tween:
+		curtain_tween.kill()
+	curtain_tween = create_tween()
+	curtain_tween.tween_property(el_curtain, "color:a", 0.0, seconds)
+	curtain_tween.tween_callback(el_curtain.hide)
+
+
+func _open_title() -> void:
+	if not opened:
+		opened = true
+		el_painting.open()
 
 
 ## Leaves a battle for the level map.
@@ -62,6 +96,10 @@ func _on_OptionsMenu_closed() -> void:
 func _show_map() -> void:
 	$Anim.play("out")
 	state = State.MAP
+	# The title may still be fading in. What its first lightning shows has to be there when the player comes back.
+	if el_curtain.visible:
+		_lift_curtain($Anim.current_animation_length)
+	_open_title()
 	el_painting.calm = true
 	_change_music(el_title_music, el_map_music)
 	el_map.show()

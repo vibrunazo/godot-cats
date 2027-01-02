@@ -50,8 +50,16 @@ func _run() -> void:
 func _check_lightning() -> void:
 	var main: Node = _open()
 	var title: AudioStreamPlayer = main.get_node("AudioTitle")
-	_check(not title.playing, "the title is silent before the first lightning")
-	await main.get_node("CanvasLayer/Painting").struck
+	var curtain: ColorRect = main.get_node("CanvasLayer/Curtain")
+	var fade: float = main.get("fade_in")
+	_check(not title.playing and curtain.visible and curtain.color.a == 1.0, "the title starts dark and silent")
+	var struck: Array[float] = []
+	main.get_node("CanvasLayer/Painting").struck.connect(func(_power: float) -> void: struck.append(curtain.color.a if curtain.visible else 0.0))
+	await create_timer(fade * 0.5).timeout
+	_check(not title.playing and struck.is_empty() and curtain.color.a > 0.1 and curtain.color.a < 0.9, "halfway through the fade it is still silent (dark %.2f)" % curtain.color.a)
+	while struck.is_empty():
+		await process_frame
+	_check(struck[0] == 0.0, "the first lightning waits until the title is there in full")
 	_check(title.playing, "the first lightning starts the title song")
 	_check(not (main.get_node("AudioMap") as AudioStreamPlayer).playing, "the song of the map does not play on the title")
 	await create_timer(0.5).timeout

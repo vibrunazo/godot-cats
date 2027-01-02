@@ -53,7 +53,7 @@ def film_song(start: float, seconds: float, out: Path) -> Path:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("shape", nargs="*", default=["phone"], help=", ".join(SHAPES))
-    parser.add_argument("--seconds", type=float, default=7.0)
+    parser.add_argument("--seconds", type=float, default=9.0)
     parser.add_argument("--song", type=float, nargs="+", metavar="START", help="film with sound from these seconds of the song on")
     parser.add_argument("--out", type=Path, default=ROOT / "captures/title")
     args = parser.parse_args()
