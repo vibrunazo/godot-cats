@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://bbsagqwxhh84p"]
 
+[ext_resource type="Script" path="res://scenes/maps/RoadGround.gd" id="road_ground"]
 [ext_resource type="PackedScene" path="res://scenes/UI/CircleButton.tscn" id="1"]
 [ext_resource type="Texture2D" uid="uid://cjukm0yly1jlu" path="res://assets/cat02.png" id="2"]
 [ext_resource type="Texture2D" uid="uid://b27sihraj3ckn" path="res://assets/cheese.png" id="3"]
@@ -737,6 +738,12 @@ scale = Vector2(0.6666667, 0.6666667)
 centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 3504, 3120)
+
+[node name="Road" type="Node2D" parent="." node_paths=PackedStringArray("road_tiles", "meadow")]
+texture_filter = 4
+script = ExtResource("road_ground")
+road_tiles = NodePath("../TileRoad")
+meadow = NodePath("../Ground")
 
 [node name="bg-radial" type="Sprite2D" parent="." unique_id=1976895904]
 modulate = Color(0.101961, 0.0196078, 0.101961, 0.352941)

@@ -1,10 +1,12 @@
-"""Shows a level with other pictures as its ground, each with the same cats and mice on it.
+"""Shows a level with other pictures of its meadow, each with the same cats and mice on it.
 
     python tools/capture/show_ground.py Map01 captures/ground none captures/ground/a.jpg
     python tools/capture/show_ground.py Map01 captures/ground none --size 2400x1080 1600x1200
+    python tools/capture/show_ground.py Map05 captures/ground assets/ground/meadow.jpg
 
 The first writes `show_none.png` (the level as it is) and `show_a.png` into `captures/ground`, the second the level on a phone and
-on a tablet as `show_none_2400x1080.png` and so on. `tools/ground/build.py` makes such pictures.
+on a tablet as `show_none_2400x1080.png` and so on, the third how a level with plain tiles would look on the meadow.
+`tools/ground/build.py` makes such pictures. The road and the grass along it come from the level.
 """
 
 from __future__ import annotations

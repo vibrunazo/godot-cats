@@ -1,13 +1,14 @@
-"""Lays out the ground of a level as one picture, without tiles: first the road, then the grass that grows around and over its edge.
+"""Makes what the game puts the ground of a meadow level together from: one picture of the grass, which all such levels share,
+the road as tiles, and single blades. `scenes/maps/RoadGround.gd` lays the tiles where `TileRoad` has the road and plants
+the blades along its edge when a level opens, so a level with another road needs no picture of its own.
 
-    python tools/ground/build.py Map01                              # writes assets/ground/Map01.jpg, which the level shows
-    python tools/ground/build.py Map01 captures/ground/try.jpg      # to try something out, see tools/capture/show_ground.py
+    python tools/ground/build.py                          # writes assets/ground/, which the levels show
+    python tools/ground/build.py captures/ground/try      # to try something out
 
-It reads the road from `TileRoad` in the scene of the level, so a level whose road changes needs its picture again
-(`playtest_ground.gd` notices that). It takes about a minute.
-The road keeps the shading of the road tiles in `terrain.afdesign`: a sunken bevel and a soft inner shadow. Affinity exports the
-tiles once filled with black and once with white (`tools/affinity/ground_parts.js`), and since every layer effect changes a color
-in a straight line, those two give the shading for any material: `color * (white - black) + black`.
+It takes about half a minute. The road keeps the shading of the road tiles in `terrain.afdesign`: a sunken bevel and a soft inner
+shadow. Affinity exports the tiles once filled with black and once with white (`tools/affinity/ground_parts.js`), and since
+every layer effect changes a color in a straight line, those two give the shading for any material:
+`color * (white - black) + black`.
 The blades come from `blades.py`, the details from `ground_details.js`, all as PNGs in `parts/`.
 `paint/` has a meadow and an earth painted by Nano Banana. They are not used, since they looked like another game.
 """
@@ -16,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 from typing import NamedTuple
 
@@ -26,24 +26,26 @@ from scipy import ndimage
 
 ROOT: Path = Path(__file__).resolve().parent.parent.parent
 CELL: int = 128
-## Pixels per pixel of the game, while working and in the finished picture. The `Ground` node in Map.tscn undoes the second.
+## Pixels per pixel of the game, while working and in the finished meadow. The `Ground` node in Map.tscn undoes the second.
 SCALE: int = 2
 FINISHED: float = 1.5
 ## The size of a level that fits the screen, in pixels of the game.
 LEVEL: tuple[int, int] = (1664, 768)
 ## Ground around the level: a little at the left and the top for when the camera shakes, and at the right and below what wide
-## phones and tablets show beside the level. Even longer screens see it mirrored, which works as long as no road is in it.
+## phones and tablets show beside the level. Longer screens and higher levels see it mirrored.
 BEFORE: int = 32
 RIGHT: int = 320
 BELOW: int = 640
-
-
-def road_cells(level: str) -> dict[tuple[int, int], tuple[int, int]]:
-    """The road tiles of a level: cell -> place in the tile sheet."""
-    text = (ROOT / f"scenes/maps/{level}.tscn").read_text(encoding="utf8")
-    block = text[text.index('[node name="TileRoad"'):]
-    data = [int(v) for v in re.search(r"tile_data = PackedInt32Array\(([^)]*)", block)[1].split(",")]
-    return {(p & 0xFFFF, p >> 16): (source >> 16, row & 0xFFFF) for p, source, row in zip(data[::3], data[1::3], data[2::3])}
+## The part of the tile sheet that has the road, in cells.
+ROAD_FROM: tuple[int, int] = (0, 2)
+ROAD_SIZE: tuple[int, int] = (3, 4)
+## Pixels around each road tile that repeat its border, so no neighbor shows through when the game scales it.
+MARGIN: int = 4
+## How far the bare foot of the grass reaches from the road, in pixels of the game. It hides the blades of the meadow that the
+## road cuts off, and the game plants new ones on it.
+FOOT: float = 10.0
+## Pixels per pixel of the game for the single blades, which the game draws up to 1.45 times as large as the usual one.
+BLADES: float = 3.0
 
 
 def read(path: Path) -> np.ndarray:
@@ -115,117 +117,194 @@ class Meadow:
         put(ground, blade.picture, x - blade.root[0] + w / 2, y - blade.root[1] + h / 2, tint, strength)
 
 
-def grow(ground: np.ndarray, meadow: Meadow, room: np.ndarray, rng: np.random.Generator) -> None:
-    """A meadow from single blades, all rooted in the grass: short ones everywhere, tufts where it grows well, and a fringe along
-    the road. `room` is the distance to the road, below zero on it. Tips may hang over its edge, but only as far as `over`."""
-    h, w = room.shape
-    sun, lush, patchy = noise(rng, room.shape, 620), noise(rng, room.shape, 380) * 0.65 + noise(rng, room.shape, 150) * 0.35, noise(rng, room.shape, 130)
-    lean = noise(rng, room.shape, 500) * 2 * np.pi
+def grow(ground: np.ndarray, meadow: Meadow, sun: np.ndarray, lush: np.ndarray, rng: np.random.Generator) -> None:
+    """A meadow from single blades: short ones everywhere and tufts where it grows well. `RoadGround.gd` does the same along
+    the road, so numbers that change here may have to change there."""
+    h, w = ground.shape[:2]
+    lean = noise(rng, (h, w), 500) * 2 * np.pi
     warm = np.array([1.14, 1.0, 0.86])
     # Short blades cover less, so there are more of them, and everything about a tuft is closer together.
     short = meadow.short
     places = h * w / short**2
 
-    def reaches(x: float, y: float, blade: Blade, over: float) -> bool:
-        ends = [(int(x + part[0]), int(y + part[1])) for part in (blade.middle, blade.tip)]
-        return all(room[row, column] > -over * SCALE for column, row in ends if 0 <= column < w and 0 <= row < h)
-
     def tint(x: int, y: int) -> np.ndarray:
-        dusty = np.clip(1 - room[y, x] / (30 * SCALE), 0, 1) * 0.35 + sun[y, x] * 0.5
-        return 1 + (warm - 1) * dusty
+        return 1 + (warm - 1) * sun[y, x] * 0.5
 
     for _ in range(int(places / 300)):
         x, y = int(rng.integers(w)), int(rng.integers(h))
-        if room[y, x] < 2:
-            continue
         blade = meadow.pick(lean[y, x] + rng.normal(0, 0.9), int(rng.integers(2)))
-        if reaches(x, y, blade, 5 * short):
-            meadow.plant(ground, x, y, blade, tint(x, y) * rng.uniform(0.78, 1.06), 0.5 + 0.3 * sun[y, x])
-    tufts: list[tuple[int, int, float, bool]] = []
+        meadow.plant(ground, x, y, blade, tint(x, y) * rng.uniform(0.78, 1.06), 0.5 + 0.3 * sun[y, x])
+    tufts: list[tuple[int, int, float]] = []
     for _ in range(int(places / 2300)):
         x, y = int(rng.integers(w)), int(rng.integers(h))
-        if room[y, x] > 6 * SCALE * short and rng.random() < lush[y, x] ** 2.4:
-            tufts.append((x, y, lush[y, x], False))
-    rim = np.argwhere((room > 1) & (room < 4))
-    for y, x in rim[rng.permutation(len(rim))[: int(len(rim) / (60 * short))]]:
-        if rng.random() < 0.25 + 0.9 * patchy[y, x] ** 1.5:
-            tufts.append((int(x), int(y), patchy[y, x], True))
-    slope_y, slope_x = np.gradient(ndimage.gaussian_filter(room, 4))
-    for x, y, rich, edge in sorted(tufts, key=lambda place: place[1]):
-        outward = np.arctan2(-slope_y[y, x], -slope_x[y, x])
-        to_road = np.array([np.cos(outward), np.sin(outward)])
-        count = int(rng.integers(3, 6) + 2 * rich) if edge else int(rng.integers(6, 11) + 5 * rich)
+        if rng.random() < lush[y, x] ** 2.4:
+            tufts.append((x, y, lush[y, x]))
+    for x, y, rich in sorted(tufts, key=lambda place: place[1]):
+        count = int(rng.integers(6, 11) + 5 * rich)
         for i in range(count):
+            blade = meadow.pick(rng.uniform(0, 2 * np.pi), int(rng.integers(0, 3)) + (rich > 0.6))
             light = 0.86 + 0.34 * (i + 1) / count
-            way = outward + rng.normal(0, 0.6) if edge else rng.uniform(0, 2 * np.pi)
-            over = (rng.uniform(4, 15) if edge else 5.0) * short
-            # A blade that would reach too far over the road is swapped for a shorter one.
-            for size in range(int(rng.integers(0, 3)) + (rich > 0.6), -1, -1):
-                blade = meadow.pick(way, size)
-                root = np.array([x + rng.normal(0, 3 * short), y + rng.normal(0, 2.5 * short)])
-                if edge:
-                    # Rooted as far back in the grass as it takes for only the tip to hang over the edge.
-                    root += np.array([-to_road[1], to_road[0]]) * rng.normal(0, 9 * short) - to_road * max(0.0, float(to_road @ blade.tip) - over * SCALE)
-                column, row = int(np.clip(root[0], 0, w - 1)), int(np.clip(root[1], 0, h - 1))
-                if room[row, column] > 1 and reaches(root[0], root[1], blade, over + 2 * short):
-                    meadow.plant(ground, root[0], root[1], blade, tint(x, y) * light, 0.92)
-                    break
+            meadow.plant(ground, x + rng.normal(0, 3 * short), y + rng.normal(0, 2.5 * short), blade, tint(x, y) * light, 0.92)
 
 
-def build(level: str, parts: Path, seed: int, short: float) -> Image.Image:
-    rng = np.random.default_rng(seed)
+def weather(rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+    """Where the meadow is sunny and where it grows well, from 0 to 1."""
     shape = ((BEFORE + LEVEL[1] + BELOW) * SCALE, (BEFORE + LEVEL[0] + RIGHT) * SCALE)
-    black, white = read(parts / "road_black.png"), read(parts / "road_white.png")
-    tile, before = CELL * SCALE, BEFORE * SCALE
-    alpha, gain, lift, inside = np.zeros(shape, np.float32), np.ones((*shape, 3), np.float32), np.zeros((*shape, 3), np.float32), np.zeros(shape, bool)
-    for (cx, cy), (tx, ty) in road_cells(level).items():
-        here = np.s_[before + cy * tile : before + (cy + 1) * tile, before + cx * tile : before + (cx + 1) * tile]
-        from_sheet = np.s_[ty * tile : (ty + 1) * tile, tx * tile : (tx + 1) * tile]
-        b, w = black[from_sheet], white[from_sheet]
-        alpha[here], gain[here], lift[here] = b[..., 3], w[..., :3] - b[..., :3], b[..., :3]
-        inside[here] = b[..., 3] > 0.99
-    room = ndimage.distance_transform_edt(~inside) - ndimage.distance_transform_edt(inside)
+    return noise(rng, shape, 620), noise(rng, shape, 380) * 0.65 + noise(rng, shape, 150) * 0.35
+
+
+def build_meadow(parts: Path, sun: np.ndarray, lush: np.ndarray, rng: np.random.Generator, short: float) -> Image.Image:
+    shape = sun.shape
     # What shows between the blades: the shade at the foot of the grass.
     grain = ndimage.gaussian_filter(rng.standard_normal(shape), 1.1)
     ground = (np.array([0.17, 0.40, 0.125]) + np.array([0.07, 0.10, 0.03]) * noise(rng, shape, 620)[..., None]) * (1 + 0.06 * grain / grain.std())[..., None]
-
-    # Dry, trodden grass along the road.
-    worn = np.clip(1 - room / (26 * SCALE * (0.5 + noise(rng, shape, 120))), 0, 1)[..., None] * 0.3
-    ground = ground * (1 - worn) + (ground.mean(2, keepdims=True) * np.array([1.25, 1.12, 0.62])) * worn
-
-    road = np.array([82, 82, 61]) / 255 * (1 + 0.07 * rng.standard_normal(shape))[..., None]
-    ground = ground * (1 - alpha[..., None]) + np.clip(road * gain + lift, 0, 1) * alpha[..., None]
-
-    grow(ground, Meadow(parts, rng, short), room, rng)
-    details = read(parts / "details.png")
-    plain = np.ones(3)
-    for _ in range(shape[0] * shape[1] // 110000):
-        x, y = rng.integers(shape[1]), rng.integers(shape[0])
-        # Few where the cats stand, and few beside the level, where the veil turns daisies into gray dots.
-        across, down = (x / SCALE - BEFORE) / LEVEL[0], (y / SCALE - BEFORE) / LEVEL[1]
-        calm = (abs(across - 0.5) < 0.25 and 0.2 < down < 0.8) or across > 0.97 or down > 0.97
-        if room[y, x] < 16 * SCALE or (calm and rng.random() < 0.7):
-            continue
-        kind = int(rng.choice(8, p=[0.16, 0.16, 0.13, 0.14, 0.14, 0.09, 0.09, 0.09]))
-        for _ in range(int(rng.integers(2, 5)) if kind < 3 else 1):
-            put(ground, details[:, kind * 64 : kind * 64 + 64], x + rng.normal(0, 26), y + rng.normal(0, 22), plain)
+    grow(ground, Meadow(parts, rng, short), sun, lush, rng)
     picture = Image.fromarray((np.clip(ground, 0, 1) * 255 + 0.5).astype(np.uint8))
-    return picture.resize((round(shape[1] * FINISHED / SCALE), round(shape[0] * FINISHED / SCALE)), Image.LANCZOS)
+    size = (round(shape[1] * FINISHED / SCALE), round(shape[0] * FINISHED / SCALE))
+    return picture.resize(size, Image.LANCZOS)
+
+
+class RoadTile(NamedTuple):
+    ## Where it is in the sheet of `TileRoad`.
+    place: tuple[int, int]
+    ## The distance to the road for every 2 pixels of the game, below zero on it: 128 + 4 * pixels of the game.
+    room: np.ndarray
+    ## Places along the edge: x, y, and the way to the road as x and y.
+    edge: np.ndarray
+    ## How long the edge is, in pixels of the game.
+    length: float
+
+
+def build_road(parts: Path, rng: np.random.Generator) -> tuple[Image.Image, list[RoadTile]]:
+    """The road tiles with the bare foot of the grass around them, and what the game has to know about their edges."""
+    black, white = read(parts / "road_black.png"), read(parts / "road_white.png")
+    tile, around = CELL * SCALE, CELL * SCALE + 2 * MARGIN
+    sheet = np.zeros((ROAD_SIZE[1] * around, ROAD_SIZE[0] * around, 4), np.float32)
+    tiles: list[RoadTile] = []
+    for down in range(ROAD_SIZE[1]):
+        for across in range(ROAD_SIZE[0]):
+            x, y = (ROAD_FROM[0] + across) * tile, (ROAD_FROM[1] + down) * tile
+            b, w = black[y : y + tile, x : x + tile], white[y : y + tile, x : x + tile]
+            inside = b[..., 3] > 0.99
+            if not inside.any():
+                continue
+            # The road goes on beyond the tile, so its end there is no edge.
+            wide = np.pad(inside, 64, mode="edge")
+            room = (ndimage.distance_transform_edt(~wide) - ndimage.distance_transform_edt(wide))[64:-64, 64:-64]
+            road = np.clip(np.array([82, 82, 61]) / 255 * (1 + 0.07 * rng.standard_normal((tile, tile)))[..., None] * (w[..., :3] - b[..., :3]) + b[..., :3], 0, 1)
+            alpha = b[..., 3:]
+            foot = np.array([0.243, 0.404, 0.147]) * (1 + 0.06 * ndimage.gaussian_filter(rng.standard_normal((tile, tile)), 1.1) * 3.9)[..., None]
+            covers = (1 - alpha) * np.clip((FOOT * SCALE - room) / (0.6 * FOOT * SCALE), 0, 1)[..., None]
+            total = alpha + covers
+            # Empty pixels keep the color of the grass, so they leave no dark rim when the picture is scaled.
+            color = np.where(total > 0, (road * alpha + foot * covers) / np.maximum(total, 1e-6), foot)
+            picture = np.pad(np.concatenate([color, total], 2), ((MARGIN, MARGIN), (MARGIN, MARGIN), (0, 0)), mode="edge")
+            sheet[down * around : (down + 1) * around, across * around : (across + 1) * around] = picture
+            slope_y, slope_x = np.gradient(ndimage.gaussian_filter(room, 4, mode="nearest"))
+            rim = np.argwhere((room > 1) & (room < 4))
+            rim = rim[rng.permutation(len(rim))[:500]]
+            steep = np.hypot(slope_x, slope_y)[rim[:, 0], rim[:, 1]]
+            ways = [-slope[rim[:, 0], rim[:, 1]] / np.maximum(steep, 1e-6) for slope in (slope_x, slope_y)]
+            edge = np.stack([(rim[:, 1] + 0.5) / SCALE, (rim[:, 0] + 0.5) / SCALE, *ways], 1)
+            # The rim is two to three pixels wide, which is what one band of distances of width 1 tells apart.
+            length = float(((room > 1) & (room <= 2)).sum()) / SCALE
+            tiles.append(RoadTile((ROAD_FROM[0] + across, ROAD_FROM[1] + down), np.clip(128 + 4 * room[2::4, 2::4] / SCALE, 0, 255).astype(np.uint8), edge, length))
+    return Image.fromarray((np.clip(sheet, 0, 1) * 255 + 0.5).astype(np.uint8)), tiles
+
+
+def build_blades(parts: Path, short: float) -> tuple[Image.Image, np.ndarray, np.ndarray, np.ndarray]:
+    """All blades and details closely packed in one picture. For each: its place in the picture (x, y, width, height), its top
+    left corner from its root and its size, and for blades also their middle and their tip from the root, in pixels of the game.
+    The last array has the eight blades nearest to each of 64 directions."""
+    drawn = Image.open(parts / "blades.png")
+    facts = json.loads((parts / "blades.json").read_text(encoding="utf8"))
+    cell, across = Meadow.CELL, drawn.width // Meadow.CELL
+    k = short * BLADES / 4
+    pieces: list[tuple[Image.Image, list[float]]] = []
+    for i, f in enumerate(facts):
+        x, y = i % across * cell, i // across * cell
+        small = drawn.crop((x, y, x + cell, y + cell)).resize((round(cell * k),) * 2, Image.LANCZOS)
+        left, top, right, bottom = small.getchannel("A").point(lambda a: 255 if a > 4 else 0).getbbox()
+        root, game = (f["x"] * k, f["y"] * k), 1 / BLADES
+        reach = f["length"] * short / 4
+        pieces.append((small.crop((left, top, right, bottom)), [
+            (left - root[0]) * game, (top - root[1]) * game, (right - left) * game, (bottom - top) * game,
+            (f["middle_x"] - f["x"]) * short / 4, (f["middle_y"] - f["y"]) * short / 4, np.cos(f["way"]) * reach, np.sin(f["way"]) * reach]))
+    details = Image.open(parts / "details.png").convert("RGBA")
+    for i in range(details.width // 64):
+        pieces.append((details.crop((i * 64, 0, i * 64 + 64, 64)), [-16.0, -16.0, 32.0, 32.0, 0.0, 0.0, 0.0, 0.0]))
+    sheet, rows = Image.new("RGBA", (512, 2048), (60, 120, 40, 0)), np.zeros((len(pieces), 12))
+    x = y = high = 2
+    for i in sorted(range(len(pieces)), key=lambda n: -pieces[n][0].height):
+        picture, where = pieces[i]
+        if x + picture.width + 2 > sheet.width:
+            x, y, high = 2, y + high + 2, 0
+        sheet.paste(picture, (x, y))
+        rows[i] = [x, y, picture.width, picture.height, *where]
+        x, high = x + picture.width + 2, max(high, picture.height)
+    sheet = sheet.crop((0, 0, sheet.width, (y + high + 2 + 3) // 4 * 4))
+    rows[:, :4] /= [sheet.width, sheet.height, sheet.width, sheet.height]
+    ways = np.array([f["way"] for f in facts])
+    off = np.abs((ways[None] - np.arange(64)[:, None] * 2 * np.pi / 64 + np.pi) % (2 * np.pi) - np.pi)
+    return sheet, rows[: len(facts)], rows[len(facts) :], np.argsort(off, 1)[:, :8]
+
+
+def write_kit(path: Path, tiles: list[RoadTile], blades: np.ndarray, details: np.ndarray, nearest: np.ndarray, sun: np.ndarray, lush: np.ndarray) -> None:
+    """The numbers for the game, as a `GroundKit`."""
+    sun, lush = (field[16 * SCALE :: 32 * SCALE, 16 * SCALE :: 32 * SCALE].round(3) for field in (sun, lush))
+
+    def numbers(kind: str, values: np.ndarray) -> str:
+        return f"{kind}({', '.join(f'{v:.5g}' for v in np.asarray(values).ravel())})"
+
+    places = ", ".join(f"Vector2i{t.place}" for t in tiles)
+    path.write_text(
+        f"""[gd_resource type="Resource" script_class="GroundKit" format=3]
+
+[ext_resource type="Script" path="res://scripts/GroundKit.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ground/road.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ground/blades.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+road = ExtResource("2")
+plants = ExtResource("3")
+road_margin = {MARGIN}
+road_from = Vector2i{ROAD_FROM}
+places = Array[Vector2i]([{places}])
+rooms = Array[PackedByteArray]([{", ".join(numbers("PackedByteArray", t.room) for t in tiles)}])
+edges = Array[PackedFloat32Array]([{", ".join(numbers("PackedFloat32Array", t.edge) for t in tiles)}])
+lengths = {numbers("PackedFloat32Array", np.array([t.length for t in tiles]))}
+blades = {numbers("PackedFloat32Array", blades)}
+details = {numbers("PackedFloat32Array", details)}
+nearest = {numbers("PackedInt32Array", nearest)}
+sun = {numbers("PackedFloat32Array", sun)}
+lush = {numbers("PackedFloat32Array", lush)}
+meadow_size = Vector2i({sun.shape[1]}, {sun.shape[0]})
+""", encoding="utf8", newline="\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("level")
-    parser.add_argument("out", type=Path, nargs="?", help="assets/ground/<level>.jpg if left out")
+    parser.add_argument("out", type=Path, nargs="?", default=ROOT / "assets/ground")
     parser.add_argument("--parts", type=Path, default=ROOT / "tools/ground/parts")
     parser.add_argument("--short", type=float, default=0.25, help="length of the blades, 1 is that of the design")
     parser.add_argument("--seed", type=int, default=3)
+    parser.add_argument("--keep-meadow", action="store_true", help="leave the picture of the meadow as it is, which saves most of the time")
     args = parser.parse_args()
-    out: Path = args.out or ROOT / f"assets/ground/{args.level}.jpg"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    picture = build(args.level, args.parts, args.seed, args.short)
-    picture.save(out, quality=90)
-    print(f"{out} {picture.size} {out.stat().st_size / 1e6:.1f} MB")
+    args.out.mkdir(parents=True, exist_ok=True)
+    rng = np.random.default_rng(args.seed)
+    sun, lush = weather(rng)
+    if not args.keep_meadow:
+        build_meadow(args.parts, sun, lush, rng, args.short).save(args.out / "meadow.jpg", quality=90)
+    road, tiles = build_road(args.parts, np.random.default_rng(args.seed + 1))
+    road.save(args.out / "road.png", optimize=True)
+    plants, blades, details, nearest = build_blades(args.parts, args.short)
+    plants.save(args.out / "blades.png", optimize=True)
+    write_kit(args.out / "meadow.tres", tiles, blades, details, nearest, sun, lush)
+    print(f"{len(tiles)} road tiles, {len(blades)} blades on {plants.size}")
+    for file in sorted(args.out.iterdir()):
+        if file.suffix in (".jpg", ".png", ".tres"):
+            print(f"{file} {file.stat().st_size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":

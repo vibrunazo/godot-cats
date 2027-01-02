@@ -517,8 +517,8 @@ func _setup_camera_and_bounds() -> void:
 	_update_bg_radial(map_w, map_h)
 
 
-## A level with a picture on its `Ground` shows that and keeps the tiles only to tell where the road runs. The picture comes from
-## `tools/ground/build.py`, which reads the road from those tiles. Levels without one draw the tiles.
+## A level with a picture of its meadow on `Ground` shows that, with the road and the grass along it from `Road`, and keeps the
+## tiles only to tell where the road runs. Levels without one draw the tiles.
 func _show_ground() -> void:
 	if $Ground.texture == null:
 		return

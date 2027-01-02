@@ -26,6 +26,8 @@ func _run() -> void:
 		picture.generate_mipmaps()
 		map.get_node("Ground").texture = ImageTexture.create_from_image(picture)
 		map.call("_show_ground")
+		if map.get_node("Road").get("kit") == null:
+			map.get_node("Road").set("kit", load("res://assets/ground/meadow.tres"))
 	for order: String in str(args["cats"]).split(";", false):
 		var cell: PackedStringArray = order.get_slice("@", 1).split(",")
 		map.action_pressed(order.get_slice("@", 0), null)
